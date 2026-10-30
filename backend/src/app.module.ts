@@ -3,6 +3,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { UsuariosModule } from './usuarios/usuarios.module';
+import { AutenticacionModule } from './autenticacion/autenticacion.module';
+import { PublicacionesModule } from './publicaciones/publicaciones.module';
 
 @Module({
   imports: [
@@ -13,6 +16,9 @@ import { AppService } from './app.service';
         uri: config.getOrThrow<string>('MONGODB_URI'),
       }),
     }),
+    UsuariosModule,
+    AutenticacionModule,
+    PublicacionesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
