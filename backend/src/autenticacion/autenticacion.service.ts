@@ -2,11 +2,13 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  UnauthorizedException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { ArchivoSubido, StorageService } from '../storage/storage.service';
 import { UsuarioDocument } from '../usuarios/usuario.schema';
 import { UsuariosService } from '../usuarios/usuarios.service';
+import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 
 @Injectable()
@@ -45,6 +47,23 @@ export class AutenticacionService {
       imagenPerfil,
       perfil: dto.perfil ?? 'usuario',
     });
+
+    return this.sinPassword(usuario);
+  }
+
+  async login(dto: LoginDto) {
+    const usuario = await this.usuarios.buscarPorIdentificador(
+      dto.identificador,
+    );
+    const passwordOk = usuario
+      ? await bcrypt.compare(dto.password, usuario.password)
+      : false;
+
+    if (!usuario || !passwordOk) {
+      throw new UnauthorizedException('Credenciales inválidas');
+    }
+
+    // Sprint 4: acá se rechaza al usuario con habilitado === false.
 
     return this.sinPassword(usuario);
   }
