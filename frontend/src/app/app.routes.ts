@@ -1,4 +1,6 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
+import { SesionService } from './core/sesion-service';
 import { Layout } from './layout/layout';
 
 export const routes: Routes = [
@@ -12,10 +14,19 @@ export const routes: Routes = [
         loadComponent: () => import('./auth/registro/registro').then((m) => m.Registro),
       },
       {
+        path: 'publicaciones',
+        loadComponent: () =>
+          import('./publicaciones/publicaciones').then((m) => m.Publicaciones),
+      },
+      {
         path: 'perfil',
         loadComponent: () => import('./perfil/mi-perfil').then((m) => m.MiPerfil),
       },
-      { path: '', pathMatch: 'full', redirectTo: 'login' },
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: () => (inject(SesionService).logueado() ? 'publicaciones' : 'login'),
+      },
     ],
   },
   { path: '**', redirectTo: 'login' },
