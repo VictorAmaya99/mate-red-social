@@ -1,1 +1,173 @@
-/* You can add global styles to this file, and also import other style files */
+/* ===== MATE - Sistema de diseño ===== */
+:root {
+  /* Colores */
+  --color-primario: #e5702b;
+  --color-primario-hover: #cf5e1d;
+  --color-primario-claro: #fbd9bf;
+  --color-fondo: #fff6ee;
+  --color-fondo-suave: #fce8d6;
+  --color-superficie: #ffffff;
+  --color-texto: #4a2e22;
+  --color-texto-suave: #8a6f60;
+  --color-borde: #f2dfcf;
+  --color-acento: #f6c560;
+  --color-exito: #5fa777;
+  --color-error: #c8402f;
+
+  /* Tipografía */
+  --fuente: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --texto-xs: 0.75rem;
+  --texto-sm: 0.875rem;
+  --texto-base: 1rem;
+  --texto-lg: 1.25rem;
+  --texto-xl: 1.625rem;
+  --texto-2xl: 2.125rem;
+
+  /* Espaciados */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+
+  /* Radios y sombras */
+  --radio-sm: 0.75rem;
+  --radio-md: 1.25rem;
+  --radio-lg: 1.75rem;
+  --radio-pildora: 999px;
+  --sombra-suave: 0 4px 16px rgba(120, 70, 40, 0.08);
+  --sombra-media: 0 8px 28px rgba(120, 70, 40, 0.14);
+
+  /* Medidas de layout */
+  --ancho-sidebar: 15rem;
+  --alto-barra-inferior: 4.5rem;
+}
+
+/* Breakpoints usados en toda la app:
+   tablet: max-width 1024px | mobile: max-width 720px */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--fuente);
+  font-size: var(--texto-base);
+  line-height: 1.5;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; font-weight: 800; }
+p { margin: 0; }
+a { color: var(--color-primario); text-decoration: none; }
+a:hover { color: var(--color-primario-hover); }
+img { max-width: 100%; display: block; }
+
+/* ===== Card ===== */
+.card {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-suave);
+  padding: var(--esp-5);
+}
+
+/* ===== Botones ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-5);
+  font-family: inherit;
+  font-size: var(--texto-base);
+  font-weight: 700;
+  border: 2px solid transparent;
+  border-radius: var(--radio-pildora);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.05s, box-shadow 0.15s;
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:focus-visible,
+.campo input:focus-visible,
+.campo textarea:focus-visible,
+.campo select:focus-visible {
+  outline: 3px solid var(--color-primario-claro);
+  outline-offset: 1px;
+}
+
+.btn-primario {
+  background: var(--color-primario);
+  color: #fff;
+  box-shadow: var(--sombra-suave);
+}
+.btn-primario:hover:not(:disabled) { background: var(--color-primario-hover); }
+
+.btn-borde {
+  background: transparent;
+  color: var(--color-primario);
+  border-color: var(--color-primario);
+}
+.btn-borde:hover:not(:disabled) { background: var(--color-fondo-suave); }
+
+.btn-peligro { background: var(--color-error); color: #fff; }
+.btn-peligro:hover:not(:disabled) { filter: brightness(0.92); }
+
+.btn-bloque { width: 100%; }
+
+/* ===== Formularios ===== */
+.campo { display: flex; flex-direction: column; gap: var(--esp-1); margin-bottom: var(--esp-4); }
+.campo label { font-size: var(--texto-sm); font-weight: 700; }
+
+.campo input,
+.campo textarea,
+.campo select {
+  width: 100%;
+  padding: var(--esp-3) var(--esp-4);
+  font-family: inherit;
+  font-size: var(--texto-base);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  border: 2px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  transition: border-color 0.15s, background 0.15s;
+}
+.campo textarea { resize: vertical; min-height: 6rem; }
+.campo input::placeholder,
+.campo textarea::placeholder { color: var(--color-texto-suave); opacity: 0.7; }
+.campo input:focus,
+.campo textarea:focus,
+.campo select:focus { border-color: var(--color-primario); background: #fff; outline: none; }
+.campo input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.campo .error { font-size: var(--texto-xs); font-weight: 700; color: var(--color-error); }
+.campo.invalido input,
+.campo.invalido textarea,
+.campo.invalido select { border-color: var(--color-error); }
+
+/* ===== Avatar ===== */
+.avatar {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--color-primario-claro);
+  border: 2px solid #fff;
+  box-shadow: var(--sombra-suave);
+  flex-shrink: 0;
+}
+.avatar-sm { width: 2.25rem; height: 2.25rem; }
+.avatar-lg { width: 7rem; height: 7rem; border-width: 4px; }
+
+/* ===== Utilidades ===== */
+.texto-suave { color: var(--color-texto-suave); }
+.texto-centro { text-align: center; }
+.solo-lectores {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
