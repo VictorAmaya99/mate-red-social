@@ -7,6 +7,10 @@ export const routes: Routes = [
     component: Layout,
     children: [
       { path: 'login', loadComponent: () => import('./auth/login/login').then((m) => m.Login) },
+      {
+        path: 'registro',
+        loadComponent: () => import('./auth/registro/registro').then((m) => m.Registro),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'login' },
     ],
   },
