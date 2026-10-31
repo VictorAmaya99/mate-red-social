@@ -1,3 +1,14 @@
 import { Routes } from '@angular/router';
+import { Layout } from './layout/layout';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: '',
+    component: Layout,
+    children: [
+      { path: 'login', loadComponent: () => import('./auth/login/login').then((m) => m.Login) },
+      { path: '', pathMatch: 'full', redirectTo: 'login' },
+    ],
+  },
+  { path: '**', redirectTo: 'login' },
+];
