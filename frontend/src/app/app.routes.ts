@@ -11,6 +11,10 @@ export const routes: Routes = [
         path: 'registro',
         loadComponent: () => import('./auth/registro/registro').then((m) => m.Registro),
       },
+      {
+        path: 'perfil',
+        loadComponent: () => import('./perfil/mi-perfil').then((m) => m.MiPerfil),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'login' },
     ],
   },
