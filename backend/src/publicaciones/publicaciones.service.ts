@@ -44,22 +44,37 @@ export class PublicacionesService {
     usuarioId,
     limit = 10,
     offset = 0,
-    orden = 'desc',
+    orden = 'fecha',
   }: {
     usuarioId?: string;
     limit?: number;
     offset?: number;
-    orden?: 'asc' | 'desc';
+    orden?: 'fecha' | 'likes';
   }) {
     const filtro: Record<string, unknown> = { activo: true };
     if (usuarioId) filtro.usuarioId = usuarioId;
 
-    const publicaciones = await this.publicacionModel
-      .find(filtro)
-      .sort({ createdAt: orden === 'asc' ? 1 : -1 })
-      .skip(Number(offset))
-      .limit(Number(limit))
-      .exec();
+    const publicaciones =
+      orden === 'likes'
+        ? await this.publicacionModel
+            .aggregate([
+              { $match: filtro },
+              {
+                $addFields: {
+                  cantidadLikes: { $size: { $ifNull: ['$likes', []] } },
+                },
+              },
+              { $sort: { cantidadLikes: -1, createdAt: -1 } },
+              { $skip: Number(offset) },
+              { $limit: Number(limit) },
+            ])
+            .exec()
+        : await this.publicacionModel
+            .find(filtro)
+            .sort({ createdAt: -1 })
+            .skip(Number(offset))
+            .limit(Number(limit))
+            .exec();
 
     const total = await this.publicacionModel.countDocuments(filtro).exec();
 

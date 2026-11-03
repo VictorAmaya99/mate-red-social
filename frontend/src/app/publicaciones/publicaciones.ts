@@ -19,6 +19,7 @@ import { PublicacionesApi } from './publicaciones-api';
         }
       </header>
 
+
       @if (usuario()) {
         <form class="card form-publicacion" (ngSubmit)="crear()">
           <h2>Crear publicación</h2>
@@ -38,6 +39,16 @@ import { PublicacionesApi } from './publicaciones-api';
           </button>
         </form>
       }
+
+      <div class="ordenamiento">
+        <label>
+          Ordenar por
+          <select [(ngModel)]="orden" (ngModelChange)="cambiarOrden()" name="orden">
+            <option value="fecha">Fecha</option>
+            <option value="likes">Me gusta</option>
+          </select>
+        </label>
+      </div>
 
       @if (cargando()) {
         <div class="card vacio">
@@ -100,6 +111,7 @@ import { PublicacionesApi } from './publicaciones-api';
   styles: `
     .pagina { max-width: 52rem; margin: 0 auto; padding: var(--esp-6) 0; }
     .encabezado { margin-bottom: var(--esp-5); }
+    .ordenamiento { margin: var(--esp-4) 0; }
     h1 { font-size: var(--texto-xl); }
     .form-publicacion {
       display: grid;
@@ -188,6 +200,7 @@ export class Publicaciones implements OnInit {
 
   private offset = 0;
   private readonly limit = 10;
+  protected orden: 'fecha' | 'likes' = 'fecha';
 
   async ngOnInit(): Promise<void> {
     await this.cargar();
@@ -196,11 +209,16 @@ export class Publicaciones implements OnInit {
   private async cargar(): Promise<void> {
     this.cargando.set(true);
     try {
-      const respuesta = await this.api.listar(undefined, this.limit, this.offset);
+      const respuesta = await this.api.listar(undefined, this.limit, this.offset, this.orden);
       this.publicaciones.set(this.offset === 0 ? respuesta.items : [...this.publicaciones(), ...respuesta.items]);
     } finally {
       this.cargando.set(false);
     }
+  }
+
+  protected async cambiarOrden(): Promise<void> {
+    this.offset = 0;
+    await this.cargar();
   }
 
   protected async cargarMas(): Promise<void> {

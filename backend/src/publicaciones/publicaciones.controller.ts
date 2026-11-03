@@ -28,13 +28,13 @@ export class PublicacionesController {
     @Query('usuarioId') usuarioId?: string,
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
-    @Query('orden') orden?: 'asc' | 'desc',
+    @Query('orden') orden?: 'fecha' | 'likes',
   ) {
     return this.publicacionesService.listar({
       usuarioId,
       limit: Number(limit ?? 10),
       offset: Number(offset ?? 0),
-      orden: orden ?? 'desc',
+      orden: orden ?? 'fecha',
     });
   }
 

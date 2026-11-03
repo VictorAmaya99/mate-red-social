@@ -54,6 +54,13 @@ import { PublicacionesApi } from '../publicaciones/publicaciones-api';
               }
             }
           </div>
+
+          <section class="comentarios">
+            <h2>Comentarios</h2>
+            <article class="publicacion"><p>¡Qué lindo plan!</p></article>
+            <article class="publicacion"><p>Me sumo, suena genial.</p></article>
+            <article class="publicacion"><p>Después contanos cómo estuvo.</p></article>
+          </section>
         </div>
       } @else {
         <div class="card tarjeta vacio">

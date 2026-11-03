@@ -13,8 +13,9 @@ export class PublicacionesApi {
     usuarioId?: string,
     limit = 10,
     offset = 0,
+    orden: 'fecha' | 'likes' = 'fecha',
   ): Promise<{ items: Publicacion[]; total: number; limit: number; offset: number }> {
-    const params: Record<string, string | number> = { limit, offset };
+    const params: Record<string, string | number> = { limit, offset, orden };
     if (usuarioId) params['usuarioId'] = usuarioId;
 
     return firstValueFrom(
