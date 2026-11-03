@@ -1,0 +1,31 @@
+<article class="card publicacion">
+  <header class="publicacion-header">
+    <div class="usuario">
+      <span class="circulo">U</span>
+      <strong>Usuario</strong>
+    </div>
+    <span class="fecha">{{ formatDate(publicacion().createdAt) }}</span>
+  </header>
+
+  <h2>{{ publicacion().titulo }}</h2>
+  <p>{{ publicacion().mensaje }}</p>
+
+  @if (publicacion().imagen) {
+    <img
+      class="imagen"
+      [src]="publicacion().imagen"
+      [alt]="publicacion().titulo"
+    />
+  }
+
+  @if (esPropia()) {
+    <button type="button" class="btn btn-borde" (click)="eliminar.emit(publicacion())">
+      Eliminar
+    </button>
+  }
+
+  <button type="button" class="btn btn-borde" (click)="toggleLike.emit(publicacion())">
+    {{ yaLeDioLike() ? 'Quitar me gusta' : 'Me gusta' }}
+    ({{ publicacion().likes?.length ?? 0 }})
+  </button>
+</article>
