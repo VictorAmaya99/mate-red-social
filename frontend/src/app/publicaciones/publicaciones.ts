@@ -75,6 +75,12 @@ import { PublicacionesApi } from './publicaciones-api';
                 <img class="imagen" [src]="publicacion.imagen" [alt]="publicacion.titulo" />
               }
 
+              @if (esPropia(publicacion)) {
+                <button type="button" class="btn btn-borde" (click)="eliminar(publicacion)">
+                  Eliminar
+                </button>
+              }
+
               <button type="button" class="btn btn-borde" (click)="toggleLike(publicacion)">
                 {{ yaLeDioLike(publicacion) ? 'Quitar me gusta' : 'Me gusta' }}
                 ({{ publicacion.likes?.length ?? 0 }})
@@ -245,6 +251,21 @@ export class Publicaciones implements OnInit {
     this.publicaciones.update((lista) =>
       lista.map((item) => item._id === id ? actualizada : item),
     );
+  }
+
+  protected esPropia(publicacion: Publicacion): boolean {
+    const u = this.usuario();
+    return !!u && (publicacion.usuarioId === u._id || publicacion.usuarioId === u.correo);
+  }
+
+  protected async eliminar(publicacion: Publicacion): Promise<void> {
+    const u = this.usuario();
+    const id = publicacion._id;
+    const usuarioId = u?._id ?? u?.correo;
+    if (!id || !usuarioId) return;
+
+    await this.api.eliminar(id, usuarioId);
+    this.publicaciones.update((lista) => lista.filter((item) => item._id !== id));
   }
 
   protected formatDate(value: string): string {
