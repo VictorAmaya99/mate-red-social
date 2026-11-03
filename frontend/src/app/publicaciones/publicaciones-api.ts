@@ -9,17 +9,40 @@ export class PublicacionesApi {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/publicaciones`;
 
-  listar(usuarioId?: string, limit = 10, offset = 0): Promise<{ items: Publicacion[]; total: number; limit: number; offset: number }> {
-    const params: any = { limit, offset };
-    if (usuarioId) params.usuarioId = usuarioId;
-    return firstValueFrom(this.http.get<{ items: Publicacion[]; total: number; limit: number; offset: number }>(this.url, { params }));
+  listar(
+    usuarioId?: string,
+    limit = 10,
+    offset = 0,
+  ): Promise<{ items: Publicacion[]; total: number; limit: number; offset: number }> {
+    const params: Record<string, string | number> = { limit, offset };
+    if (usuarioId) params['usuarioId'] = usuarioId;
+
+    return firstValueFrom(
+      this.http.get<{ items: Publicacion[]; total: number; limit: number; offset: number }>(
+        this.url,
+        { params },
+      ),
+    );
   }
 
-  crear(data: { titulo: string; mensaje: string; imagen?: string | null; usuarioId: string }): Promise<Publicacion> {
+  crear(data: {
+    titulo: string;
+    mensaje: string;
+    imagen?: string | null;
+    usuarioId: string;
+  }): Promise<Publicacion> {
     return firstValueFrom(this.http.post<Publicacion>(this.url, data));
   }
 
   eliminar(id: string, usuarioId: string): Promise<Publicacion> {
-    return firstValueFrom(this.http.delete<Publicacion>(`${this.url}/${id}`, { body: { usuarioId } }));
+    return firstValueFrom(
+      this.http.delete<Publicacion>(`${this.url}/${id}`, { body: { usuarioId } }),
+    );
+  }
+
+  toggleLike(id: string, userId: string): Promise<Publicacion> {
+    return firstValueFrom(
+      this.http.post<Publicacion>(`${this.url}/${id}/like`, { userId }),
+    );
   }
 }

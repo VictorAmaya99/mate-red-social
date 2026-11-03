@@ -47,4 +47,9 @@ export class PublicacionesController {
   eliminar(@Param('id') id: string, @Body() body: any) {
     return this.publicacionesService.eliminar(id, body.usuarioId);
   }
+
+  @Post(':id/like')
+  toggleLike(@Param('id') id: string, @Body() body: any) {
+    return this.publicacionesService.toggleLike(id, body.userId);
+  }
 }

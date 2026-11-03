@@ -1,7 +1,7 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
-  BadRequestException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -30,7 +30,7 @@ export class PublicacionesService {
       throw new BadRequestException('Falta el usuarioId');
     }
 
-    const creada = await this.publicacionModel.create({
+    return this.publicacionModel.create({
       titulo: dto.titulo.trim(),
       mensaje: dto.mensaje.trim(),
       imagen: dto.imagen ?? null,
@@ -38,8 +38,6 @@ export class PublicacionesService {
       activo: true,
       likes: [],
     });
-
-    return creada;
   }
 
   async listar({
@@ -53,11 +51,8 @@ export class PublicacionesService {
     offset?: number;
     orden?: 'asc' | 'desc';
   }) {
-    const filtro: any = { activo: true };
-
-    if (usuarioId) {
-      filtro.usuarioId = usuarioId;
-    }
+    const filtro: Record<string, unknown> = { activo: true };
+    if (usuarioId) filtro.usuarioId = usuarioId;
 
     const publicaciones = await this.publicacionModel
       .find(filtro)
@@ -68,12 +63,7 @@ export class PublicacionesService {
 
     const total = await this.publicacionModel.countDocuments(filtro).exec();
 
-    return {
-      items: publicaciones,
-      total,
-      limit: Number(limit),
-      offset: Number(offset),
-    };
+    return { items: publicaciones, total, limit: Number(limit), offset: Number(offset) };
   }
 
   async buscarPorId(id: string) {
@@ -104,6 +94,24 @@ export class PublicacionesService {
     publicacion.eliminadoAt = new Date();
     await publicacion.save();
 
+    return publicacion;
+  }
+
+  async toggleLike(publicacionId: string, userId: string) {
+    if (!userId) {
+      throw new BadRequestException('Falta usuarioId');
+    }
+
+    const publicacion = await this.buscarPorId(publicacionId);
+    const yaDioLike = publicacion.likes.some((like) => like.userId === userId);
+
+    if (yaDioLike) {
+      publicacion.likes = publicacion.likes.filter((like) => like.userId !== userId);
+    } else {
+      publicacion.likes.push({ userId, createdAt: new Date() });
+    }
+
+    await publicacion.save();
     return publicacion;
   }
 }

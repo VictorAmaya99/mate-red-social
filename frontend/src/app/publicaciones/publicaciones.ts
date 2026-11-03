@@ -74,6 +74,11 @@ import { PublicacionesApi } from './publicaciones-api';
               @if (publicacion.imagen) {
                 <img class="imagen" [src]="publicacion.imagen" [alt]="publicacion.titulo" />
               }
+
+              <button type="button" class="btn btn-borde" (click)="toggleLike(publicacion)">
+                {{ yaLeDioLike(publicacion) ? 'Quitar me gusta' : 'Me gusta' }}
+                ({{ publicacion.likes?.length ?? 0 }})
+              </button>
             </article>
           }
         </div>
@@ -222,6 +227,24 @@ export class Publicaciones implements OnInit {
     } finally {
       this.enviando.set(false);
     }
+  }
+
+  protected yaLeDioLike(publicacion: Publicacion): boolean {
+    const u = this.usuario();
+    const userId = u?._id ?? u?.correo;
+    return !!userId && !!publicacion.likes?.some((like) => like.userId === userId);
+  }
+
+  protected async toggleLike(publicacion: Publicacion): Promise<void> {
+    const u = this.usuario();
+    const id = publicacion._id;
+    const userId = u?._id ?? u?.correo;
+    if (!id || !userId) return;
+
+    const actualizada = await this.api.toggleLike(id, userId);
+    this.publicaciones.update((lista) =>
+      lista.map((item) => item._id === id ? actualizada : item),
+    );
   }
 
   protected formatDate(value: string): string {
