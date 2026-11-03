@@ -4,10 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { SesionService } from '../core/sesion-service';
 import { Publicacion } from '../core/publicacion';
 import { PublicacionesApi } from './publicaciones-api';
+import { PublicacionCard } from './publicacion-card/publicacion-card';
 
 @Component({
   selector: 'app-publicaciones',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, PublicacionCard],
   template: `
     <section class="pagina">
       <header class="encabezado">
@@ -70,33 +71,13 @@ import { PublicacionesApi } from './publicaciones-api';
       } @else {
         <div class="lista">
           @for (publicacion of publicaciones(); track publicacion._id || publicacion.titulo) {
-            <article class="card publicacion">
-              <header class="publicacion-header">
-                <div class="usuario">
-                  <span class="circulo">U</span>
-                  <strong>Usuario</strong>
-                </div>
-                <span class="fecha">{{ publicacion.createdAt ? formatDate(publicacion.createdAt) : 'Ahora' }}</span>
-              </header>
-
-              <h2>{{ publicacion.titulo }}</h2>
-              <p>{{ publicacion.mensaje }}</p>
-
-              @if (publicacion.imagen) {
-                <img class="imagen" [src]="publicacion.imagen" [alt]="publicacion.titulo" />
-              }
-
-              @if (esPropia(publicacion)) {
-                <button type="button" class="btn btn-borde" (click)="eliminar(publicacion)">
-                  Eliminar
-                </button>
-              }
-
-              <button type="button" class="btn btn-borde" (click)="toggleLike(publicacion)">
-                {{ yaLeDioLike(publicacion) ? 'Quitar me gusta' : 'Me gusta' }}
-                ({{ publicacion.likes?.length ?? 0 }})
-              </button>
-            </article>
+            <app-publicacion-card
+              [publicacion]="publicacion"
+              [esPropia]="esPropia(publicacion)"
+              [yaLeDioLike]="yaLeDioLike(publicacion)"
+              (eliminar)="eliminar($event)"
+              (toggleLike)="toggleLike($event)"
+            />
           }
         </div>
 

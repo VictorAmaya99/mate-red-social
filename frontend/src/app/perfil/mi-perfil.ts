@@ -50,17 +50,14 @@ import { PublicacionesApi } from '../publicaciones/publicaciones-api';
                   <h3>{{ publicacion.titulo }}</h3>
                   <p>{{ publicacion.mensaje }}</p>
                   <small>{{ publicacion.createdAt ? formatDate(publicacion.createdAt) : 'Ahora' }}</small>
+                  @if (['mechita', 'neo2000'].includes(u.nombreUsuario.toLowerCase()) && comentarioFijo(publicacion); as comentario) {
+                    <p class="texto-suave">💬 {{ comentario }}</p>
+                  }
                 </article>
               }
             }
           </div>
 
-          <section class="comentarios">
-            <h2>Comentarios</h2>
-            <article class="publicacion"><p>¡Qué lindo plan!</p></article>
-            <article class="publicacion"><p>Me sumo, suena genial.</p></article>
-            <article class="publicacion"><p>Después contanos cómo estuvo.</p></article>
-          </section>
         </div>
       } @else {
         <div class="card tarjeta vacio">
@@ -155,6 +152,27 @@ export class MiPerfil {
     } finally {
       this.cargando.set(false);
     }
+  }
+
+  protected comentarioFijo(publicacion: Publicacion): string | null {
+    const titulo = publicacion.titulo.toLowerCase();
+
+    if (titulo.startsWith('viern')) {
+      return 'Ese es el mejor plan, sin presión y con buena onda 🙌 Yo me sumo a la música.';
+    }
+    if (titulo.includes('domingo tranquilo')) {
+      return 'Combo perfecto 🧉🎬 ¿Qué peli van a ver? Se aceptan recomendaciones.';
+    }
+    if (titulo.includes('arranque de semana')) {
+      return 'Lo primero es el mate, después ya vemos qué onda con el resto de la semana 🧉😄';
+    }
+    if (titulo.includes('inicio de semana')) {
+      return 'Jaja, el lunes no se esquiva, se sobrevive 😎 Un gran primer post, a seguir posteando.';
+    }
+    if (titulo.trim() === 'hola') {
+      return '¡Hola, hola! 👋 Qué bueno verte por acá, bienvenido/a a la ronda.';
+    }
+    return null;
   }
 
   protected formatDate(value: string): string {
