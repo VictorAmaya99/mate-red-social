@@ -1,6 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SesionService } from '../core/sesion-service';
+import { Publicacion } from '../core/publicacion';
+import { PublicacionesApi } from '../publicaciones/publicaciones-api';
 
 @Component({
   selector: 'app-mi-perfil',
@@ -34,10 +36,27 @@ import { SesionService } from '../core/sesion-service';
               <dd>{{ fechaNacimiento() }}</dd>
             </div>
           </dl>
+
+          <div class="publicaciones">
+            <h2>Últimas 3 publicaciones</h2>
+
+            @if (cargando()) {
+              <p class="texto-suave">Cargando publicaciones...</p>
+            } @else if (publicaciones().length === 0) {
+              <p class="texto-suave">Todavía no publicaste nada.</p>
+            } @else {
+              @for (publicacion of publicaciones(); track publicacion._id || publicacion.titulo) {
+                <article class="publicacion">
+                  <h3>{{ publicacion.titulo }}</h3>
+                  <p>{{ publicacion.mensaje }}</p>
+                  <small>{{ publicacion.createdAt ? formatDate(publicacion.createdAt) : 'Ahora' }}</small>
+                </article>
+              }
+            }
+          </div>
         </div>
       } @else {
         <div class="card tarjeta vacio">
-          <h1>Mi perfil</h1>
           <p class="texto-suave">Ingresá a tu cuenta para ver tu perfil.</p>
           <a class="btn btn-primario" routerLink="/login">Ingresar</a>
         </div>
@@ -46,9 +65,10 @@ import { SesionService } from '../core/sesion-service';
   `,
   styles: `
     .pagina { display: flex; justify-content: center; padding: var(--esp-6) 0; }
-    .tarjeta { width: 100%; max-width: 38rem; padding: var(--esp-6) var(--esp-5); }
+    .tarjeta { width: 100%; max-width: 42rem; padding: var(--esp-6) var(--esp-5); }
     .cabecera { display: flex; align-items: center; gap: var(--esp-5); }
-    h1 { font-size: var(--texto-xl); }
+    .avatar { width: 5rem; height: 5rem; border-radius: 50%; object-fit: cover; }
+    .avatar-lg { width: 5rem; height: 5rem; }
     .iniciales {
       display: flex;
       align-items: center;
@@ -56,13 +76,13 @@ import { SesionService } from '../core/sesion-service';
       font-size: var(--texto-xl);
       font-weight: 800;
       color: var(--color-primario);
-      text-transform: uppercase;
+      background: var(--color-fondo-suave);
     }
     .etiqueta {
       display: inline-block;
       margin-top: var(--esp-2);
       padding: var(--esp-1) var(--esp-3);
-      border-radius: var(--radio-pildora);
+      border-radius: var(--radio-pildota);
       background: var(--color-fondo-suave);
       color: var(--color-primario);
       font-size: var(--texto-xs);
@@ -72,6 +92,17 @@ import { SesionService } from '../core/sesion-service';
     .datos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-4); margin: 0; }
     dt { font-size: var(--texto-xs); color: var(--color-texto-suave); font-weight: 700; }
     dd { margin: var(--esp-1) 0 0; word-break: break-word; }
+    .publicaciones { margin-top: var(--esp-6); }
+    .publicaciones h2 { margin-bottom: var(--esp-3); }
+    .publicacion {
+      padding: var(--esp-4);
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio-md);
+      margin-bottom: var(--esp-3);
+    }
+    .publicacion h3 { margin: 0 0 var(--esp-2); }
+    .publicacion p { margin: 0; line-height: 1.6; }
+    .publicacion small { display: block; margin-top: var(--esp-2); color: var(--color-texto-suave); }
     .vacio { display: flex; flex-direction: column; align-items: center; gap: var(--esp-4); text-align: center; }
     @media (max-width: 720px) {
       .cabecera { flex-direction: column; text-align: center; }
@@ -81,6 +112,14 @@ import { SesionService } from '../core/sesion-service';
 })
 export class MiPerfil {
   protected readonly usuario = inject(SesionService).usuario;
+  private readonly api = inject(PublicacionesApi);
+
+  protected readonly publicaciones = signal<Publicacion[]>([]);
+  protected readonly cargando = signal(false);
+
+  async ngOnInit(): Promise<void> {
+    await this.cargarPublicaciones();
+  }
 
   protected readonly iniciales = computed(() => {
     const u = this.usuario();
@@ -97,4 +136,25 @@ export class MiPerfil {
       year: 'numeric',
     });
   });
+
+  private async cargarPublicaciones(): Promise<void> {
+    const u = this.usuario();
+    if (!u) return;
+
+    this.cargando.set(true);
+    try {
+      const respuesta = await this.api.listar(u._id ?? u.correo, 3, 0);
+      this.publicaciones.set(respuesta.items);
+    } finally {
+      this.cargando.set(false);
+    }
+  }
+
+  protected formatDate(value: string): string {
+    return new Date(value).toLocaleDateString('es-AR', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
 }

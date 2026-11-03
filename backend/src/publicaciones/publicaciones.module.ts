@@ -1,4 +1,17 @@
 import { Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
+import { Publicacion, PublicacionSchema } from './publicacion.schema';
+import { PublicacionesController } from './publicaciones.controller';
+import { PublicacionesService } from './publicaciones.service';
 
-@Module({})
+@Module({
+  imports: [
+    MongooseModule.forFeature([
+      { name: Publicacion.name, schema: PublicacionSchema },
+    ]),
+  ],
+  controllers: [PublicacionesController],
+  providers: [PublicacionesService],
+  exports: [PublicacionesService],
+})
 export class PublicacionesModule {}
