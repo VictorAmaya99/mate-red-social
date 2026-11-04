@@ -43,3 +43,11 @@
       .datos { grid-template-columns: 1fr; }
     }
   
+.imagen-publicacion {
+  display: block;
+  width: 100%;
+  max-height: 22rem;
+  margin-top: var(--esp-3);
+  border-radius: var(--radio-md);
+  object-fit: cover;
+}

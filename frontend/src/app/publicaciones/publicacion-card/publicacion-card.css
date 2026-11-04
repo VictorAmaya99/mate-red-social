@@ -53,3 +53,11 @@ p {
   margin-top: var(--esp-4);
   border-radius: var(--radio-md);
 }
+
+.publicacion > button {
+  margin-top: var(--esp-4);
+}
+
+.publicacion > button + button {
+  margin-left: var(--esp-2);
+}

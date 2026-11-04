@@ -23,6 +23,7 @@ export class Publicaciones implements OnInit {
 
   protected titulo = '';
   protected mensaje = '';
+  protected imagen = '';
 
   private offset = 0;
   private readonly limit = 10;
@@ -68,10 +69,12 @@ export class Publicaciones implements OnInit {
       await this.api.crear({
         titulo: this.titulo.trim(),
         mensaje: this.mensaje.trim(),
+        imagen: this.imagen.trim() || null,
         usuarioId: u._id ?? u.correo,
       });
       this.titulo = '';
       this.mensaje = '';
+      this.imagen = '';
       this.offset = 0;
       await this.cargar();
     } finally {
@@ -91,7 +94,9 @@ export class Publicaciones implements OnInit {
     const userId = u?._id ?? u?.correo;
     if (!id || !userId) return;
 
-    const actualizada = await this.api.toggleLike(id, userId);
+    const actualizada = this.yaLeDioLike(publicacion)
+      ? await this.api.quitarLike(id, userId)
+      : await this.api.agregarLike(id, userId);
     this.publicaciones.update((lista) =>
       lista.map((item) => item._id === id ? actualizada : item),
     );

@@ -49,7 +49,12 @@ export class PublicacionesController {
   }
 
   @Post(':id/like')
-  toggleLike(@Param('id') id: string, @Body() body: any) {
-    return this.publicacionesService.toggleLike(id, body.userId);
+  agregarLike(@Param('id') id: string, @Body() body: any) {
+    return this.publicacionesService.agregarLike(id, body.userId);
+  }
+
+  @Delete(':id/like')
+  quitarLike(@Param('id') id: string, @Body() body: any) {
+    return this.publicacionesService.quitarLike(id, body.userId);
   }
 }

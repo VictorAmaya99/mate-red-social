@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -112,20 +113,36 @@ export class PublicacionesService {
     return publicacion;
   }
 
-  async toggleLike(publicacionId: string, userId: string) {
+  async agregarLike(publicacionId: string, userId: string) {
     if (!userId) {
       throw new BadRequestException('Falta usuarioId');
     }
 
     const publicacion = await this.buscarPorId(publicacionId);
-    const yaDioLike = publicacion.likes.some((like) => like.userId === userId);
-
-    if (yaDioLike) {
-      publicacion.likes = publicacion.likes.filter((like) => like.userId !== userId);
-    } else {
-      publicacion.likes.push({ userId, createdAt: new Date() });
+    if (publicacion.likes.some((like) => like.userId === userId)) {
+      throw new ConflictException('Ya diste me gusta a esta publicación');
     }
 
+    publicacion.likes.push({ userId, createdAt: new Date() });
+    await publicacion.save();
+    return publicacion;
+  }
+
+  async quitarLike(publicacionId: string, userId: string) {
+    if (!userId) {
+      throw new BadRequestException('Falta usuarioId');
+    }
+
+    const publicacion = await this.buscarPorId(publicacionId);
+    const likesActualizados = publicacion.likes.filter(
+      (like) => like.userId !== userId,
+    );
+
+    if (likesActualizados.length === publicacion.likes.length) {
+      throw new NotFoundException('No habías dado me gusta a esta publicación');
+    }
+
+    publicacion.likes = likesActualizados;
     await publicacion.save();
     return publicacion;
   }

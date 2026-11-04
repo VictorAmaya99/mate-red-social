@@ -41,9 +41,15 @@ export class PublicacionesApi {
     );
   }
 
-  toggleLike(id: string, userId: string): Promise<Publicacion> {
+  agregarLike(id: string, userId: string): Promise<Publicacion> {
     return firstValueFrom(
       this.http.post<Publicacion>(`${this.url}/${id}/like`, { userId }),
+    );
+  }
+
+  quitarLike(id: string, userId: string): Promise<Publicacion> {
+    return firstValueFrom(
+      this.http.delete<Publicacion>(`${this.url}/${id}/like`, { body: { userId } }),
     );
   }
 }

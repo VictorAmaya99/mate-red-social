@@ -39,6 +39,9 @@
                 <article class="publicacion">
                   <h3>{{ publicacion.titulo }}</h3>
                   <p>{{ publicacion.mensaje }}</p>
+                  @if (publicacion.imagen) {
+                    <img class="imagen-publicacion" [src]="publicacion.imagen" [alt]="publicacion.titulo" />
+                  }
                   <small>{{ publicacion.createdAt ? formatDate(publicacion.createdAt) : 'Ahora' }}</small>
                   @if (['mechita', 'neo2000'].includes(u.nombreUsuario.toLowerCase()) && comentarioFijo(publicacion); as comentario) {
                     <p class="texto-suave">💬 {{ comentario }}</p>

@@ -23,6 +23,11 @@
             <textarea rows="4" [(ngModel)]="mensaje" name="mensaje"></textarea>
           </label>
 
+          <label>
+            URL de imagen
+            <input type="url" [(ngModel)]="imagen" name="imagen" placeholder="https://..." />
+          </label>
+
           <button type="submit" class="btn btn-primario" [disabled]="enviando()">
             {{ enviando() ? 'Publicando...' : 'Publicar' }}
           </button>
