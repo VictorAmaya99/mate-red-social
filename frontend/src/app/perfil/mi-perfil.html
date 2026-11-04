@@ -1,0 +1,59 @@
+<section class="pagina">
+      @if (usuario(); as u) {
+        <div class="card tarjeta">
+          <div class="cabecera">
+            @if (u.imagenPerfil) {
+              <img class="avatar avatar-lg" [src]="u.imagenPerfil" [alt]="'Foto de ' + u.nombreUsuario" />
+            } @else {
+              <div class="avatar avatar-lg iniciales" aria-hidden="true">{{ iniciales() }}</div>
+            }
+            <div>
+              <h1>{{ u.nombre }} {{ u.apellido }}</h1>
+              <p class="texto-suave">@{{ u.nombreUsuario }}</p>
+              <span class="etiqueta">{{ u.perfil === 'administrador' ? 'Administrador' : 'Usuario' }}</span>
+            </div>
+          </div>
+
+          <p class="descripcion">{{ u.descripcion }}</p>
+
+          <dl class="datos">
+            <div>
+              <dt>Correo</dt>
+              <dd>{{ u.correo }}</dd>
+            </div>
+            <div>
+              <dt>Fecha de nacimiento</dt>
+              <dd>{{ fechaNacimiento() }}</dd>
+            </div>
+          </dl>
+
+          <div class="publicaciones">
+            <h2>Últimas 3 publicaciones</h2>
+
+            @if (cargando()) {
+              <p class="texto-suave">Cargando publicaciones...</p>
+            } @else if (publicaciones().length === 0) {
+              <p class="texto-suave">Todavía no publicaste nada.</p>
+            } @else {
+              @for (publicacion of publicaciones(); track publicacion._id || publicacion.titulo) {
+                <article class="publicacion">
+                  <h3>{{ publicacion.titulo }}</h3>
+                  <p>{{ publicacion.mensaje }}</p>
+                  <small>{{ publicacion.createdAt ? formatDate(publicacion.createdAt) : 'Ahora' }}</small>
+                  @if (['mechita', 'neo2000'].includes(u.nombreUsuario.toLowerCase()) && comentarioFijo(publicacion); as comentario) {
+                    <p class="texto-suave">💬 {{ comentario }}</p>
+                  }
+                </article>
+              }
+            }
+          </div>
+
+        </div>
+      } @else {
+        <div class="card tarjeta vacio">
+          <p class="texto-suave">Ingresá a tu cuenta para ver tu perfil.</p>
+          <a class="btn btn-primario" routerLink="/login">Ingresar</a>
+        </div>
+      }
+    </section>
+  
