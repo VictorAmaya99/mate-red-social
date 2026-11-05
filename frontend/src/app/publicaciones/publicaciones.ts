@@ -53,7 +53,7 @@ export class Publicaciones implements OnInit {
   protected async cargarMas(): Promise<void> {
     this.cargandoMas.set(true);
     try {
-      this.offset += this.limit;
+      this.offset = this.publicaciones().length;
       await this.cargar();
     } finally {
       this.cargandoMas.set(false);
@@ -121,6 +121,7 @@ export class Publicaciones implements OnInit {
 
     await this.api.eliminar(id, usuarioId);
     this.publicaciones.update((lista) => lista.filter((item) => item._id !== id));
+    this.total.update((total) => Math.max(0, total - 1));
   }
 
   protected formatDate(value: string): string {
