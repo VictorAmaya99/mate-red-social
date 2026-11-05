@@ -104,7 +104,11 @@ export class Publicaciones implements OnInit {
 
   protected esPropia(publicacion: Publicacion): boolean {
     const u = this.usuario();
-    return !!u && (publicacion.usuarioId === u._id || publicacion.usuarioId === u.correo);
+    return !!u && (
+      u.perfil === 'administrador' ||
+      publicacion.usuarioId === u._id ||
+      publicacion.usuarioId === u.correo
+    );
   }
 
   protected async eliminar(publicacion: Publicacion): Promise<void> {

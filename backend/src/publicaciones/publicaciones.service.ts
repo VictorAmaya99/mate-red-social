@@ -1,11 +1,13 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { UsuariosService } from '../usuarios/usuarios.service';
 import { Publicacion, PublicacionDocument } from './publicacion.schema';
 
 @Injectable()
@@ -13,6 +15,7 @@ export class PublicacionesService {
   constructor(
     @InjectModel(Publicacion.name)
     private readonly publicacionModel: Model<PublicacionDocument>,
+    private readonly usuariosService: UsuariosService,
   ) {}
 
   async crear(dto: {
@@ -100,10 +103,24 @@ export class PublicacionesService {
   }
 
   async eliminar(id: string, usuarioId: string) {
-    const publicacion = await this.buscarPorId(id);
+    if (!usuarioId) {
+      throw new BadRequestException('Falta el usuarioId');
+    }
 
-    if (publicacion.usuarioId !== usuarioId) {
-      throw new BadRequestException('No podés borrar una publicación ajena');
+    const solicitante = Types.ObjectId.isValid(usuarioId)
+      ? await this.usuariosService.buscarPorId(usuarioId)
+      : await this.usuariosService.buscarPorIdentificador(usuarioId);
+
+    if (!solicitante) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    const publicacion = await this.buscarPorId(id);
+    const esCreador = publicacion.usuarioId === solicitante._id.toString();
+    const esAdministrador = solicitante.perfil === 'administrador';
+
+    if (!esCreador && !esAdministrador) {
+      throw new ForbiddenException('Solo el creador o un administrador puede eliminar esta publicación');
     }
 
     publicacion.activo = false;

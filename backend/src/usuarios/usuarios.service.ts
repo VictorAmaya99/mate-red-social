@@ -32,4 +32,8 @@ export class UsuariosService {
       .findOne({ $or: [{ correo: valor.toLowerCase() }, { nombreUsuario: valor }] })
       .exec();
   }
+
+  buscarPorId(id: string) {
+    return this.usuarioModel.findById(id).exec();
+  }
 }
