@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -30,10 +31,20 @@ export class PublicacionesController {
     @Query('offset') offset?: string,
     @Query('orden') orden?: 'fecha' | 'likes',
   ) {
+    const limite = limit === undefined ? 10 : Number(limit);
+    const desplazamiento = offset === undefined ? 0 : Number(offset);
+
+    if (!Number.isInteger(limite) || limite < 1) {
+      throw new BadRequestException('limit debe ser un entero mayor que cero');
+    }
+    if (!Number.isInteger(desplazamiento) || desplazamiento < 0) {
+      throw new BadRequestException('offset debe ser un entero no negativo');
+    }
+
     return this.publicacionesService.listar({
       usuarioId,
-      limit: Number(limit ?? 10),
-      offset: Number(offset ?? 0),
+      limit: limite,
+      offset: desplazamiento,
       orden: orden ?? 'fecha',
     });
   }

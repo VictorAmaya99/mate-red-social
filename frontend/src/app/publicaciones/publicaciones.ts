@@ -17,6 +17,7 @@ export class Publicaciones implements OnInit {
   protected readonly usuario = inject(SesionService).usuario;
 
   protected readonly publicaciones = signal<Publicacion[]>([]);
+  protected readonly total = signal(0);
   protected readonly cargando = signal(false);
   protected readonly cargandoMas = signal(false);
   protected readonly enviando = signal(false);
@@ -37,6 +38,7 @@ export class Publicaciones implements OnInit {
     this.cargando.set(true);
     try {
       const respuesta = await this.api.listar(undefined, this.limit, this.offset, this.orden);
+      this.total.set(respuesta.total);
       this.publicaciones.set(this.offset === 0 ? respuesta.items : [...this.publicaciones(), ...respuesta.items]);
     } finally {
       this.cargando.set(false);
