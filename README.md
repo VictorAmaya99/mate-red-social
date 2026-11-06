@@ -217,47 +217,48 @@ backend/src/
 │   ├── autenticacion.controller.ts
 │   ├── autenticacion.module.ts
 │   └── autenticacion.service.ts
-│   ├── publicaciones/
-│   │   └── publicaciones.module.ts
-│   ├── storage/
-│   │   ├── storage.module.ts
-│   │   └── storage.service.ts
-│   ├── usuarios/
-│   │   ├── usuario.schema.ts
-│   │   ├── usuarios.module.ts
-│   │   └── usuarios.service.ts
-│   ├── app.controller.spec.ts
-│   ├── app.controller.ts
-│   ├── app.service.ts
-│   ├── app.module.ts
-│   └── main.ts
-|
-├── frontend/src/app/
-│   ├── auth/
-│   │   ├── login/
-│   │   │	 └── login.ts
-│   │   ├── registro/
-│   │   │	 └── registro.ts
-│   │   ├── auth-api.ts
-│   │   └── validaciones.ts
-│   ├── core/
-│   │   ├── modal-service.ts
-│   │   ├── sesion-service.ts
-│   │   └── usuario.ts
-│   ├── layout/
-│   │   └── layout.ts
-│   ├── perfil/
-│   │   └── mi-perfil.ts
-│   ├── publicaciones/
-│   │   └── publicaciones.ts
-│   ├── shared/
-│   │   └── modal/
-│   │   │	└── modal.ts
-│   ├── app.config.ts
-│   ├── app.css
-│   ├── app.html
-│   ├── app.routes.ts
-│   └── app.ts
+├── publicaciones/
+│   └── publicaciones.module.ts
+├── storage/
+│   ├── storage.module.ts
+│   └── storage.service.ts
+├── usuarios/
+│   ├── usuario.schema.ts
+│   ├── usuarios.module.ts
+│   └── usuarios.service.ts
+├── app.controller.spec.ts
+├── app.controller.ts
+├── app.service.ts
+├── app.module.ts
+└── main.ts
+
+
+frontend/src/app/
+├── auth/
+│   ├── login/
+│   │	 └── login.ts
+│   ├── registro/
+│   │	 └── registro.ts
+│   ├── auth-api.ts
+│   └── validaciones.ts
+├── core/
+│   ├── modal-service.ts
+│   ├── sesion-service.ts
+│   └── usuario.ts
+├── layout/
+│   └── layout.ts
+├── perfil/
+│   └── mi-perfil.ts
+├── publicaciones/
+│   └── publicaciones.ts
+├── shared/
+│   └── modal/
+│   │	└── modal.ts
+├── app.config.ts
+├── app.css
+├── app.html
+├── app.routes.ts
+└── app.ts
 ```
 
 ## Autor y contexto académico
