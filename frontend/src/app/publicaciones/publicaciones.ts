@@ -17,6 +17,7 @@ export class Publicaciones implements OnInit {
   protected readonly usuario = inject(SesionService).usuario;
 
   protected readonly publicaciones = signal<Publicacion[]>([]);
+  protected readonly total = signal(0);
   protected readonly cargando = signal(false);
   protected readonly cargandoMas = signal(false);
   protected readonly enviando = signal(false);
@@ -37,6 +38,7 @@ export class Publicaciones implements OnInit {
     this.cargando.set(true);
     try {
       const respuesta = await this.api.listar(undefined, this.limit, this.offset, this.orden);
+      this.total.set(respuesta.total);
       this.publicaciones.set(this.offset === 0 ? respuesta.items : [...this.publicaciones(), ...respuesta.items]);
     } finally {
       this.cargando.set(false);
@@ -51,7 +53,7 @@ export class Publicaciones implements OnInit {
   protected async cargarMas(): Promise<void> {
     this.cargandoMas.set(true);
     try {
-      this.offset += this.limit;
+      this.offset = this.publicaciones().length;
       await this.cargar();
     } finally {
       this.cargandoMas.set(false);
@@ -119,6 +121,7 @@ export class Publicaciones implements OnInit {
 
     await this.api.eliminar(id, usuarioId);
     this.publicaciones.update((lista) => lista.filter((item) => item._id !== id));
+    this.total.update((total) => Math.max(0, total - 1));
   }
 
   protected formatDate(value: string): string {
