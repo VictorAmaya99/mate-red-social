@@ -9,8 +9,6 @@ Mate es una red social donde los usuarios se registran, ingresan y gestionan su 
 - **URL de la API:** https://mate-api-7qvy.onrender.com
 - **Repositorio:** https://github.com/VictorAmaya99/VICTOR-AMAYA-TP2-PROG4-2026-C2
 
-> **Aviso:** la API está en el plan gratuito de Render y se duerme tras 15 minutos sin tráfico. La primera petición después de ese tiempo (por ejemplo, el primer login) puede tardar hasta 60 segundos en responder. No es un error: el servidor está despertando.
-
 ## Índice
 
 1. [Acceso para la corrección](#acceso-para-la-corrección)
@@ -37,6 +35,18 @@ Para probar la aplicación:
 3. Al ingresar, la aplicación lleva a Publicaciones. Desde "Mi Perfil" se ven todos los datos del usuario.
 
 Para crear un usuario administrador, elegir el perfil "administrador" en el formulario de registro.
+
+## Accesos directos para la app
+
+Ingresar en `/login` con email y contraseña:
+
+| Rol | Email | Nombre Usuario | Contraseña |
+| --- | --- | --- | --- |
+| Administrador | `admin@gmail.com` | `admin200` |`Admin200` |
+| Usuario | `mariameche@gmail.com` | `mechita` | `Mechita22` |
+| Usuario | `matrix@gmail.com` | `neo2000` | `Matrix99` |
+| Usuario | `juan_n@gmail.com` | `incognito20` | `Nadie100` |
+
 
 ## Objetivos
 
@@ -200,65 +210,56 @@ Las imágenes no se guardan en la base: solo su URL.
 ## Estructura del proyecto
 
 ```
+backend/src/
+├── autenticacion//
+│   ├── dto/
+│   │   ├── login.dto.ts
+│   │   └── register.dto.ts
+│   ├── autenticacion.controller.ts
+│   ├── autenticacion.module.ts
+│   └── autenticacion.service.ts
+│   ├── publicaciones/
+│   │   └── publicaciones.module.ts
+│   ├── storage/
+│   │   ├── storage.module.ts
+│   │   └── storage.service.ts
+│   ├── usuarios/
+│   │   ├── usuario.schema.ts
+│   │   ├── usuarios.module.ts
+│   │   └── usuarios.service.ts
+│   ├── app.controller.spec.ts
+│   ├── app.controller.ts
+│   ├── app.service.ts
+│   ├── app.module.ts
+│   └── main.ts
+|
 ├── frontend/src/app/
 │   ├── auth/
-│   │   ├── login/login.ts
-│   │   ├── registro/registro.ts
+│   │   ├── login/
+│   │   │	 └── login.ts
+│   │   ├── registro/
+│   │   │	 └── registro.ts
 │   │   ├── auth-api.ts
 │   │   └── validaciones.ts
 │   ├── core/
 │   │   ├── modal-service.ts
 │   │   ├── sesion-service.ts
 │   │   └── usuario.ts
-│   ├── layout/layout.ts
-│   ├── perfil/mi-perfil.ts
-│   ├── publicaciones/publicaciones.ts
-│   ├── shared/modal/modal.ts
+│   ├── layout/
+│   │   └── layout.ts
+│   ├── perfil/
+│   │   └── mi-perfil.ts
+│   ├── publicaciones/
+│   │   └── publicaciones.ts
+│   ├── shared/
+│   │   └── modal/
+│   │   │	└── modal.ts
 │   ├── app.config.ts
+│   ├── app.css
+│   ├── app.html
 │   ├── app.routes.ts
 │   └── app.ts
-└── backend/src/
-    ├── autenticacion/
-    │   ├── dto/
-    │   │   ├── login.dto.ts
-    │   │   └── register.dto.ts
-    │   ├── autenticacion.controller.ts
-    │   ├── autenticacion.module.ts
-    │   └── autenticacion.service.ts
-    ├── usuarios/
-    │   ├── usuario.schema.ts
-    │   ├── usuarios.module.ts
-    │   └── usuarios.service.ts
-    ├── storage/
-    │   ├── storage.module.ts
-    │   └── storage.service.ts
-    ├── publicaciones/
-    │   └── publicaciones.module.ts
-    ├── app.module.ts
-    └── main.ts
 ```
-
-## Sprints
-
-### Sprint #1 - Registro y Login (rama `rama-sprint-1`)
-
-Proyectos Angular y NestJS creados, con las pantallas de Registro, Login, Publicaciones y Mi Perfil; navegación libre; favicon propio; formularios con validaciones; registro con contraseña encriptada e imagen en Cloudinary; login por correo o usuario; y deploy en Vercel y Render. El detalle está en [Funcionalidades del Sprint #1](#funcionalidades-del-sprint-1).
-
-**Notas**
-- El módulo Publicaciones del backend está creado pero todavía sin endpoints.
-- La pantalla de Publicaciones está maquetada, sin datos.
-
-### Sprint #2 - Publicaciones y me gusta
-(pendiente)
-
-### Sprint #3 - Comentarios y manejo de sesión
-(pendiente)
-
-### Sprint #4 - Administración, estadísticas y PWA
-(pendiente)
-
-### Sprint #5 - Recuperatorio
-(pendiente)
 
 ## Autor y contexto académico
 
