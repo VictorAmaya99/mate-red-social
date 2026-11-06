@@ -23,8 +23,7 @@ Mate es una red social donde los usuarios se registran, ingresan y gestionan su 
 10. [API REST](#api-rest)
 11. [Modelo de datos](#modelo-de-datos)
 12. [Estructura del proyecto](#estructura-del-proyecto)
-13. [Sprints](#sprints)
-14. [Autor y contexto académico](#autor-y-contexto-académico)
+13. [Autor y contexto académico](#autor-y-contexto-académico)
 
 ## Acceso para la corrección
 
