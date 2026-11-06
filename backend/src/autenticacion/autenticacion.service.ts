@@ -4,6 +4,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { ArchivoSubido, StorageService } from '../storage/storage.service';
 import { UsuarioDocument } from '../usuarios/usuario.schema';
@@ -16,6 +17,7 @@ export class AutenticacionService {
   constructor(
     private readonly usuarios: UsuariosService,
     private readonly storage: StorageService,
+    private readonly jwt: JwtService,
   ) {}
 
   async register(dto: RegisterDto, archivo?: ArchivoSubido) {
@@ -63,9 +65,39 @@ export class AutenticacionService {
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
-    // Sprint 4: acá se rechaza al usuario con habilitado === false.
+    const usuarioSeguro = this.sinPassword(usuario);
+    const access_token = await this.jwt.signAsync({
+      sub: usuario._id.toString(),
+      correo: usuario.correo,
+      nombreUsuario: usuario.nombreUsuario,
+      perfil: usuario.perfil,
+    });
 
+    return { access_token, usuario: usuarioSeguro };
+  }
+
+  async autorizar(usuarioId: string) {
+    const usuario = await this.usuarios.buscarPorId(usuarioId);
+    if (!usuario) {
+      throw new UnauthorizedException('Usuario no encontrado');
+    }
     return this.sinPassword(usuario);
+  }
+
+  async refrescar(payload: {
+    id: string;
+    correo: string;
+    nombreUsuario: string;
+    perfil: 'usuario' | 'administrador';
+  }) {
+    const access_token = await this.jwt.signAsync({
+      sub: payload.id,
+      correo: payload.correo,
+      nombreUsuario: payload.nombreUsuario,
+      perfil: payload.perfil,
+    });
+
+    return { access_token };
   }
 
   sinPassword(usuario: UsuarioDocument) {
