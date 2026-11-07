@@ -34,8 +34,8 @@ export class Login {
         action: async () => {
           this.enviando.set(true);
           try {
-            const usuario = await this.api.login(this.datos());
-            this.sesion.iniciar(usuario);
+            const respuesta = await this.api.login(this.datos());
+            this.sesion.iniciar(respuesta.usuario, respuesta.access_token);
             await this.router.navigate(['/publicaciones']);
           } catch (err) {
             await this.mostrarError(err);

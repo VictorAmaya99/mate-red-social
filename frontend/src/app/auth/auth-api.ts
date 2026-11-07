@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -21,6 +21,11 @@ export interface DatosLogin {
   password: string;
 }
 
+export interface RespuestaLogin {
+  access_token: string;
+  usuario: Usuario;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthApi {
   private readonly http = inject(HttpClient);
@@ -37,7 +42,23 @@ export class AuthApi {
     return firstValueFrom(this.http.post<Usuario>(`${this.url}/register`, formData));
   }
 
-  login(datos: DatosLogin): Promise<Usuario> {
-    return firstValueFrom(this.http.post<Usuario>(`${this.url}/login`, datos));
+  login(datos: DatosLogin): Promise<RespuestaLogin> {
+    return firstValueFrom(
+      this.http.post<RespuestaLogin>(`${this.url}/login`, datos),
+    );
+  }
+
+  autorizar(token: string): Promise<Usuario> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return firstValueFrom(
+      this.http.post<Usuario>(`${this.url}/autorizar`, {}, { headers }),
+    );
+  }
+
+  refrescar(token: string): Promise<{ access_token: string }> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return firstValueFrom(
+      this.http.post<{ access_token: string }>(`${this.url}/refrescar`, {}, { headers }),
+    );
   }
 }
