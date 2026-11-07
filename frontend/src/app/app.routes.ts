@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { SesionService } from './core/sesion-service';
+import { authGuard, guestGuard } from './core/guards';
 import { Layout } from './layout/layout';
 
 export const routes: Routes = [
@@ -8,18 +9,25 @@ export const routes: Routes = [
     path: '',
     component: Layout,
     children: [
-      { path: 'login', loadComponent: () => import('./auth/login/login').then((m) => m.Login) },
+      {
+        path: 'login',
+        canActivate: [guestGuard],
+        loadComponent: () => import('./auth/login/login').then((m) => m.Login),
+      },
       {
         path: 'registro',
+        canActivate: [guestGuard],
         loadComponent: () => import('./auth/registro/registro').then((m) => m.Registro),
       },
       {
         path: 'publicaciones',
+        canActivate: [authGuard],
         loadComponent: () =>
           import('./publicaciones/publicaciones').then((m) => m.Publicaciones),
       },
       {
         path: 'perfil',
+        canActivate: [authGuard],
         loadComponent: () => import('./perfil/mi-perfil').then((m) => m.MiPerfil),
       },
       {

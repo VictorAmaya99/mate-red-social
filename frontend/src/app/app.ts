@@ -1,5 +1,6 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { AuthApi } from './auth/auth-api';
 import { SesionService } from './core/sesion-service';
 import { Modal } from './shared/modal/modal';
@@ -14,6 +15,7 @@ export class App implements OnInit {
   protected readonly cargando = signal(true);
   private readonly authApi = inject(AuthApi);
   private readonly sesion = inject(SesionService);
+  private readonly router = inject(Router);
 
   async ngOnInit(): Promise<void> {
     const token = this.sesion.token();
@@ -27,8 +29,12 @@ export class App implements OnInit {
     try {
       const usuario = await this.authApi.autorizar(token);
       this.sesion.iniciar(usuario, token);
-    } catch {
-      this.sesion.cerrar();
+    } catch (err) {
+      // Solo un 401 invalida la sesión. Un fallo de red no debe desloguear.
+      if (err instanceof HttpErrorResponse && err.status === 401) {
+        this.sesion.cerrar();
+        await this.router.navigate(['/login']);
+      }
     } finally {
       this.cargando.set(false);
     }

@@ -72,7 +72,6 @@ export class Publicaciones implements OnInit {
         titulo: this.titulo.trim(),
         mensaje: this.mensaje.trim(),
         imagen: this.imagen.trim() || null,
-        usuarioId: u._id ?? u.correo,
       });
       this.titulo = '';
       this.mensaje = '';
@@ -97,8 +96,8 @@ export class Publicaciones implements OnInit {
     if (!id || !userId) return;
 
     const actualizada = this.yaLeDioLike(publicacion)
-      ? await this.api.quitarLike(id, userId)
-      : await this.api.agregarLike(id, userId);
+      ? await this.api.quitarLike(id)
+      : await this.api.agregarLike(id);
     this.publicaciones.update((lista) =>
       lista.map((item) => item._id === id ? actualizada : item),
     );
@@ -119,7 +118,7 @@ export class Publicaciones implements OnInit {
     const usuarioId = u?._id ?? u?.correo;
     if (!id || !usuarioId) return;
 
-    await this.api.eliminar(id, usuarioId);
+    await this.api.eliminar(id);
     this.publicaciones.update((lista) => lista.filter((item) => item._id !== id));
     this.total.update((total) => Math.max(0, total - 1));
   }

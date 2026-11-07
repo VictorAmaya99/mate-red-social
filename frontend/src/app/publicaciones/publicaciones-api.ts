@@ -4,6 +4,13 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Publicacion } from '../core/publicacion';
 
+export interface PaginaPublicaciones {
+  items: Publicacion[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PublicacionesApi {
   private readonly http = inject(HttpClient);
@@ -14,42 +21,26 @@ export class PublicacionesApi {
     limit = 10,
     offset = 0,
     orden: 'fecha' | 'likes' = 'fecha',
-  ): Promise<{ items: Publicacion[]; total: number; limit: number; offset: number }> {
+  ): Promise<PaginaPublicaciones> {
     const params: Record<string, string | number> = { limit, offset, orden };
     if (usuarioId) params['usuarioId'] = usuarioId;
-
-    return firstValueFrom(
-      this.http.get<{ items: Publicacion[]; total: number; limit: number; offset: number }>(
-        this.url,
-        { params },
-      ),
-    );
+    return firstValueFrom(this.http.get<PaginaPublicaciones>(this.url, { params }));
   }
 
-  crear(data: {
-    titulo: string;
-    mensaje: string;
-    imagen?: string | null;
-    usuarioId: string;
-  }): Promise<Publicacion> {
+  // El usuario sale del token (el interceptor agrega el Bearer).
+  crear(data: { titulo: string; mensaje: string; imagen?: string | null }): Promise<Publicacion> {
     return firstValueFrom(this.http.post<Publicacion>(this.url, data));
   }
 
-  eliminar(id: string, usuarioId: string): Promise<Publicacion> {
-    return firstValueFrom(
-      this.http.delete<Publicacion>(`${this.url}/${id}`, { body: { usuarioId } }),
-    );
+  eliminar(id: string): Promise<Publicacion> {
+    return firstValueFrom(this.http.delete<Publicacion>(`${this.url}/${id}`));
   }
 
-  agregarLike(id: string, userId: string): Promise<Publicacion> {
-    return firstValueFrom(
-      this.http.post<Publicacion>(`${this.url}/${id}/like`, { userId }),
-    );
+  agregarLike(id: string): Promise<Publicacion> {
+    return firstValueFrom(this.http.post<Publicacion>(`${this.url}/${id}/like`, {}));
   }
 
-  quitarLike(id: string, userId: string): Promise<Publicacion> {
-    return firstValueFrom(
-      this.http.delete<Publicacion>(`${this.url}/${id}/like`, { body: { userId } }),
-    );
+  quitarLike(id: string): Promise<Publicacion> {
+    return firstValueFrom(this.http.delete<Publicacion>(`${this.url}/${id}/like`));
   }
 }

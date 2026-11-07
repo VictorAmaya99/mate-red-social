@@ -7,20 +7,26 @@ import {
   Param,
   Post,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+import type { RequestAutenticado } from '../autenticacion/request-autenticado';
+import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
 import { PublicacionesService } from './publicaciones.service';
 
 @Controller('publicaciones')
+@UseGuards(AuthGuard('jwt'))
 export class PublicacionesController {
   constructor(private readonly publicacionesService: PublicacionesService) {}
 
   @Post()
-  crear(@Body() body: any) {
+  crear(@Body() dto: CrearPublicacionDto, @Req() req: RequestAutenticado) {
     return this.publicacionesService.crear({
-      titulo: body.titulo,
-      mensaje: body.mensaje,
-      imagen: body.imagen ?? null,
-      usuarioId: body.usuarioId,
+      titulo: dto.titulo,
+      mensaje: dto.mensaje,
+      imagen: dto.imagen ?? null,
+      usuarioId: req.user.id,
     });
   }
 
@@ -55,17 +61,17 @@ export class PublicacionesController {
   }
 
   @Delete(':id')
-  eliminar(@Param('id') id: string, @Body() body: any) {
-    return this.publicacionesService.eliminar(id, body.usuarioId);
+  eliminar(@Param('id') id: string, @Req() req: RequestAutenticado) {
+    return this.publicacionesService.eliminar(id, req.user.id);
   }
 
   @Post(':id/like')
-  agregarLike(@Param('id') id: string, @Body() body: any) {
-    return this.publicacionesService.agregarLike(id, body.userId);
+  agregarLike(@Param('id') id: string, @Req() req: RequestAutenticado) {
+    return this.publicacionesService.agregarLike(id, req.user.id);
   }
 
   @Delete(':id/like')
-  quitarLike(@Param('id') id: string, @Body() body: any) {
-    return this.publicacionesService.quitarLike(id, body.userId);
+  quitarLike(@Param('id') id: string, @Req() req: RequestAutenticado) {
+    return this.publicacionesService.quitarLike(id, req.user.id);
   }
 }
