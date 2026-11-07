@@ -1,7 +1,31 @@
 <section class="comentarios">
   <h2>Comentarios ({{ total() }})</h2>
 
-  <!-- Acá va el formulario para escribir (7.4) -->
+  <form class="card nuevo" [formRoot]="f" novalidate>
+    <div class="campo" [class.invalido]="f.mensaje().touched() && !f.mensaje().valid()">
+      <label for="mensaje">Escribí un comentario</label>
+      <textarea
+        id="mensaje"
+        rows="3"
+        placeholder="¿Qué te pareció esta publicación?"
+        [formField]="f.mensaje"
+      ></textarea>
+      <div class="pie-campo">
+        <span class="contador" [class.excedido]="cantidadCaracteres() > maxMensaje">
+          {{ cantidadCaracteres() }} / {{ maxMensaje }}
+        </span>
+      </div>
+      @if (f.mensaje().touched() && !f.mensaje().valid()) {
+        @for (e of f.mensaje().errors(); track e.kind) {
+          <span class="error">{{ e.message }}</span>
+        }
+      }
+    </div>
+
+    <button class="btn btn-primario" type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Publicando...' : 'Comentar' }}
+    </button>
+  </form>
 
   @if (cargando()) {
     <p class="estado">Cargando comentarios...</p>

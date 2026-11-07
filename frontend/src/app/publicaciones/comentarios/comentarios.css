@@ -70,3 +70,34 @@ h2 {
   display: block;
   margin: var(--esp-4) auto 0;
 }
+
+.nuevo {
+  padding: var(--esp-4);
+  margin-bottom: var(--esp-4);
+}
+
+.nuevo textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.pie-campo {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--esp-1, 0.25rem);
+}
+
+.contador {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
+}
+
+.contador.excedido {
+  color: var(--color-error, #b42318);
+  font-weight: 700;
+}
+
+.nuevo .error {
+  display: block;
+  margin-bottom: var(--esp-2);
+}
