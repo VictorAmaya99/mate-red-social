@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { AuthApi } from './auth/auth-api';
+import { ContadorSesion } from './core/contador-sesion';
 import { SesionService } from './core/sesion-service';
 import { Modal } from './shared/modal/modal';
 
@@ -16,6 +17,7 @@ export class App implements OnInit {
   private readonly authApi = inject(AuthApi);
   private readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
+  protected readonly contador = inject(ContadorSesion);
 
   async ngOnInit(): Promise<void> {
     const token = this.sesion.token();
