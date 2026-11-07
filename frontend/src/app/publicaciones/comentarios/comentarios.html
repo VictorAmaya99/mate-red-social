@@ -44,7 +44,43 @@
             }
           </span>
         </header>
-        <p class="mensaje">{{ c.mensaje }}</p>
+
+        @if (editandoId() === c._id) {
+          <form class="edicion" [formRoot]="fEdit" novalidate>
+            <div class="campo" [class.invalido]="fEdit.mensaje().touched() && !fEdit.mensaje().valid()">
+              <label for="mensaje-edicion" class="solo-lectores">Editar comentario</label>
+              <textarea id="mensaje-edicion" rows="3" [formField]="fEdit.mensaje"></textarea>
+              <div class="pie-campo">
+                <span class="contador">{{ cantidadEdicion() }} / {{ maxMensaje }}</span>
+              </div>
+              @if (fEdit.mensaje().touched() && !fEdit.mensaje().valid()) {
+                @for (e of fEdit.mensaje().errors(); track e.kind) {
+                  <span class="error">{{ e.message }}</span>
+                }
+              }
+            </div>
+            <div class="acciones">
+              <button class="btn btn-primario" type="submit" [disabled]="guardando()">
+                {{ guardando() ? 'Guardando...' : 'Guardar' }}
+              </button>
+              <button
+                class="btn btn-borde"
+                type="button"
+                [disabled]="guardando()"
+                (click)="cancelarEdicion()"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+        } @else {
+          <p class="mensaje">{{ c.mensaje }}</p>
+          @if (esPropio(c)) {
+            <button type="button" class="btn btn-borde editar" (click)="iniciarEdicion(c)">
+              Editar
+            </button>
+          }
+        }
       </article>
     } @empty {
       @if (!error()) {

@@ -101,3 +101,27 @@ h2 {
   display: block;
   margin-bottom: var(--esp-2);
 }
+
+.editar {
+  margin-top: var(--esp-3);
+}
+
+.edicion textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.acciones {
+  display: flex;
+  gap: var(--esp-2);
+  margin-top: var(--esp-2);
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
