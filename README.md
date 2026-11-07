@@ -341,12 +341,18 @@ backend/src/
 frontend/src/app/
 ├── auth/
 │   ├── login/
+│   │   ├── login.css
+│   │   ├── login.html
+│   │   └── login.ts
 │   ├── registro/
+│   │   ├── registro.css
+│   │   ├── registro.html
+│   │   └── registro.ts
 │   ├── auth-api.ts
 │   └── validaciones.ts
 ├── core/
 │   ├── auth-interceptor.ts
-│   ├── comentario.ts
+│   ├── comentarios.ts
 │   ├── contador-sesion.ts
 │   ├── guards.ts
 │   ├── modal-service.ts
@@ -354,11 +360,26 @@ frontend/src/app/
 │   ├── sesion-service.ts
 │   └── usuario.ts
 ├── layout/
+│   ├── layout.css
+│   ├── layout.html
+│   └── layout.ts
 ├── perfil/
+│   ├── mi-perfil.css
+│   ├── mi-perfil.html
+│   └── mi-perfil.ts
 ├── publicaciones/
 │   ├── comentarios/
+│   │   ├── comentarios.css
+│   │   ├── comentarios.html
+│   │   └── comentarios.ts
 │   ├── publicacion-card/
+│   │   ├── publicacion-card.css
+│   │   ├── publicacion-card.html
+│   │   └── publicacion-card.ts
 │   ├── publicacion-detalle/
+│   │   ├── publicacion-detalle.css
+│   │   ├── publicacion-detalle.html
+│   │   └── publicacion-detalle.ts
 │   ├── comentarios-api.ts
 │   ├── publicaciones-api.ts
 │   ├── publicaciones.css
@@ -366,6 +387,9 @@ frontend/src/app/
 │   └── publicaciones.ts
 ├── shared/
 │   └── modal/
+│   │   ├── modal.css
+│   │   ├── modal.html
+│   │   └── modal.ts
 ├── app.config.ts
 ├── app.css
 ├── app.html
@@ -377,8 +401,6 @@ frontend/src/app/
 
 ## Notas del Sprint #3
 
-- Los comentarios de las últimas 3 publicaciones de Mi Perfil siguen siendo los datos de ejemplo acordados con el docente en el Sprint #2.
-- El permiso del administrador para eliminar cualquier publicación está acordado con el docente desde el Sprint #2.
 - El token se guarda en `localStorage` junto con los datos del usuario.
 - El token vence a los 15 minutos. El modal para extender la sesión aparece cuando faltan 5 minutos para el vencimiento; si no se extiende, la sesión se cierra al vencer el token.
 - La paginación de comentarios se resuelve con `offset` y `limit` en la API y con el botón "Cargar más" en el frontend.
