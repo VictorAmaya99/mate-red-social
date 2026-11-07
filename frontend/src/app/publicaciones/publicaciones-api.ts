@@ -32,6 +32,10 @@ export class PublicacionesApi {
     return firstValueFrom(this.http.post<Publicacion>(this.url, data));
   }
 
+  obtener(id: string): Promise<Publicacion> {
+    return firstValueFrom(this.http.get<Publicacion>(`${this.url}/${id}`));
+  }
+
   eliminar(id: string): Promise<Publicacion> {
     return firstValueFrom(this.http.delete<Publicacion>(`${this.url}/${id}`));
   }

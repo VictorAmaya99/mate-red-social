@@ -1,0 +1,72 @@
+.comentarios {
+  margin-top: var(--esp-5);
+}
+
+h2 {
+  margin: 0 0 var(--esp-4);
+  font-size: var(--texto-lg);
+}
+
+.estado {
+  padding: var(--esp-4);
+  text-align: center;
+  color: var(--color-texto-suave);
+}
+
+.estado.error {
+  color: var(--color-error, #b42318);
+}
+
+.comentario {
+  padding: var(--esp-4);
+  margin-bottom: var(--esp-3);
+}
+
+.comentario-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-2);
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font-size: var(--texto-sm);
+}
+
+.circulo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-fondo-suave);
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+}
+
+.fecha {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
+}
+
+.editado {
+  margin-left: var(--esp-1, 0.25rem);
+  font-style: italic;
+}
+
+.mensaje {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.mas {
+  display: block;
+  margin: var(--esp-4) auto 0;
+}

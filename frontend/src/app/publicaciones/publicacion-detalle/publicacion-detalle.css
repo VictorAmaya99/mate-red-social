@@ -1,0 +1,73 @@
+.volver {
+  display: inline-block;
+  margin-bottom: var(--esp-4);
+  font-size: var(--texto-sm);
+  color: var(--color-primario);
+}
+
+.estado {
+  padding: var(--esp-5);
+  text-align: center;
+  color: var(--color-texto-suave);
+}
+
+.detalle {
+  padding: var(--esp-6, var(--esp-5));
+}
+
+.detalle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.circulo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-fondo-suave);
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+}
+
+.fecha {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
+}
+
+h1 {
+  margin: 0 0 var(--esp-3);
+  font-size: var(--texto-xl, 1.75rem);
+}
+
+.mensaje {
+  line-height: 1.7;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.imagen {
+  width: 100%;
+  max-height: 32rem;
+  object-fit: cover;
+  margin-top: var(--esp-4);
+  border-radius: var(--radio-md);
+}
+
+.likes {
+  margin: var(--esp-4) 0 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
