@@ -61,3 +61,19 @@ p {
 .publicacion > button + button {
   margin-left: var(--esp-2);
 }
+
+.titulo-enlace {
+  color: inherit;
+  text-decoration: none;
+}
+
+.titulo-enlace:hover {
+  color: var(--color-primario);
+  text-decoration: underline;
+}
+
+.ver-detalle {
+  display: inline-block;
+  margin-top: var(--esp-4);
+  margin-left: var(--esp-2);
+}

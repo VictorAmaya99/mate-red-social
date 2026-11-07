@@ -7,7 +7,9 @@
     <span class="fecha">{{ formatDate(publicacion().createdAt) }}</span>
   </header>
 
-  <h2>{{ publicacion().titulo }}</h2>
+  <h2>
+    <a class="titulo-enlace" [routerLink]="rutaDetalle()">{{ publicacion().titulo }}</a>
+  </h2>
   <p>{{ publicacion().mensaje }}</p>
 
   @if (publicacion().imagen) {
@@ -28,4 +30,6 @@
     {{ yaLeDioLike() ? 'Quitar me gusta' : 'Me gusta' }}
     ({{ publicacion().likes?.length ?? 0 }})
   </button>
+
+  <a class="btn btn-borde ver-detalle" [routerLink]="rutaDetalle()">Ver comentarios</a>
 </article>
