@@ -1,7 +1,11 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
+  Param,
   Post,
   UploadedFile,
   UseGuards,
@@ -30,5 +34,16 @@ export class UsuariosController {
   @UseInterceptors(FileInterceptor('imagenPerfil'))
   crear(@Body() dto: RegisterDto, @UploadedFile() archivo?: ArchivoSubido) {
     return this.usuarios.crearPorAdmin(dto, archivo);
+  }
+
+  @Delete(':id')
+  deshabilitar(@Param('id') id: string) {
+    return this.usuarios.deshabilitar(id);
+  }
+
+  @Post(':id/habilitar')
+  @HttpCode(HttpStatus.OK)
+  habilitar(@Param('id') id: string) {
+    return this.usuarios.habilitar(id);
   }
 }

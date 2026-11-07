@@ -2,10 +2,11 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
-import { Model } from 'mongoose';
+import { isValidObjectId, Model } from 'mongoose';
 import { RegisterDto } from '../autenticacion/dto/register.dto';
 import { ArchivoSubido, StorageService } from '../storage/storage.service';
 import { Usuario, UsuarioDocument } from './usuario.schema';
@@ -85,5 +86,31 @@ export class UsuariosService {
 
     const { password: _omitido, ...resto } = usuario.toObject();
     return resto;
+  }
+
+  // Baja lógica: el usuario queda deshabilitado, no se borra.
+  deshabilitar(id: string) {
+    return this.cambiarHabilitado(id, false);
+  }
+
+  // Alta lógica: rehabilita a un usuario deshabilitado.
+  habilitar(id: string) {
+    return this.cambiarHabilitado(id, true);
+  }
+
+  private async cambiarHabilitado(id: string, habilitado: boolean) {
+    if (!isValidObjectId(id)) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+    const usuario = await this.usuarioModel
+      .findByIdAndUpdate(id, { habilitado }, { new: true })
+      .select('-password')
+      .lean()
+      .exec();
+
+    if (!usuario) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+    return usuario;
   }
 }
