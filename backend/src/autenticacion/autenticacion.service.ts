@@ -50,7 +50,9 @@ export class AutenticacionService {
       perfil: dto.perfil ?? 'usuario',
     });
 
-    return this.sinPassword(usuario);
+    // Igual que el login: el registro devuelve el token y los datos del usuario.
+    const access_token = await this.firmarToken(usuario);
+    return { access_token, usuario: this.sinPassword(usuario) };
   }
 
   async login(dto: LoginDto) {
@@ -65,15 +67,8 @@ export class AutenticacionService {
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
-    const usuarioSeguro = this.sinPassword(usuario);
-    const access_token = await this.jwt.signAsync({
-      sub: usuario._id.toString(),
-      correo: usuario.correo,
-      nombreUsuario: usuario.nombreUsuario,
-      perfil: usuario.perfil,
-    });
-
-    return { access_token, usuario: usuarioSeguro };
+    const access_token = await this.firmarToken(usuario);
+    return { access_token, usuario: this.sinPassword(usuario) };
   }
 
   async autorizar(usuarioId: string) {
@@ -103,5 +98,15 @@ export class AutenticacionService {
   sinPassword(usuario: UsuarioDocument) {
     const { password: _omitido, ...resto } = usuario.toObject();
     return resto;
+  }
+
+  // Un solo lugar donde se arma la payload del JWT (vence a los 15 min, ver el módulo).
+  private firmarToken(usuario: UsuarioDocument): Promise<string> {
+    return this.jwt.signAsync({
+      sub: usuario._id.toString(),
+      correo: usuario.correo,
+      nombreUsuario: usuario.nombreUsuario,
+      perfil: usuario.perfil,
+    });
   }
 }
