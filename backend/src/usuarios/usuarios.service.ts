@@ -36,4 +36,13 @@ export class UsuariosService {
   buscarPorId(id: string) {
     return this.usuarioModel.findById(id).exec();
   }
+
+  listar() {
+    return this.usuarioModel
+      .find()
+      .select('-password')
+      .sort({ createdAt: -1 })
+      .lean()
+      .exec();
+  }
 }
