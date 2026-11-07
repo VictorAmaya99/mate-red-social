@@ -4,6 +4,16 @@
     <p class="texto-suave">Administración de usuarios.</p>
   </header>
 
+  @if (mostrandoAlta()) {
+    <app-usuario-alta (creado)="alCrear()" (cancelar)="mostrandoAlta.set(false)" />
+  } @else {
+    <div class="barra-acciones">
+      <button type="button" class="btn btn-primario" (click)="mostrandoAlta.set(true)">
+        Nuevo usuario
+      </button>
+    </div>
+  }
+
   @if (cargando() && usuarios().length === 0) {
     <div class="card vacio">
       <p class="texto-suave">Cargando usuarios...</p>

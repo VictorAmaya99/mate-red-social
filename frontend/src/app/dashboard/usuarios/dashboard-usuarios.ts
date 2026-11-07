@@ -2,10 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ModalService } from '../../core/modal-service';
 import { Usuario } from '../../core/usuario';
+import { UsuarioAlta } from './usuario-alta';
 import { UsuariosApi } from './usuarios-api';
 
 @Component({
   selector: 'app-dashboard-usuarios',
+  imports: [UsuarioAlta],
   templateUrl: './dashboard-usuarios.html',
   styleUrl: './dashboard-usuarios.css',
 })
@@ -15,6 +17,7 @@ export class DashboardUsuarios implements OnInit {
 
   protected readonly usuarios = signal<Usuario[]>([]);
   protected readonly cargando = signal(false);
+  protected readonly mostrandoAlta = signal(false);
 
   async ngOnInit(): Promise<void> {
     await this.cargar();
@@ -29,6 +32,11 @@ export class DashboardUsuarios implements OnInit {
     } finally {
       this.cargando.set(false);
     }
+  }
+
+  protected async alCrear(): Promise<void> {
+    this.mostrandoAlta.set(false);
+    await this.cargar();
   }
 
   protected inicial(usuario: Usuario): string {
