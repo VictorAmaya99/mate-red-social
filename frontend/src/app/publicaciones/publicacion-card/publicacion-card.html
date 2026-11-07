@@ -22,7 +22,7 @@
 
   @if (esPropia()) {
     <button type="button" class="btn btn-borde" (click)="eliminar.emit(publicacion())">
-      Eliminar
+      {{ etiquetaEliminar() }}
     </button>
   }
 

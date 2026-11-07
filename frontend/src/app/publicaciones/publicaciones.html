@@ -67,6 +67,7 @@
             <app-publicacion-card
               [publicacion]="publicacion"
               [esPropia]="esPropia(publicacion)"
+              [etiquetaEliminar]="etiquetaEliminar(publicacion)"
               [yaLeDioLike]="yaLeDioLike(publicacion)"
               (eliminar)="eliminar($event)"
               (toggleLike)="toggleLike($event)"

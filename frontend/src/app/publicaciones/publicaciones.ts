@@ -1,6 +1,8 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { ModalService } from '../core/modal-service';
 import { SesionService } from '../core/sesion-service';
 import { Publicacion } from '../core/publicacion';
 import { PublicacionesApi } from './publicaciones-api';
@@ -14,6 +16,7 @@ import { PublicacionCard } from './publicacion-card/publicacion-card';
 })
 export class Publicaciones implements OnInit {
   private readonly api = inject(PublicacionesApi);
+  private readonly modal = inject(ModalService);
   protected readonly usuario = inject(SesionService).usuario;
 
   protected readonly publicaciones = signal<Publicacion[]>([]);
@@ -103,24 +106,55 @@ export class Publicaciones implements OnInit {
     );
   }
 
+  // Puede eliminar: el creador o, por acuerdo con el docente, un administrador.
   protected esPropia(publicacion: Publicacion): boolean {
     const u = this.usuario();
-    return !!u && (
-      u.perfil === 'administrador' ||
-      publicacion.usuarioId === u._id ||
-      publicacion.usuarioId === u.correo
-    );
+    return !!u && (u.perfil === 'administrador' || this.esCreador(publicacion));
+  }
+
+  private esCreador(publicacion: Publicacion): boolean {
+    const u = this.usuario();
+    return !!u && (publicacion.usuarioId === u._id || publicacion.usuarioId === u.correo);
+  }
+
+  // Si el administrador actúa sobre una publicación ajena, es una baja.
+  protected etiquetaEliminar(publicacion: Publicacion): string {
+    return this.esCreador(publicacion) ? 'Eliminar' : 'Dar de baja';
   }
 
   protected async eliminar(publicacion: Publicacion): Promise<void> {
-    const u = this.usuario();
     const id = publicacion._id;
-    const usuarioId = u?._id ?? u?.correo;
-    if (!id || !usuarioId) return;
+    if (!id || !this.usuario()) return;
 
-    await this.api.eliminar(id);
+    const ajena = !this.esCreador(publicacion);
+    const confirmado = await this.modal.confirmar(
+      ajena ? 'Dar de baja publicación' : 'Eliminar publicación',
+      ajena
+        ? `Vas a dar de baja “${publicacion.titulo}”. La publicación y sus comentarios dejarán de estar disponibles.`
+        : `Vas a eliminar “${publicacion.titulo}”. La publicación y sus comentarios dejarán de estar disponibles.`,
+      ajena ? 'Dar de baja' : 'Eliminar',
+    );
+    if (!confirmado) return;
+
+    try {
+      await this.api.eliminar(id);
+    } catch (err) {
+      // El 401 lo maneja el interceptor (cierra sesión y avisa).
+      if (err instanceof HttpErrorResponse && err.status === 401) return;
+      await this.modal.error('No se pudo completar la acción', this.mensajeDeError(err));
+      return;
+    }
+
     this.publicaciones.update((lista) => lista.filter((item) => item._id !== id));
     this.total.update((total) => Math.max(0, total - 1));
+  }
+
+  private mensajeDeError(err: unknown): string {
+    if (err instanceof HttpErrorResponse) {
+      if (err.status === 0) return 'No se pudo conectar con el servidor. Intentá de nuevo.';
+      if (typeof err.error?.message === 'string') return err.error.message;
+    }
+    return 'Ocurrió un error inesperado. Intentá de nuevo.';
   }
 
   protected formatDate(value: string): string {

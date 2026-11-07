@@ -11,6 +11,7 @@ import { Publicacion } from '../../core/publicacion';
 export class PublicacionCard {
   readonly publicacion = input.required<Publicacion>();
   readonly esPropia = input(false);
+  readonly etiquetaEliminar = input('Eliminar');
   readonly yaLeDioLike = input(false);
 
   readonly eliminar = output<Publicacion>();
