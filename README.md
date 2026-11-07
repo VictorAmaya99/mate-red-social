@@ -1,8 +1,8 @@
 # Mate - Red Social
 
-Aplicación web de red social desarrollada para la asignatura Programación IV de la Universidad Tecnológica Nacional, Facultad Regional Avellaneda (UTN FRA), Tecnicatura Universitaria en Programación. Esta rama corresponde al **Sprint #2** del Trabajo Práctico #2.
+Aplicación web de red social desarrollada para la asignatura Programación IV de la Universidad Tecnológica Nacional, Facultad Regional Avellaneda (UTN FRA), Tecnicatura Universitaria en Programación. Esta rama corresponde al **Sprint #3** del Trabajo Práctico #2 (incluye el contenido acumulativo de los Sprints #1 y #2).
 
-Mate es una red social donde los usuarios se registran, ingresan, gestionan su perfil, publican mensajes con imagen opcional y reaccionan con "Me gusta". El frontend está construido con Angular 22 (componentes standalone, Signals y Signal Forms) y el backend con NestJS y MongoDB.
+Mate es una red social donde los usuarios se registran, ingresan, gestionan su perfil, publican mensajes con imagen opcional, reaccionan con "Me gusta" y comentan publicaciones. El frontend está construido con Angular 22 (componentes standalone, Signals y Signal Forms) y el backend con NestJS y MongoDB.
 
 - **Alumno:** Victor Amaya Gomez (GitHub: [VictorAmaya99](https://github.com/VictorAmaya99))
 - **URL de la aplicación:** https://mate-red-social.vercel.app
@@ -14,8 +14,8 @@ Mate es una red social donde los usuarios se registran, ingresan, gestionan su p
 ## Índice
 
 1. [Acceso para la corrección](#acceso-para-la-corrección)
-2. [Objetivos](#objetivos)
-3. [Funcionalidades del Sprint #2](#funcionalidades-del-sprint-2)
+2. [Descripción de cada sprint](#descripción-de-cada-sprint)
+3. [Funcionalidades del Sprint #3](#funcionalidades-del-sprint-3)
 4. [Tecnologías](#tecnologías)
 5. [Arquitectura](#arquitectura)
 6. [Requisitos](#requisitos)
@@ -25,7 +25,7 @@ Mate es una red social donde los usuarios se registran, ingresan, gestionan su p
 10. [API REST](#api-rest)
 11. [Modelo de datos](#modelo-de-datos)
 12. [Estructura del proyecto](#estructura-del-proyecto)
-13. [Notas del Sprint #2](#notas-del-sprint-2)
+13. [Notas del Sprint #3](#notas-del-sprint-3)
 14. [Autor y contexto académico](#autor-y-contexto-académico)
 
 ## Acceso para la corrección
@@ -33,14 +33,20 @@ Mate es una red social donde los usuarios se registran, ingresan, gestionan su p
 Para probar la aplicación:
 
 1. Entrar a `/registro` y completar el formulario (la imagen de perfil es opcional), o usar uno de los accesos directos de abajo.
-2. Entrar a `/login` con el correo o el nombre de usuario y la contraseña.
-3. Al ingresar, la aplicación lleva a Publicaciones. Desde ahí se puede:
+2. Entrar a `/login` con el correo o el nombre de usuario y la contraseña. Al ingresar se guarda el token y la aplicación lleva a Publicaciones.
+3. En Publicaciones se puede:
    - crear una publicación (título, mensaje y URL de imagen opcional);
    - ordenar el listado por fecha o por cantidad de "Me gusta";
    - dar y quitar "Me gusta";
-   - eliminar las publicaciones propias (el administrador puede eliminar cualquiera);
+   - eliminar las publicaciones propias;
    - cargar más publicaciones con el botón "Cargar más".
-4. Desde "Mi Perfil" se ven todos los datos del usuario, su foto y sus últimas 3 publicaciones con sus comentarios.
+4. Al tocar el título de una publicación (o "Ver comentarios") se abre el **detalle**, donde se puede:
+   - leer la publicación y sus comentarios (los más recientes primero);
+   - escribir un comentario;
+   - cargar más comentarios con el botón "Cargar más";
+   - editar los comentarios propios (quedan marcados como "editado").
+5. Desde "Mi Perfil" se ven todos los datos del usuario, su foto y sus últimas 3 publicaciones con sus comentarios.
+6. La sesión dura 15 minutos. Cuando faltan 5 minutos para que venza, aparece un modal que permite extenderla.
 
 Para crear un usuario administrador, elegir el perfil "administrador" en el formulario de registro.
 
@@ -55,48 +61,65 @@ Ingresar en `/login` con email y contraseña:
 | Usuario | `matrix@gmail.com` | `neo2000` | `Matrix99` |
 | Usuario | `juan_n@gmail.com` | `incognito20` | `Nadie100` |
 
-## Objetivos
+## Descripción de cada sprint
 
-- Mantener la aplicación en dos proyectos separados: frontend en Angular y backend en NestJS.
-- Implementar el alta, el listado, la baja lógica y los "Me gusta" de publicaciones contra un servidor propio.
-- Listar las publicaciones ordenadas por fecha o por cantidad de "Me gusta", con paginación mediante `offset` y `limit`.
-- Permitir un solo "Me gusta" por usuario y publicación, y quitarlo solo si el usuario lo había dado.
-- Restringir la eliminación de publicaciones al creador o a un administrador.
-- Mostrar cada publicación con un componente propio y reutilizable.
-- Devolver códigos de estado HTTP correctos en cada respuesta.
-- Mantener el diseño uniforme del Sprint #1.
+**Sprint #1 — Base del proyecto, registro y login**
 
-## Funcionalidades del Sprint #2
+- Proyecto Angular con las pantallas Registro, Login, Publicaciones y Mi Perfil, navegación entre ellas, favicon propio y deploy en hosting.
+- Formularios con validaciones: contraseña de mínimo 8 caracteres, una mayúscula y un número; login por correo o nombre de usuario.
+- Proyecto NestJS con los módulos Publicaciones, Autenticación y Usuarios.
+- Registro (`POST`) con contraseña encriptada e imagen de perfil guardada en Cloudinary (URL en la base). Login (`POST`) que devuelve los datos del usuario.
 
-Incluye todo lo del Sprint #1 (registro, login, validaciones y Mi Perfil).
+**Sprint #2 — Publicaciones y "Me gusta"**
 
-**Pantallas (frontend)**
+- Listado de publicaciones ordenado por fecha (por defecto) o por cantidad de "Me gusta", con paginación, un componente por publicación, dar y quitar "Me gusta" y eliminar las propias.
+- Mi Perfil con todos los datos del usuario y sus últimas 3 publicaciones con sus comentarios.
+- Backend: alta, baja lógica, listado con `offset`/`limit` y filtro por usuario, y "Me gusta" (uno solo por usuario) en el módulo Publicaciones.
 
-- **Publicaciones:**
-  - Formulario para crear una publicación (título, mensaje y URL de imagen opcional), visible solo con sesión iniciada.
-  - Listado ordenado por fecha (por defecto) con opción de ordenar por cantidad de "Me gusta".
-  - Paginación con cantidad limitada: se cargan de a 10 publicaciones y el botón "Cargar más" trae las siguientes.
-  - Cada publicación se muestra con un componente propio (`app-publicacion-card`) que recibe los datos y emite los eventos de "Me gusta" y eliminación.
-  - Dar y quitar "Me gusta", con contador visible y texto del botón que cambia según el estado.
-  - Eliminar publicaciones: el botón aparece en las propias y, para el administrador, en todas.
-- **Mi Perfil:** todos los datos del usuario y su foto (o sus iniciales), más las últimas 3 publicaciones con sus comentarios.
+**Sprint #3 — Comentarios, JWT y manejo de sesión**
 
-**Backend (módulo Publicaciones)**
+- Detalle de publicación con comentarios: alta, edición de los propios y paginación con "Cargar más".
+- Token JWT guardado en el navegador, pantalla de carga con spinner al iniciar, validación del token contra el servidor y contador de sesión con modal para extenderla.
+- Backend: controller de comentarios, JWT con vencimiento de 15 minutos y rutas `autorizar` y `refrescar`.
 
-- Alta de publicación con título, mensaje y URL de imagen (opcional). En la base se guarda solo la URL.
-- Baja lógica: la publicación queda con `activo: false` y fecha de eliminación, sin borrarse de la base. Solo la puede realizar el creador o un administrador.
-- Listado de publicaciones activas con parámetros para ordenar por fecha o por "Me gusta", filtrar por usuario y paginar con `offset` y `limit`. La respuesta incluye el `total` para saber si quedan más.
-- "Me gusta": un usuario solo puede dar uno por publicación.
-- Quitar "Me gusta": solo si el usuario lo había dado.
+## Funcionalidades del Sprint #3
+
+**Pantallas y comportamiento (frontend)**
+
+- **Detalle de publicación (`/publicaciones/:id`):** publicación en tamaño grande con su sección de comentarios.
+  - Formulario para escribir un comentario (máximo 500 caracteres, con contador).
+  - Comentarios ordenados del más reciente al más antiguo, de a 10, con botón "Cargar más".
+  - Edición de los comentarios propios: el comentario modificado se muestra como "(editado)".
+- **Login y Registro:** toman el `access_token` de la respuesta y lo guardan en `localStorage`.
+- **Pantalla de carga:** al iniciar la aplicación se muestra un spinner mientras se valida el token con `POST /auth/autorizar`. Si es válido, se continúa a Publicaciones; si no, se va a Login.
+- **Sesión:**
+  - Un interceptor agrega el token (`Authorization: Bearer`) a cada petición.
+  - Si el token vence a los 15 minutos, la sesión se cierra y se vuelve al login con un aviso en modal.
+  - Cuando faltan 5 minutos para el vencimiento aparece un modal que pregunta si se desea extender la sesión. Si se acepta, se llama a `POST /auth/refrescar` y se reemplaza el token por el nuevo.
+  - Cualquier respuesta `401` del servidor cierra la sesión y redirige al login.
+- **Guards de ruta:** las pantallas de la aplicación requieren sesión; Login y Registro solo se muestran a quien no la tiene.
+
+**Backend**
+
+- **Módulo Publicaciones, controller de comentarios:**
+  - `POST` para agregar un comentario a una publicación. Se guardan el usuario (tomado del token) y la fecha.
+  - `PUT` para modificar el mensaje de un comentario, solo por su autor. El comentario pasa a tener `modificado: true`.
+  - `GET` para traer los comentarios de una publicación, paginados con `offset` y `limit`, del más reciente al más antiguo.
+- **Módulo Autenticación:**
+  - JWT con el identificador del usuario, su correo, su nombre de usuario y su rol (`usuario` o `administrador`). Vence a los 15 minutos.
+  - `POST /auth/autorizar`: valida el token. Si es inválido o venció responde `401`; si es válido, devuelve los datos del usuario.
+  - `POST /auth/refrescar`: valida el token y devuelve uno nuevo con el mismo contenido y 15 minutos de vigencia.
+- Las rutas de publicaciones y comentarios requieren token. El usuario que realiza cada acción se toma del token, no del cuerpo de la petición.
 
 ## Tecnologías
 
 - Angular 22 (standalone, Signals, Signal Forms, lazy loading)
-- Angular Router y `HttpClient`
+- Angular Router, `HttpClient` e interceptores HTTP
 - TypeScript 6.0
 - RxJS 7.8 y Vitest 4
 - NestJS 12
 - MongoDB Atlas con Mongoose 9
+- JWT (`@nestjs/jwt`, `@nestjs/passport` y `passport-jwt`)
 - bcrypt (encriptación de contraseñas)
 - class-validator (validación de datos del backend)
 - helmet (cabeceras de seguridad)
@@ -118,13 +141,13 @@ Incluye todo lo del Sprint #1 (registro, login, validaciones y Mi Perfil).
 
 Piezas principales:
 
-- **auth:** pantallas de login y registro, servicio de llamadas a la API y validaciones compartidas.
-- **core:** servicio de sesión (el usuario logueado se guarda en el navegador), servicio de modales y modelos de usuario y publicación.
+- **auth:** pantallas de login y registro, servicio de llamadas a la API (`login`, `registrar`, `autorizar`, `refrescar`) y validaciones compartidas.
+- **core:** servicio de sesión (guarda el usuario y el token), interceptor HTTP, guards de ruta, contador de sesión, servicio de modales y modelos de usuario, publicación y comentario.
 - **layout:** estructura común de la aplicación con la barra de navegación.
-- **publicaciones:** pantalla de listado y alta, servicio de llamadas a la API (`PublicacionesApi`) y el componente `publicacion-card`.
+- **publicaciones:** pantalla de listado y alta, componente `publicacion-card`, pantalla de detalle (`publicacion-detalle`), componente de comentarios (`comentarios`) y los servicios `PublicacionesApi` y `ComentariosApi`.
 - **perfil:** pantalla Mi Perfil, que reutiliza `PublicacionesApi` para traer las últimas 3 publicaciones del usuario.
 - **shared:** componente de modal reutilizable.
-- **Backend:** el módulo Autenticación expone `/auth`, el módulo Usuarios maneja el esquema y el acceso a la base, el módulo Publicaciones expone `/publicaciones` (controlador, servicio y esquema) y el módulo de almacenamiento sube las imágenes a Cloudinary.
+- **Backend:** el módulo Autenticación expone `/auth` y la estrategia JWT, el módulo Usuarios maneja el esquema y el acceso a la base, el módulo Publicaciones expone `/publicaciones` y los comentarios (controladores, servicios y esquemas) y el módulo de almacenamiento sube las imágenes a Cloudinary.
 
 ## Requisitos
 
@@ -145,6 +168,7 @@ npm --version
 | Variable | Descripción |
 | --- | --- |
 | `MONGODB_URI` | Cadena de conexión a MongoDB |
+| `JWT_SECRET` | Clave con la que se firman y verifican los tokens JWT (obligatoria: sin ella el servidor no arranca) |
 | `CLOUDINARY_CLOUD_NAME` | Nombre de la cuenta de Cloudinary |
 | `CLOUDINARY_API_KEY` | Clave de la API de Cloudinary |
 | `CLOUDINARY_API_SECRET` | Secreto de la API de Cloudinary |
@@ -185,32 +209,55 @@ npm run build
 
 | Ruta | Vista | Acceso |
 | --- | --- | --- |
-| `/login` | Inicio de sesión | Libre |
-| `/registro` | Registro de usuario | Libre |
-| `/publicaciones` | Listado, alta, "Me gusta" y eliminación de publicaciones | Libre (para publicar, dar "Me gusta" o eliminar hay que haber iniciado sesión) |
-| `/perfil` | Mi Perfil con las últimas 3 publicaciones | Libre |
+| `/login` | Inicio de sesión | Solo sin sesión (con sesión redirige a Publicaciones) |
+| `/registro` | Registro de usuario | Solo sin sesión (con sesión redirige a Publicaciones) |
+| `/publicaciones` | Listado, alta, "Me gusta" y eliminación de publicaciones | Requiere sesión |
+| `/publicaciones/:id` | Detalle de una publicación con sus comentarios | Requiere sesión |
+| `/perfil` | Mi Perfil con las últimas 3 publicaciones | Requiere sesión |
 
-La ruta raíz lleva a Publicaciones si hay una sesión iniciada y a Login si no. Las rutas desconocidas redirigen a Login.
+La ruta raíz lleva a Publicaciones si hay una sesión iniciada y a Login si no. Las rutas desconocidas redirigen a Login. Si el token no es válido, la aplicación redirige a Login.
 
 ## API REST
 
-Los endpoints de autenticación son los del Sprint #1 (`POST /auth/register` y `POST /auth/login`). Se agregan los de publicaciones:
+Salvo `register` y `login`, todas las rutas requieren el encabezado `Authorization: Bearer <token>`. Sin token válido responden `401`.
+
+**Autenticación**
 
 | Método | Ruta | Descripción | Respuestas |
 | --- | --- | --- | --- |
-| `POST` | `/publicaciones` | Crea una publicación (`titulo`, `mensaje`, `imagen` opcional y `usuarioId`) | `201` creada, `400` datos inválidos |
-| `GET` | `/publicaciones` | Lista las publicaciones activas. Parámetros: `orden` (`fecha` por defecto o `likes`), `usuarioId` (filtra por usuario), `limit` (por defecto 10) y `offset` (por defecto 0) | `200` con `items`, `total`, `limit` y `offset`; `400` si `limit` u `offset` no son válidos |
-| `GET` | `/publicaciones/:id` | Devuelve una publicación activa | `200`, `400` ID inválido, `404` no existe |
-| `DELETE` | `/publicaciones/:id` | Baja lógica. Body: `usuarioId` del solicitante. Solo el creador o un administrador | `200`, `400` falta el usuario, `403` sin permiso, `404` no existe |
-| `POST` | `/publicaciones/:id/like` | Da "Me gusta". Body: `userId`. Un solo "Me gusta" por usuario | `201`, `400` falta el usuario, `404` no existe, `409` ya lo había dado |
-| `DELETE` | `/publicaciones/:id/like` | Quita el "Me gusta". Body: `userId`. Solo si lo había dado | `200`, `400` falta el usuario, `404` no existe la publicación o no había dado "Me gusta" |
+| `POST` | `/auth/register` | Registra un usuario (`multipart/form-data`, con `imagenPerfil` opcional). Devuelve `access_token` y los datos del usuario | `201` creado, `400` datos inválidos, `409` correo o usuario ya registrado |
+| `POST` | `/auth/login` | Ingresa con correo o nombre de usuario y contraseña. Devuelve `access_token` y los datos del usuario | `200`, `400` datos inválidos, `401` credenciales inválidas |
+| `POST` | `/auth/autorizar` | Valida el token y devuelve los datos del usuario | `200`, `401` token inválido o vencido |
+| `POST` | `/auth/refrescar` | Valida el token y devuelve un `access_token` nuevo (mismo contenido, 15 minutos de vigencia) | `200`, `401` token inválido o vencido |
+
+**Publicaciones**
+
+| Método | Ruta | Descripción | Respuestas |
+| --- | --- | --- | --- |
+| `POST` | `/publicaciones` | Crea una publicación (`titulo`, `mensaje` e `imagen` opcional). El autor sale del token | `201` creada, `400` datos inválidos, `401` |
+| `GET` | `/publicaciones` | Lista las publicaciones activas. Parámetros: `orden` (`fecha` por defecto o `likes`), `usuarioId` (filtra por usuario), `limit` (por defecto 10) y `offset` (por defecto 0) | `200` con `items`, `total`, `limit` y `offset`; `400` si `limit` u `offset` no son válidos; `401` |
+| `GET` | `/publicaciones/:id` | Devuelve una publicación activa | `200`, `400` ID inválido, `401`, `404` no existe |
+| `DELETE` | `/publicaciones/:id` | Baja lógica. Solo el creador o un administrador | `200`, `401`, `403` sin permiso, `404` no existe |
+| `POST` | `/publicaciones/:id/like` | Da "Me gusta". Un solo "Me gusta" por usuario | `201`, `401`, `404` no existe, `409` ya lo había dado |
+| `DELETE` | `/publicaciones/:id/like` | Quita el "Me gusta". Solo si lo había dado | `200`, `401`, `404` no existe la publicación o no había dado "Me gusta" |
+
+**Comentarios**
+
+| Método | Ruta | Descripción | Respuestas |
+| --- | --- | --- | --- |
+| `POST` | `/publicaciones/:id/comentarios` | Agrega un comentario (`mensaje`, hasta 500 caracteres). Se guardan el usuario (del token) y la fecha | `201` creado, `400` mensaje inválido o ID inválido, `401`, `404` la publicación no existe |
+| `PUT` | `/publicaciones/:id/comentarios/:comentarioId` | Modifica el mensaje de un comentario propio y lo marca con `modificado: true` | `200`, `400`, `401`, `403` no es el autor, `404` no existe |
+| `GET` | `/publicaciones/:id/comentarios` | Lista los comentarios de la publicación, del más reciente al más antiguo. Parámetros: `limit` (por defecto 10) y `offset` (por defecto 0) | `200` con `items`, `total`, `limit` y `offset`; `400` si `limit` u `offset` no son válidos; `401`; `404` la publicación no existe |
 
 Ejemplos:
 
 ```
 GET /publicaciones?orden=likes&limit=10&offset=0
 GET /publicaciones?usuarioId=<id>&limit=3&offset=0
+GET /publicaciones/<id>/comentarios?limit=10&offset=10
 ```
+
+**Token JWT:** contiene el identificador del usuario (`sub`), su correo, su nombre de usuario y su rol (`perfil`). Vence a los 15 minutos.
 
 ## Modelo de datos
 
@@ -228,7 +275,7 @@ Colección `usuarios` en MongoDB (sin cambios respecto del Sprint #1):
 | `perfil` | `usuario` o `administrador` | Por defecto `usuario` |
 | `habilitado` | booleano | Por defecto `true` |
 
-Colección `publicaciones` en MongoDB (nueva en este sprint):
+Colección `publicaciones` en MongoDB (sin cambios respecto del Sprint #2):
 
 | Campo | Tipo | Detalle |
 | --- | --- | --- |
@@ -240,6 +287,16 @@ Colección `publicaciones` en MongoDB (nueva en este sprint):
 | `eliminadoAt` | fecha | Fecha de la baja lógica, o `null` |
 | `likes` | lista | Objetos `{ userId, createdAt }`, uno por usuario que dio "Me gusta" |
 | `createdAt`, `updatedAt` | fecha | Generadas automáticamente |
+
+Colección `comentarios` en MongoDB (nueva en este sprint):
+
+| Campo | Tipo | Detalle |
+| --- | --- | --- |
+| `publicacionId` | texto | Identificador de la publicación comentada |
+| `usuarioId` | texto | Identificador del usuario que comentó (sale del token) |
+| `mensaje` | texto | Obligatorio, hasta 500 caracteres |
+| `modificado` | booleano | Por defecto `false`; pasa a `true` cuando el autor edita el mensaje |
+| `createdAt`, `updatedAt` | fecha | Generadas automáticamente (`createdAt` es la fecha del comentario) |
 
 Las imágenes no se guardan en la base: solo su URL.
 
@@ -253,8 +310,16 @@ backend/src/
 │   │   └── register.dto.ts
 │   ├── autenticacion.controller.ts
 │   ├── autenticacion.module.ts
-│   └── autenticacion.service.ts
+│   ├── autenticacion.service.ts
+│   ├── jwt.strategy.ts
+│   └── request-autenticado.ts
 ├── publicaciones/
+│   ├── dto/
+│   │   ├── comentario.dto.ts
+│   │   └── crear-publicacion.dto.ts
+│   ├── comentario.schema.ts
+│   ├── comentarios.controller.ts
+│   ├── comentarios.service.ts
 │   ├── publicacion.schema.ts
 │   ├── publicaciones.controller.ts
 │   ├── publicaciones.module.ts
@@ -276,59 +341,48 @@ backend/src/
 frontend/src/app/
 ├── auth/
 │   ├── login/
-│   │   ├── login.css
-│   │   ├── login.html
-│   │   └── login.ts
 │   ├── registro/
-│   │   ├── registro.css
-│   │   ├── registro.html
-│   │   └── registro.ts
 │   ├── auth-api.ts
 │   └── validaciones.ts
 ├── core/
+│   ├── auth-interceptor.ts
+│   ├── comentario.ts
+│   ├── contador-sesion.ts
+│   ├── guards.ts
 │   ├── modal-service.ts
 │   ├── publicacion.ts
 │   ├── sesion-service.ts
 │   └── usuario.ts
 ├── layout/
-│   ├── layout.css
-│   ├── layout.html
-│   └── layout.ts
 ├── perfil/
-│   ├── mi-perfil.css
-│   ├── mi-perfil.html
-│   └── mi-perfil.ts
 ├── publicaciones/
+│   ├── comentarios/
 │   ├── publicacion-card/
-│   │   ├── publicacion-card.css
-│   │   ├── publicacion-card.html
-│   │   └── publicacion-card.ts
+│   ├── publicacion-detalle/
+│   ├── comentarios-api.ts
 │   ├── publicaciones-api.ts
 │   ├── publicaciones.css
 │   ├── publicaciones.html
 │   └── publicaciones.ts
 ├── shared/
 │   └── modal/
-│   │   ├── modal.css
-│   │   ├── modal.html
-│   │   └── modal.ts
 ├── app.config.ts
 ├── app.css
 ├── app.html
 ├── app.routes.ts
 └── app.ts
-
 ```
 
 (Cada componente tiene además sus archivos `.html` y `.css`.)
 
-## Notas del Sprint #2
+## Notas del Sprint #3
 
-- Los comentarios que se muestran en las últimas 3 publicaciones de Mi Perfil son datos de ejemplo, definidos de acuerdo con el docente para cumplir la consigna del Sprint #2 sin adelantar el módulo de comentarios. Los comentarios reales se implementan en el Sprint #3.
-- El permiso del administrador para eliminar cualquier publicación también está acordado con el docente.
-- En este sprint el usuario que realiza cada acción (publicar, dar o quitar "Me gusta", eliminar) se identifica con los datos de la sesión del frontend, que se envían a la API. La autenticación con token se incorpora en el Sprint #3.
+- Los comentarios de las últimas 3 publicaciones de Mi Perfil siguen siendo los datos de ejemplo acordados con el docente en el Sprint #2.
+- El permiso del administrador para eliminar cualquier publicación está acordado con el docente desde el Sprint #2.
+- El token se guarda en `localStorage` junto con los datos del usuario.
+- El token vence a los 15 minutos. El modal para extender la sesión aparece cuando faltan 5 minutos para el vencimiento; si no se extiende, la sesión se cierra al vencer el token.
+- La paginación de comentarios se resuelve con `offset` y `limit` en la API y con el botón "Cargar más" en el frontend.
 - La imagen de una publicación se carga como URL; en la base se guarda solo esa URL, sin el archivo.
-- La paginación se resuelve con `offset` y `limit` en la API y con el botón "Cargar más" en el frontend.
 
 ## Autor y contexto académico
 
