@@ -1,0 +1,43 @@
+<section class="pagina">
+  <header class="encabezado">
+    <h1>Dashboard / Usuarios</h1>
+    <p class="texto-suave">Administración de usuarios.</p>
+  </header>
+
+  @if (cargando() && usuarios().length === 0) {
+    <div class="card vacio">
+      <p class="texto-suave">Cargando usuarios...</p>
+    </div>
+  } @else {
+    <div class="card lista">
+      @for (u of usuarios(); track u._id) {
+        <article class="fila-usuario" [class.deshabilitado]="!u.habilitado">
+          @if (u.imagenPerfil) {
+            <img class="avatar" [src]="u.imagenPerfil" [alt]="'Foto de ' + u.nombreUsuario" />
+          } @else {
+            <span class="avatar inicial" aria-hidden="true">{{ inicial(u) }}</span>
+          }
+
+          <div class="datos">
+            <strong>{{ u.nombre }} {{ u.apellido }}</strong>
+            <span class="texto-suave">{{ u.nombreUsuario }} · {{ u.correo }}</span>
+          </div>
+
+          <span class="etiqueta">
+            @if (u.perfil === 'administrador') { Administrador } @else { Usuario }
+          </span>
+
+          <span class="estado" [class.estado-off]="!u.habilitado">
+            @if (u.habilitado) { Habilitado } @else { Deshabilitado }
+          </span>
+
+          <button type="button" class="btn btn-borde" (click)="cambiarEstado(u)">
+            @if (u.habilitado) { Deshabilitar } @else { Habilitar }
+          </button>
+        </article>
+      } @empty {
+        <p class="texto-suave">No hay usuarios para mostrar.</p>
+      }
+    </div>
+  }
+</section>
