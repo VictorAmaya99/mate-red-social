@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -65,6 +66,14 @@ export class AutenticacionService {
 
     if (!usuario || !passwordOk) {
       throw new UnauthorizedException('Credenciales inválidas');
+    }
+
+    // Se chequea después de validar la contraseña: así no se revela el estado
+    // de la cuenta a quien no conoce las credenciales.
+    if (!usuario.habilitado) {
+      throw new ForbiddenException(
+        'Tu cuenta está deshabilitada. Contactá a un administrador.',
+      );
     }
 
     const access_token = await this.firmarToken(usuario);
