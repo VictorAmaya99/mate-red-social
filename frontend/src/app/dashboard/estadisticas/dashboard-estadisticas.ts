@@ -1,14 +1,107 @@
-import { Component } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { Chart, registerables } from 'chart.js';
+import { ModalService } from '../../core/modal-service';
+import { EstadisticasApi, PublicacionesPorUsuario } from './estadisticas-api';
+
+Chart.register(...registerables);
+
+const PALETA = ['#2f7d5b', '#e0a030', '#3f7fbf', '#c0504d', '#8064a2', '#4bacc6', '#f79646', '#7f7f7f'];
+
+// Fecha local en formato AAAA-MM-DD (el que pide el backend).
+function aISO(fecha: Date): string {
+  const anio = fecha.getFullYear();
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${anio}-${mes}-${dia}`;
+}
+
+function diasAtras(dias: number): Date {
+  const fecha = new Date();
+  fecha.setDate(fecha.getDate() - dias);
+  return fecha;
+}
 
 @Component({
   selector: 'app-dashboard-estadisticas',
-  template: `
-    <section class="pagina">
-      <header class="encabezado">
-        <h1>Dashboard / Estadísticas</h1>
-        <p class="texto-suave">Estadísticas de la red social.</p>
-      </header>
-    </section>
-  `,
+  templateUrl: './dashboard-estadisticas.html',
+  styleUrl: './dashboard-estadisticas.css',
 })
-export class DashboardEstadisticas {}
+export class DashboardEstadisticas {
+  private readonly api = inject(EstadisticasApi);
+  private readonly modal = inject(ModalService);
+  private readonly canvasTorta = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasTorta');
+  private graficoTorta?: Chart;
+
+  protected readonly desde = signal(aISO(diasAtras(30)));
+  protected readonly hasta = signal(aISO(new Date()));
+  protected readonly cargando = signal(false);
+  protected readonly porUsuario = signal<PublicacionesPorUsuario[]>([]);
+
+  protected readonly errorRango = computed(() => {
+    if (!this.desde() || !this.hasta()) {
+      return 'Elegí las dos fechas del lapso.';
+    }
+    if (this.desde() > this.hasta()) {
+      return 'La fecha "Desde" no puede ser posterior a "Hasta".';
+    }
+    return null;
+  });
+
+  constructor() {
+    afterNextRender(() => void this.consultar());
+    inject(DestroyRef).onDestroy(() => this.graficoTorta?.destroy());
+  }
+
+  protected cambiarDesde(evento: Event): void {
+    this.desde.set((evento.target as HTMLInputElement).value);
+  }
+
+  protected cambiarHasta(evento: Event): void {
+    this.hasta.set((evento.target as HTMLInputElement).value);
+  }
+
+  protected async consultar(): Promise<void> {
+    if (this.errorRango() !== null) return;
+    this.cargando.set(true);
+    try {
+      const datos = await this.api.publicacionesPorUsuario(this.desde(), this.hasta());
+      this.porUsuario.set(datos);
+      this.dibujarTorta(datos);
+    } catch (err) {
+      if (err instanceof HttpErrorResponse && err.status === 401) return;
+      await this.modal.error(
+        'No pudimos cargar las estadísticas',
+        'Intentá de nuevo en unos segundos. Si es el primer ingreso del día, el servidor puede tardar hasta 30 segundos en despertar.',
+      );
+    } finally {
+      this.cargando.set(false);
+    }
+  }
+
+  private dibujarTorta(datos: PublicacionesPorUsuario[]): void {
+    this.graficoTorta?.destroy();
+    this.graficoTorta = new Chart(this.canvasTorta().nativeElement, {
+      type: 'pie',
+      data: {
+        labels: datos.map((d) => d.nombreUsuario),
+        datasets: [
+          {
+            data: datos.map((d) => d.cantidad),
+            backgroundColor: datos.map((_, i) => PALETA[i % PALETA.length]),
+          },
+        ],
+      },
+      options: { responsive: true, maintainAspectRatio: false },
+    });
+  }
+}

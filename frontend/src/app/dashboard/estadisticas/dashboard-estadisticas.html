@@ -1,0 +1,39 @@
+<section class="pagina">
+  <header class="encabezado">
+    <h1>Dashboard / Estadísticas</h1>
+    <p class="texto-suave">Elegí el lapso de tiempo para ver los gráficos.</p>
+  </header>
+
+  <div class="card filtros">
+    <div class="campo">
+      <label for="desde">Desde</label>
+      <input id="desde" type="date" [value]="desde()" (input)="cambiarDesde($event)" />
+    </div>
+    <div class="campo">
+      <label for="hasta">Hasta</label>
+      <input id="hasta" type="date" [value]="hasta()" (input)="cambiarHasta($event)" />
+    </div>
+    <button
+      class="btn btn-primario"
+      type="button"
+      (click)="consultar()"
+      [disabled]="cargando() || errorRango() !== null"
+    >
+      {{ cargando() ? 'Consultando...' : 'Consultar' }}
+    </button>
+  </div>
+
+  @if (errorRango(); as mensaje) {
+    <p class="error">{{ mensaje }}</p>
+  }
+
+  <article class="card grafico">
+    <h2>Publicaciones por usuario</h2>
+    @if (!cargando() && porUsuario().length === 0) {
+      <p class="texto-suave vacio">No hay publicaciones en el lapso elegido.</p>
+    }
+    <div class="contenedor-grafico" [hidden]="porUsuario().length === 0">
+      <canvas #canvasTorta></canvas>
+    </div>
+  </article>
+</section>

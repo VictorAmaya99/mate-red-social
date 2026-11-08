@@ -1,0 +1,17 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-3);
+  padding: var(--esp-3);
+  margin-bottom: var(--esp-4);
+}
+
+.grafico { padding: var(--esp-3); margin-bottom: var(--esp-4); }
+.grafico h2 { margin-bottom: var(--esp-3); }
+.vacio { padding: var(--esp-4); text-align: center; }
+
+.contenedor-grafico {
+  position: relative;
+  height: 320px;
+}
