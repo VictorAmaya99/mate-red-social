@@ -51,6 +51,12 @@ export class Login {
   private async mostrarError(err: unknown): Promise<void> {
     if (err instanceof HttpErrorResponse && err.status === 401) {
       await this.modal.error('No pudimos ingresarte', 'Las credenciales son inválidas. Revisá tus datos.');
+    } else if (err instanceof HttpErrorResponse && err.status === 403) {
+      const mensaje =
+        typeof err.error?.message === 'string'
+          ? err.error.message
+          : 'Tu cuenta está deshabilitada. Contactá a un administrador.';
+      await this.modal.error('Cuenta deshabilitada', mensaje);
     } else if (err instanceof HttpErrorResponse && err.status === 400) {
       await this.modal.error('Datos inválidos', 'Revisá los datos ingresados e intentá de nuevo.');
     } else {
