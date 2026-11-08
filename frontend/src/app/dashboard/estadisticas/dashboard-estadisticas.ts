@@ -11,7 +11,12 @@ import {
 } from '@angular/core';
 import { Chart, registerables } from 'chart.js';
 import { ModalService } from '../../core/modal-service';
-import { ComentariosPorDia, EstadisticasApi, PublicacionesPorUsuario } from './estadisticas-api';
+import {
+  ComentariosPorDia,
+  ComentariosPorPublicacion,
+  EstadisticasApi,
+  PublicacionesPorUsuario,
+} from './estadisticas-api';
 
 Chart.register(...registerables);
 
@@ -41,14 +46,17 @@ export class DashboardEstadisticas {
   private readonly modal = inject(ModalService);
   private readonly canvasTorta = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasTorta');
   private readonly canvasLineas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasLineas');
+  private readonly canvasBarras = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasBarras');
   private graficoTorta?: Chart;
   private graficoLineas?: Chart;
+  private graficoBarras?: Chart;
 
   protected readonly desde = signal(aISO(diasAtras(30)));
   protected readonly hasta = signal(aISO(new Date()));
   protected readonly cargando = signal(false);
   protected readonly porUsuario = signal<PublicacionesPorUsuario[]>([]);
   protected readonly porDia = signal<ComentariosPorDia[]>([]);
+  protected readonly porPublicacion = signal<ComentariosPorPublicacion[]>([]);
 
   protected readonly errorRango = computed(() => {
     if (!this.desde() || !this.hasta()) {
@@ -65,6 +73,7 @@ export class DashboardEstadisticas {
     inject(DestroyRef).onDestroy(() => {
       this.graficoTorta?.destroy();
       this.graficoLineas?.destroy();
+      this.graficoBarras?.destroy();
     });
   }
 
@@ -80,14 +89,17 @@ export class DashboardEstadisticas {
     if (this.errorRango() !== null) return;
     this.cargando.set(true);
     try {
-      const [usuarios, dias] = await Promise.all([
+      const [usuarios, dias, publicaciones] = await Promise.all([
         this.api.publicacionesPorUsuario(this.desde(), this.hasta()),
         this.api.comentarios(this.desde(), this.hasta()),
+        this.api.comentariosPorPublicacion(this.desde(), this.hasta()),
       ]);
       this.porUsuario.set(usuarios);
       this.porDia.set(dias);
+      this.porPublicacion.set(publicaciones);
       this.dibujarTorta(usuarios);
       this.dibujarLineas(dias);
+      this.dibujarBarras(publicaciones);
     } catch (err) {
       if (err instanceof HttpErrorResponse && err.status === 401) return;
       await this.modal.error(
@@ -136,6 +148,30 @@ export class DashboardEstadisticas {
         responsive: true,
         maintainAspectRatio: false,
         scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+      },
+    });
+  }
+
+  private dibujarBarras(datos: ComentariosPorPublicacion[]): void {
+    this.graficoBarras?.destroy();
+    this.graficoBarras = new Chart(this.canvasBarras().nativeElement, {
+      type: 'bar',
+      data: {
+        labels: datos.map((d) => d.titulo),
+        datasets: [
+          {
+            label: 'Comentarios',
+            data: datos.map((d) => d.cantidad),
+            backgroundColor: PALETA[2],
+          },
+        ],
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
       },
     });
   }

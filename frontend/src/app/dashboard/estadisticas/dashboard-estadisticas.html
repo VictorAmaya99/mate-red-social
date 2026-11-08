@@ -46,4 +46,14 @@
       <canvas #canvasLineas></canvas>
     </div>
   </article>
+
+  <article class="card grafico">
+    <h2>Comentarios por publicación</h2>
+    @if (!cargando() && porPublicacion().length === 0) {
+      <p class="texto-suave vacio">No hay comentarios en el lapso elegido.</p>
+    }
+    <div class="contenedor-grafico" [hidden]="porPublicacion().length === 0">
+      <canvas #canvasBarras></canvas>
+    </div>
+  </article>
 </section>
