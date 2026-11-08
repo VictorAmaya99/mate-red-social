@@ -2,12 +2,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ModalService } from '../../core/modal-service';
 import { Usuario } from '../../core/usuario';
+import { EtiquetaPerfil } from '../../shared/pipes/etiqueta-perfil';
 import { UsuarioAlta } from './usuario-alta';
 import { UsuariosApi } from './usuarios-api';
 
 @Component({
   selector: 'app-dashboard-usuarios',
-  imports: [UsuarioAlta],
+  imports: [UsuarioAlta, EtiquetaPerfil],
   templateUrl: './dashboard-usuarios.html',
   styleUrl: './dashboard-usuarios.css',
 })

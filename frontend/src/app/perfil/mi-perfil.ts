@@ -3,10 +3,12 @@ import { RouterLink } from '@angular/router';
 import { SesionService } from '../core/sesion-service';
 import { Publicacion } from '../core/publicacion';
 import { PublicacionesApi } from '../publicaciones/publicaciones-api';
+import { FechaRelativa } from '../shared/pipes/fecha-relativa';
+import { Recortar } from '../shared/pipes/recortar';
 
 @Component({
   selector: 'app-mi-perfil',
-  imports: [RouterLink],
+  imports: [RouterLink, FechaRelativa, Recortar],
   templateUrl: 'mi-perfil.html',
   styleUrl: 'mi-perfil.css',
 })
@@ -69,13 +71,5 @@ export class MiPerfil {
       return '¡Hola, hola! 👋 Qué bueno verte por acá, bienvenido/a a la ronda.';
     }
     return null;
-  }
-
-  protected formatDate(value: string): string {
-    return new Date(value).toLocaleDateString('es-AR', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
   }
 }

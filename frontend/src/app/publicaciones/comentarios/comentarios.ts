@@ -4,6 +4,7 @@ import { form, FormField, FormRoot, maxLength, pattern, required } from '@angula
 import { Comentario } from '../../core/comentario';
 import { ModalService } from '../../core/modal-service';
 import { SesionService } from '../../core/sesion-service';
+import { FechaRelativa } from '../../shared/pipes/fecha-relativa';
 import { ComentariosApi } from '../comentarios-api';
 
 const POR_PAGINA = 10;
@@ -11,7 +12,7 @@ const MAX_MENSAJE = 500;
 
 @Component({
   selector: 'app-comentarios',
-  imports: [FormField, FormRoot],
+  imports: [FormField, FormRoot, FechaRelativa],
   templateUrl: './comentarios.html',
   styleUrl: './comentarios.css',
 })
@@ -205,17 +206,5 @@ export class Comentarios {
     } finally {
       this.cargandoMas.set(false);
     }
-  }
-
-  protected formatDate(value?: string): string {
-    return value
-      ? new Date(value).toLocaleString('es-AR', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-      : 'Ahora';
   }
 }

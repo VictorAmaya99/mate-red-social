@@ -11,7 +11,7 @@
         <span class="circulo">U</span>
         <strong>Usuario</strong>
       </div>
-      <span class="fecha">{{ formatDate(pub.createdAt) }}</span>
+      <span class="fecha">{{ pub.createdAt | fechaRelativa }}</span>
     </header>
 
     <h1>{{ pub.titulo }}</h1>

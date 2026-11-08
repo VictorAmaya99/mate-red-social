@@ -33,9 +33,7 @@
             <span class="texto-suave">{{ u.nombreUsuario }} · {{ u.correo }}</span>
           </div>
 
-          <span class="etiqueta">
-            @if (u.perfil === 'administrador') { Administrador } @else { Usuario }
-          </span>
+          <span class="etiqueta">{{ u.perfil | etiquetaPerfil }}</span>
 
           <span class="estado" [class.estado-off]="!u.habilitado">
             @if (u.habilitado) { Habilitado } @else { Deshabilitado }

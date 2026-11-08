@@ -1,13 +1,13 @@
-import { Component, effect, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Comentarios } from '../comentarios/comentarios';
 import { Publicacion } from '../../core/publicacion';
+import { FechaRelativa } from '../../shared/pipes/fecha-relativa';
+import { Comentarios } from '../comentarios/comentarios';
 import { PublicacionesApi } from '../publicaciones-api';
-import { inject } from '@angular/core';
 
 @Component({
   selector: 'app-publicacion-detalle',
-  imports: [RouterLink, Comentarios],
+  imports: [RouterLink, Comentarios, FechaRelativa],
   templateUrl: './publicacion-detalle.html',
   styleUrl: './publicacion-detalle.css',
 })
@@ -38,15 +38,5 @@ export class PublicacionDetalle {
     } finally {
       this.cargando.set(false);
     }
-  }
-
-  protected formatDate(value?: string): string {
-    return value
-      ? new Date(value).toLocaleDateString('es-AR', {
-          day: '2-digit',
-          month: 'long',
-          year: 'numeric',
-        })
-      : 'Ahora';
   }
 }

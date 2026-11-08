@@ -38,7 +38,7 @@
             <strong>Usuario</strong>
           </div>
           <span class="fecha">
-            {{ formatDate(c.createdAt) }}
+            {{ c.createdAt | fechaRelativa }}
             @if (c.modificado) {
               <em class="editado">(editado)</em>
             }
