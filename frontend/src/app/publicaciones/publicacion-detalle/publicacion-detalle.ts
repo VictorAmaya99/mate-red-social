@@ -2,12 +2,13 @@ import { Component, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Publicacion } from '../../core/publicacion';
 import { FechaRelativa } from '../../shared/pipes/fecha-relativa';
+import { ImagenRota } from '../../shared/directivas/imagen-rota';
 import { Comentarios } from '../comentarios/comentarios';
 import { PublicacionesApi } from '../publicaciones-api';
 
 @Component({
   selector: 'app-publicacion-detalle',
-  imports: [RouterLink, Comentarios, FechaRelativa],
+  imports: [RouterLink, Comentarios, FechaRelativa, ImagenRota],
   templateUrl: './publicacion-detalle.html',
   styleUrl: './publicacion-detalle.css',
 })

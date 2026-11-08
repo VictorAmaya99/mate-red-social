@@ -3,12 +3,14 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ModalService } from '../../core/modal-service';
 import { Usuario } from '../../core/usuario';
 import { EtiquetaPerfil } from '../../shared/pipes/etiqueta-perfil';
+import { Highlight } from '../../shared/directivas/highlight';
+import { ImagenRota } from '../../shared/directivas/imagen-rota';
 import { UsuarioAlta } from './usuario-alta';
 import { UsuariosApi } from './usuarios-api';
 
 @Component({
   selector: 'app-dashboard-usuarios',
-  imports: [UsuarioAlta, EtiquetaPerfil],
+  imports: [UsuarioAlta, EtiquetaPerfil, Highlight, ImagenRota],
   templateUrl: './dashboard-usuarios.html',
   styleUrl: './dashboard-usuarios.css',
 })

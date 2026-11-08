@@ -21,9 +21,9 @@
   } @else {
     <div class="card lista">
       @for (u of usuarios(); track u._id) {
-        <article class="fila-usuario" [class.deshabilitado]="!u.habilitado">
+        <article class="fila-usuario" appHighlight="rgba(128, 128, 128, 0.12)" [class.deshabilitado]="!u.habilitado">
           @if (u.imagenPerfil) {
-            <img class="avatar" [src]="u.imagenPerfil" [alt]="'Foto de ' + u.nombreUsuario" />
+            <img appImagenRota class="avatar" [src]="u.imagenPerfil" [alt]="'Foto de ' + u.nombreUsuario" />
           } @else {
             <span class="avatar inicial" aria-hidden="true">{{ inicial(u) }}</span>
           }

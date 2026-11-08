@@ -3,7 +3,7 @@
         <div class="card tarjeta">
           <div class="cabecera">
             @if (u.imagenPerfil) {
-              <img class="avatar avatar-lg" [src]="u.imagenPerfil" [alt]="'Foto de ' + u.nombreUsuario" />
+              <img appImagenRota class="avatar avatar-lg" [src]="u.imagenPerfil" [alt]="'Foto de ' + u.nombreUsuario" />
             } @else {
               <div class="avatar avatar-lg iniciales" aria-hidden="true">{{ iniciales() }}</div>
             }
@@ -40,7 +40,7 @@
                   <h3>{{ publicacion.titulo }}</h3>
                   <p>{{ publicacion.mensaje | recortar:140 }}</p>
                   @if (publicacion.imagen) {
-                    <img class="imagen-publicacion" [src]="publicacion.imagen" [alt]="publicacion.titulo" />
+                    <img appImagenRota class="imagen-publicacion" [src]="publicacion.imagen" [alt]="publicacion.titulo" />
                   }
                   <small>{{ publicacion.createdAt | fechaRelativa }}</small>
                   @if (['mechita', 'neo2000'].includes(u.nombreUsuario.toLowerCase()) && comentarioFijo(publicacion); as comentario) {

@@ -18,7 +18,7 @@
     <p class="mensaje">{{ pub.mensaje }}</p>
 
     @if (pub.imagen) {
-      <img class="imagen" [src]="pub.imagen" [alt]="pub.titulo" />
+      <img appImagenRota class="imagen" [src]="pub.imagen" [alt]="pub.titulo" />
     }
 
     <p class="likes">{{ pub.likes?.length ?? 0 }} me gusta</p>

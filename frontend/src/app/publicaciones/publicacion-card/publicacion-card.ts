@@ -2,10 +2,11 @@ import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Publicacion } from '../../core/publicacion';
 import { FechaRelativa } from '../../shared/pipes/fecha-relativa';
+import { ImagenRota } from '../../shared/directivas/imagen-rota';
 
 @Component({
   selector: 'app-publicacion-card',
-  imports: [RouterLink, FechaRelativa],
+  imports: [RouterLink, FechaRelativa, ImagenRota],
   templateUrl: './publicacion-card.html',
   styleUrl: './publicacion-card.css',
 })
