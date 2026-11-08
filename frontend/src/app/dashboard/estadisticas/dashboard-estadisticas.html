@@ -36,4 +36,14 @@
       <canvas #canvasTorta></canvas>
     </div>
   </article>
+
+  <article class="card grafico">
+    <h2>Comentarios por día</h2>
+    @if (!cargando() && porDia().length === 0) {
+      <p class="texto-suave vacio">No hay comentarios en el lapso elegido.</p>
+    }
+    <div class="contenedor-grafico" [hidden]="porDia().length === 0">
+      <canvas #canvasLineas></canvas>
+    </div>
+  </article>
 </section>
