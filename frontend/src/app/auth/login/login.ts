@@ -10,70 +10,8 @@ import { MENSAJE_PASSWORD, REGEX_PASSWORD } from '../validaciones';
 @Component({
   selector: 'app-login',
   imports: [FormField, FormRoot, RouterLink],
-  template: `
-    <section class="pagina">
-      <div class="card tarjeta">
-        <h1 class="logo">mate</h1>
-        <h2>Ingresá a tu cuenta</h2>
-        <p class="texto-suave subtitulo">Conectá, compartí, disfrutá</p>
-
-        <form [formRoot]="f" novalidate>
-          <div class="campo" [class.invalido]="f.identificador().touched() && !f.identificador().valid()">
-            <label for="identificador">Correo o nombre de usuario</label>
-            <input
-              id="identificador"
-              type="text"
-              autocomplete="username"
-              placeholder="ej: victor@mail.com"
-              [formField]="f.identificador"
-            />
-            @if (f.identificador().touched() && !f.identificador().valid()) {
-              @for (e of f.identificador().errors(); track e.kind) {
-                <span class="error">{{ e.message }}</span>
-              }
-            }
-          </div>
-
-          <div class="campo" [class.invalido]="f.password().touched() && !f.password().valid()">
-            <label for="password">Contraseña</label>
-            <input
-              id="password"
-              type="password"
-              autocomplete="current-password"
-              placeholder="Mínimo 8 caracteres"
-              [formField]="f.password"
-            />
-            @if (f.password().touched() && !f.password().valid()) {
-              @for (e of f.password().errors(); track e.kind) {
-                <span class="error">{{ e.message }}</span>
-              }
-            }
-          </div>
-
-          <button class="btn btn-primario btn-bloque" type="submit" [disabled]="enviando()">
-            {{ enviando() ? 'Ingresando...' : 'Ingresar' }}
-          </button>
-        </form>
-
-        <p class="texto-centro pie">
-          ¿No tenés cuenta? <a routerLink="/registro">Registrate</a>
-        </p>
-      </div>
-    </section>
-  `,
-  styles: `
-    .pagina { display: flex; justify-content: center; padding: var(--esp-6) 0; }
-    .tarjeta { width: 100%; max-width: 26rem; padding: var(--esp-6) var(--esp-5); }
-    .logo {
-      font-size: var(--texto-2xl);
-      letter-spacing: -1px;
-      text-align: center;
-      color: var(--color-primario);
-    }
-    h2 { margin-top: var(--esp-3); font-size: var(--texto-lg); text-align: center; }
-    .subtitulo { margin: var(--esp-1) 0 var(--esp-5); text-align: center; }
-    .pie { margin-top: var(--esp-5); font-size: var(--texto-sm); }
-  `,
+  templateUrl: './login.html',
+  styleUrl: './login.css',
 })
 export class Login {
   private readonly api = inject(AuthApi);

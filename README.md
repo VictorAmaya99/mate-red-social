@@ -236,9 +236,13 @@ backend/src/
 frontend/src/app/
 ├── auth/
 │   ├── login/
-│   │	 └── login.ts
+│   │   ├── login.css
+│   │   ├── login.html
+│   │   └── login.ts
 │   ├── registro/
-│   │	 └── registro.ts
+│   │   ├── registro.css
+│   │   ├── registro.html
+│   │   └── registro.ts
 │   ├── auth-api.ts
 │   └── validaciones.ts
 ├── core/
@@ -246,13 +250,21 @@ frontend/src/app/
 │   ├── sesion-service.ts
 │   └── usuario.ts
 ├── layout/
+│   ├── layout.css
+│   ├── layout.html
 │   └── layout.ts
 ├── perfil/
+│   ├── mi-perfil.css
+│   ├── mi-perfil.html
 │   └── mi-perfil.ts
 ├── publicaciones/
+│   ├── publicaciones.css
+│   ├── publicaciones.html
 │   └── publicaciones.ts
 ├── shared/
 │   └── modal/
+│   │   ├── modal.css
+│   │   ├── modal.html
 │   │	└── modal.ts
 ├── app.config.ts
 ├── app.css
