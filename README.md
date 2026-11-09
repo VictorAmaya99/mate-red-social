@@ -17,19 +17,18 @@ Mate es una red social donde los usuarios se registran, ingresan, gestionan su p
 2. [Accesos directos para la app](#accesos-directos-para-la-app)
 3. [Descripción de cada sprint](#descripción-de-cada-sprint)
 4. [Funcionalidades del Sprint #4](#funcionalidades-del-sprint-4)
-5. [Funcionalidades del Sprint #3](#funcionalidades-del-sprint-3)
-6. [Tecnologías](#tecnologías)
-7. [Arquitectura](#arquitectura)
-8. [Requisitos](#requisitos)
-9. [Configuración](#configuración)
-10. [Instalación y ejecución](#instalación-y-ejecución)
-11. [Rutas de la aplicación](#rutas-de-la-aplicación)
-12. [API REST](#api-rest)
-13. [Modelo de datos](#modelo-de-datos)
-14. [Estructura del proyecto](#estructura-del-proyecto)
-15. [Notas del Sprint #4](#notas-del-sprint-4)
-16. [Notas del Sprint #3](#notas-del-sprint-3)
-17. [Autor y contexto académico](#autor-y-contexto-académico)
+5. [Tecnologías](#tecnologías)
+6. [Arquitectura](#arquitectura)
+7. [Requisitos](#requisitos)
+8. [Configuración](#configuración)
+9. [Instalación y ejecución](#instalación-y-ejecución)
+10. [Rutas de la aplicación](#rutas-de-la-aplicación)
+11. [API REST](#api-rest)
+12. [Modelo de datos](#modelo-de-datos)
+13. [Estructura del proyecto](#estructura-del-proyecto)
+14. [Notas del Sprint #4](#notas-del-sprint-4)
+15. [Notas del Sprint #3](#notas-del-sprint-3)
+16. [Autor y contexto académico](#autor-y-contexto-académico)
 
 ## Acceso para la corrección
 
@@ -132,35 +131,6 @@ Ingresar en `/login` con email y contraseña:
   - `POST /:id/habilitar`: rehabilita al usuario (alta lógica).
 - **Login:** si las credenciales son correctas pero el usuario está deshabilitado, responde `403` con un mensaje que el frontend muestra en un modal.
 - **Módulo Publicaciones, controller de Estadísticas (`/estadisticas`, solo administrador):** tres `GET` con los parámetros `desde` y `hasta`, resueltos con agregaciones de MongoDB.
-
-## Funcionalidades del Sprint #3
-
-**Pantallas y comportamiento (frontend)**
-
-- **Detalle de publicación (`/publicaciones/:id`):** publicación en tamaño grande con su sección de comentarios.
-  - Formulario para escribir un comentario (máximo 500 caracteres, con contador).
-  - Comentarios ordenados del más reciente al más antiguo, de a 10, con botón "Cargar más".
-  - Edición de los comentarios propios: el comentario modificado se muestra como "(editado)".
-- **Login y Registro:** toman el `access_token` de la respuesta y lo guardan en `localStorage`.
-- **Pantalla de carga:** al iniciar la aplicación se muestra un spinner mientras se valida el token con `POST /auth/autorizar`. Si es válido, se continúa a Publicaciones; si no, se va a Login.
-- **Sesión:**
-  - Un interceptor agrega el token (`Authorization: Bearer`) a cada petición.
-  - Si el token vence a los 15 minutos, la sesión se cierra y se vuelve al login con un aviso en modal.
-  - Cuando faltan 5 minutos para el vencimiento aparece un modal que pregunta si se desea extender la sesión. Si se acepta, se llama a `POST /auth/refrescar` y se reemplaza el token por el nuevo.
-  - Cualquier respuesta `401` del servidor cierra la sesión y redirige al login.
-- **Guards de ruta:** las pantallas de la aplicación requieren sesión; Login y Registro solo se muestran a quien no la tiene.
-
-**Backend**
-
-- **Módulo Publicaciones, controller de comentarios:**
-  - `POST` para agregar un comentario a una publicación. Se guardan el usuario (tomado del token) y la fecha.
-  - `PUT` para modificar el mensaje de un comentario, solo por su autor. El comentario pasa a tener `modificado: true`.
-  - `GET` para traer los comentarios de una publicación, paginados con `offset` y `limit`, del más reciente al más antiguo.
-- **Módulo Autenticación:**
-  - JWT con el identificador del usuario, su correo, su nombre de usuario y su rol (`usuario` o `administrador`). Vence a los 15 minutos.
-  - `POST /auth/autorizar`: valida el token. Si es inválido o venció responde `401`; si es válido, devuelve los datos del usuario.
-  - `POST /auth/refrescar`: valida el token y devuelve uno nuevo con el mismo contenido y 15 minutos de vigencia.
-- Las rutas de publicaciones y comentarios requieren token. El usuario que realiza cada acción se toma del token, no del cuerpo de la petición.
 
 ## Tecnologías
 
@@ -422,59 +392,85 @@ backend/src/
 └── main.ts
 
 
-frontend/
-├── ngsw-config.json
-├── public/
-│   ├── icons/                      (iconos de la PWA)
-│   ├── manifest.webmanifest
-│   └── mate.svg
-└── src/app/
-    ├── auth/
-    │   ├── login/
-    │   ├── registro/
-    │   ├── auth-api.ts
-    │   └── validaciones.ts
-    ├── core/
-    │   ├── auth-interceptor.ts
-    │   ├── comentarios.ts
-    │   ├── contador-sesion.ts
-    │   ├── guards.ts
-    │   ├── modal-service.ts
-    │   ├── publicacion.ts
-    │   ├── sesion-service.ts
-    │   └── usuario.ts
-    ├── dashboard/
-    │   ├── usuarios/
-    │   │   ├── dashboard-usuarios.ts
-    │   │   ├── usuario-alta.ts
-    │   │   └── usuarios-api.ts
-    │   └── estadisticas/
-    │       ├── dashboard-estadisticas.ts
-    │       └── estadisticas-api.ts
-    ├── layout/
-    ├── perfil/
-    ├── publicaciones/
-    │   ├── comentarios/
-    │   ├── publicacion-card/
-    │   ├── publicacion-detalle/
-    │   ├── comentarios-api.ts
-    │   ├── publicaciones-api.ts
-    │   └── publicaciones.ts
-    ├── shared/
-    │   ├── directivas/
-    │   │   ├── highlight.ts
-    │   │   ├── imagen-rota.ts
-    │   │   └── solo-admin.ts
-    │   ├── modal/
-    │   └── pipes/
-    │       ├── etiqueta-perfil.ts
-    │       ├── fecha-relativa.ts
-    │       └── recortar.ts
-    ├── app.config.ts
-    ├── app.css
-    ├── app.html
-    ├── app.routes.ts
-    └── app.ts
+frontend/src/app/
+├── auth/
+│   ├── login/
+│   │   ├── login.css
+│   │   ├── login.html
+│   │   └── login.ts
+│   ├── registro/
+│   │   ├── registro.css
+│   │   ├── registro.html
+│   │   └── registro.ts
+│   ├── auth-api.ts
+│   └── validaciones.ts
+├── core/
+│   ├── auth-interceptor.ts
+│   ├── comentarios.ts
+│   ├── contador-sesion.ts
+│   ├── guards.ts
+│   ├── modal-service.ts
+│   ├── publicacion.ts
+│   ├── sesion-service.ts
+│   └── usuario.ts
+├── dashboard/
+│   ├── estadisticas/
+│   │   ├── dashboard-estadisticas.css
+│   │   ├── dashboard-estadisticas.html
+│   │   ├── dashboard-estadisticas.ts
+│   │   └── estadisticas-api.ts
+│   ├── usuarios/
+│   │   ├── dashboard-usuarios.css
+│   │   ├── dashboard-usuarios.html
+│   │   ├── dashboard-usuarios.ts
+│   │   ├── usuario-alta.css
+│   │   ├── usuario-alta.html
+│   │   ├── usuario-alta.ts
+│   │   └── usuario-api.ts
+├── layout/
+│   ├── layout.css
+│   ├── layout.html
+│   └── layout.ts
+├── perfil/
+│   ├── mi-perfil.css
+│   ├── mi-perfil.html
+│   └── mi-perfil.ts
+├── publicaciones/
+│   ├── comentarios/
+│   │   ├── comentarios.css
+│   │   ├── comentarios.html
+│   │   └── comentarios.ts
+│   ├── publicacion-card/
+│   │   ├── publicacion-card.css
+│   │   ├── publicacion-card.html
+│   │   └── publicacion-card.ts
+│   ├── publicacion-detalle/
+│   │   ├── publicacion-detalle.css
+│   │   ├── publicacion-detalle.html
+│   │   └── publicacion-detalle.ts
+│   ├── comentarios-api.ts
+│   ├── publicaciones-api.ts
+│   ├── publicaciones.css
+│   ├── publicaciones.html
+│   └── publicaciones.ts
+├── shared/
+│   ├── directivas/
+│   │   ├── highlight.ts
+│   │   ├── imagen-rota.ts
+│   │   └── solo-admin.ts
+│   ├── modal/
+│   │   ├── modal.css
+│   │   ├── modal.html
+│   │   └── modal.ts
+│   └── pipes/
+│   │   ├── etiqueta-perfil.ts
+│   │   ├── fecha-relativa.ts
+│   │   └── recortar.ts
+├── app.config.ts
+├── app.css
+├── app.html
+├── app.routes.ts
+└── app.ts
 ```
 
 (Cada componente tiene además sus archivos `.html` y `.css`.)
@@ -486,13 +482,6 @@ frontend/
 - **Usuarios deshabilitados:** no pueden iniciar sesión y son notificados con un modal. Si la contraseña es incorrecta, la respuesta sigue siendo `401` para no revelar el estado de la cuenta. Un usuario que ya tenía un token vigente puede seguir usando la aplicación hasta que ese token venza (15 minutos), ya que la consigna pide notificar al intentar el login.
 - **Estadísticas:** los lapsos se calculan por día en horario de Argentina (UTC-3) y el día `hasta` se incluye. Los gráficos de comentarios muestran un punto por cada día que tuvo comentarios.
 - Todos los avisos y confirmaciones de la aplicación usan modales; no se utiliza `alert()`.
-
-## Notas del Sprint #3
-
-- El token se guarda en `localStorage` junto con los datos del usuario.
-- El token vence a los 15 minutos. El modal para extender la sesión aparece cuando faltan 5 minutos para el vencimiento; si no se extiende, la sesión se cierra al vencer el token.
-- La paginación de comentarios se resuelve con `offset` y `limit` en la API y con el botón "Cargar más" en el frontend.
-- La imagen de una publicación se carga como URL; en la base se guarda solo esa URL, sin el archivo.
 
 ## Autor y contexto académico
 
