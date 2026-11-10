@@ -4,3 +4,7 @@ dist/
 .angular/
 *.log
 .DS_Store
+*.tsbuildinfo
+
+# text
+/docs/
