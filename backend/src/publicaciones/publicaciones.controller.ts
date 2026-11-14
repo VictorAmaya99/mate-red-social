@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -8,6 +7,10 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
+import { EliminarPublicacionDto } from './dto/eliminar-publicacion.dto';
+import { LikeDto } from './dto/like.dto';
+import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto';
 import { PublicacionesService } from './publicaciones.service';
 
 @Controller('publicaciones')
@@ -15,37 +18,22 @@ export class PublicacionesController {
   constructor(private readonly publicacionesService: PublicacionesService) {}
 
   @Post()
-  crear(@Body() body: any) {
+  crear(@Body() dto: CrearPublicacionDto) {
     return this.publicacionesService.crear({
-      titulo: body.titulo,
-      mensaje: body.mensaje,
-      imagen: body.imagen ?? null,
-      usuarioId: body.usuarioId,
+      titulo: dto.titulo,
+      mensaje: dto.mensaje,
+      imagen: dto.imagen ?? null,
+      usuarioId: dto.usuarioId,
     });
   }
 
   @Get()
-  listar(
-    @Query('usuarioId') usuarioId?: string,
-    @Query('limit') limit?: string,
-    @Query('offset') offset?: string,
-    @Query('orden') orden?: 'fecha' | 'likes',
-  ) {
-    const limite = limit === undefined ? 10 : Number(limit);
-    const desplazamiento = offset === undefined ? 0 : Number(offset);
-
-    if (!Number.isInteger(limite) || limite < 1) {
-      throw new BadRequestException('limit debe ser un entero mayor que cero');
-    }
-    if (!Number.isInteger(desplazamiento) || desplazamiento < 0) {
-      throw new BadRequestException('offset debe ser un entero no negativo');
-    }
-
+  listar(@Query() query: ListarPublicacionesDto) {
     return this.publicacionesService.listar({
-      usuarioId,
-      limit: limite,
-      offset: desplazamiento,
-      orden: orden ?? 'fecha',
+      usuarioId: query.usuarioId,
+      limit: query.limit ?? 10,
+      offset: query.offset ?? 0,
+      orden: query.orden ?? 'fecha',
     });
   }
 
@@ -55,17 +43,17 @@ export class PublicacionesController {
   }
 
   @Delete(':id')
-  eliminar(@Param('id') id: string, @Body() body: any) {
-    return this.publicacionesService.eliminar(id, body.usuarioId);
+  eliminar(@Param('id') id: string, @Body() dto: EliminarPublicacionDto) {
+    return this.publicacionesService.eliminar(id, dto.usuarioId);
   }
 
   @Post(':id/like')
-  agregarLike(@Param('id') id: string, @Body() body: any) {
-    return this.publicacionesService.agregarLike(id, body.userId);
+  agregarLike(@Param('id') id: string, @Body() dto: LikeDto) {
+    return this.publicacionesService.agregarLike(id, dto.userId);
   }
 
   @Delete(':id/like')
-  quitarLike(@Param('id') id: string, @Body() body: any) {
-    return this.publicacionesService.quitarLike(id, body.userId);
+  quitarLike(@Param('id') id: string, @Body() dto: LikeDto) {
+    return this.publicacionesService.quitarLike(id, dto.userId);
   }
 }
