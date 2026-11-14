@@ -316,7 +316,8 @@ backend/src/
 ├── publicaciones/
 │   ├── dto/
 │   │   ├── comentario.dto.ts
-│   │   └── crear-publicacion.dto.ts
+│   │   ├── crear-publicacion.dto.ts
+│   │   └── listar-publicaciones.dto.ts
 │   ├── comentario.schema.ts
 │   ├── comentarios.controller.ts
 │   ├── comentarios.service.ts
