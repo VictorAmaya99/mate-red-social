@@ -75,3 +75,5 @@
     }
     .acciones { display: flex; justify-content: center; margin-top: var(--esp-5); }
   
+.contador { font-size: var(--texto-xs); font-weight: 400; }
+.error-campo { font-size: var(--texto-xs); font-weight: 700; color: var(--color-error); }
