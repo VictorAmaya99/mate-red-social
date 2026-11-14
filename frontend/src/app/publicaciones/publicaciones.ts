@@ -9,7 +9,7 @@ import { PublicacionesApi } from './publicaciones-api';
 import { PublicacionCard } from './publicacion-card/publicacion-card';
 
 const MAX_TITULO = 100;
-const MAX_MENSAJE = 500;
+const MAX_MENSAJE = 1000;
 const MENSAJE_IMAGEN = 'La imagen debe ser una URL http o https válida';
 
 @Component({

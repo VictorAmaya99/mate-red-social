@@ -26,7 +26,7 @@ export class CrearPublicacionDto {
   @Transform(limpiar)
   @IsString({ message: 'El mensaje debe ser un texto' })
   @IsNotEmpty({ message: 'El mensaje es obligatorio' })
-  @MaxLength(500, { message: 'El mensaje admite hasta 500 caracteres' })
+  @MaxLength(1000, { message: 'El mensaje admite hasta 1000 caracteres' })
   mensaje: string;
 
   @IsOptional()
