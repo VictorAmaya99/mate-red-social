@@ -259,7 +259,7 @@ backend/src/
 │   │   ├── crear-publicacion.dto.ts
 │   │   ├── eliminar-publicacion.dto.ts
 │   │   ├── like.dto.ts
-│   │   └── listas-publicaciones.dto.ts
+│   │   └── listar-publicaciones.dto.ts
 │   ├── publicacion.schema.ts
 │   ├── publicaciones.controller.ts
 │   ├── publicaciones.module.ts
