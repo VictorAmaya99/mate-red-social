@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -13,6 +12,7 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 import type { RequestAutenticado } from '../autenticacion/request-autenticado';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
+import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto';
 import { PublicacionesService } from './publicaciones.service';
 
 @Controller('publicaciones')
@@ -31,27 +31,12 @@ export class PublicacionesController {
   }
 
   @Get()
-  listar(
-    @Query('usuarioId') usuarioId?: string,
-    @Query('limit') limit?: string,
-    @Query('offset') offset?: string,
-    @Query('orden') orden?: 'fecha' | 'likes',
-  ) {
-    const limite = limit === undefined ? 10 : Number(limit);
-    const desplazamiento = offset === undefined ? 0 : Number(offset);
-
-    if (!Number.isInteger(limite) || limite < 1) {
-      throw new BadRequestException('limit debe ser un entero mayor que cero');
-    }
-    if (!Number.isInteger(desplazamiento) || desplazamiento < 0) {
-      throw new BadRequestException('offset debe ser un entero no negativo');
-    }
-
+  listar(@Query() query: ListarPublicacionesDto) {
     return this.publicacionesService.listar({
-      usuarioId,
-      limit: limite,
-      offset: desplazamiento,
-      orden: orden ?? 'fecha',
+      usuarioId: query.usuarioId,
+      limit: query.limit ?? 10,
+      offset: query.offset ?? 0,
+      orden: query.orden ?? 'fecha',
     });
   }
 

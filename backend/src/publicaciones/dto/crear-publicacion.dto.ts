@@ -18,6 +18,9 @@ export class CrearPublicacionDto {
   mensaje: string;
 
   @IsOptional()
-  @IsUrl({ require_protocol: true }, { message: 'La imagen debe ser una URL válida' })
+  @IsUrl(
+    { protocols: ['http', 'https'], require_protocol: true },
+    { message: 'La imagen debe ser una URL http o https válida' },
+  )
   imagen?: string | null;
 }
