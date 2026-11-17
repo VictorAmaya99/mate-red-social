@@ -21,12 +21,13 @@ Mate es una red social donde los usuarios se registran, ingresan, gestionan su p
 6. [Requisitos](#requisitos)
 7. [Configuración](#configuración)
 8. [Instalación y ejecución](#instalación-y-ejecución)
-9. [Rutas de la aplicación](#rutas-de-la-aplicación)
-10. [API REST](#api-rest)
-11. [Modelo de datos](#modelo-de-datos)
-12. [Estructura del proyecto](#estructura-del-proyecto)
-13. [Notas del Sprint #2](#notas-del-sprint-2)
-14. [Autor y contexto académico](#autor-y-contexto-académico)
+9. [Pruebas](#pruebas)
+10. [Rutas de la aplicación](#rutas-de-la-aplicación)
+11. [API REST](#api-rest)
+12. [Modelo de datos](#modelo-de-datos)
+13. [Estructura del proyecto](#estructura-del-proyecto)
+14. [Notas del Sprint #2](#notas-del-sprint-2)
+15. [Autor y contexto académico](#autor-y-contexto-académico)
 
 ## Acceso para la corrección
 
@@ -181,6 +182,17 @@ Compilar la versión de producción:
 npm run build
 ```
 
+## Pruebas
+
+**Backend** (Jest). Desde `backend/` se ejecuta con `npm test`.
+
+- `publicaciones.service.spec.ts`: alta, listado (orden, filtro por usuario y paginación), búsqueda por id y baja lógica con permisos.
+- `publicaciones.likes.spec.ts`: alta y baja de "Me gusta", incluida la unicidad por usuario.
+- Son pruebas unitarias con mocks: no necesitan base de datos.
+- Configuración ESM de Jest: `@nestjs/testing` es un paquete ESM, por eso el script de test corre con `node --experimental-vm-modules` y `ts-jest` en modo ESM (`jest.config.ts` y `test/jest-e2e.json`). El código del backend se sigue compilando a CommonJS, sin cambios en el build ni en el deploy.
+
+**Frontend** (Vitest). Desde `frontend/` se ejecuta con `npm test -- --watch=false`. Verifica que la aplicación se crea y que el componente raíz renderiza el `router-outlet` y el modal global.
+
 ## Rutas de la aplicación
 
 | Ruta | Vista | Acceso |
@@ -239,6 +251,7 @@ Colección `publicaciones` en MongoDB (nueva en este sprint):
 | `activo` | booleano | Por defecto `true`; pasa a `false` con la baja lógica |
 | `eliminadoAt` | fecha | Fecha de la baja lógica, o `null` |
 | `likes` | lista | Objetos `{ userId, createdAt }`, uno por usuario que dio "Me gusta" |
+| `comentarios` | lista | Objetos `{ autor, mensaje, createdAt }`. Solo lectura en este sprint; por defecto vacía |
 | `createdAt`, `updatedAt` | fecha | Generadas automáticamente |
 
 Las imágenes no se guardan en la base: solo su URL.
@@ -263,7 +276,9 @@ backend/src/
 │   ├── publicacion.schema.ts
 │   ├── publicaciones.controller.ts
 │   ├── publicaciones.module.ts
-│   └── publicaciones.service.ts
+│   ├── publicaciones.service.ts
+│   ├── publicaciones.service.spec.ts
+│   └── publicaciones.likes.spec.ts
 ├── storage/
 │   ├── storage.module.ts
 │   └── storage.service.ts
@@ -321,6 +336,7 @@ frontend/src/app/
 ├── app.css
 ├── app.html
 ├── app.routes.ts
+├── app.spec.ts
 └── app.ts
 
 ```
@@ -329,9 +345,9 @@ frontend/src/app/
 
 ## Notas del Sprint #2
 
-- Los comentarios que se muestran en las últimas 3 publicaciones de Mi Perfil son datos de ejemplo, definidos de acuerdo con el docente para cumplir la consigna del Sprint #2 sin adelantar el módulo de comentarios. Los comentarios reales se implementan en el Sprint #3.
+- Los comentarios que se muestran en las últimas 3 publicaciones de Mi Perfil se leen del campo `comentarios` de cada publicación (embebido y de solo lectura). Son datos de ejemplo cargados en la base: el frontend ya no tiene textos fijos. Escribir, editar y paginar comentarios se implementa en el Sprint #3.
 - El permiso del administrador para eliminar cualquier publicación también está acordado con el docente.
-- En este sprint el usuario que realiza cada acción (publicar, dar o quitar "Me gusta", eliminar) se identifica con los datos de la sesión del frontend, que se envían a la API. La autenticación con token se incorpora en el Sprint #3.
+- En este sprint el usuario que realiza cada acción (publicar, dar o quitar "Me gusta", eliminar) se identifica con los datos de la sesión del frontend, que se envían a la API. Esa identificación está centralizada en `SesionService.usuarioId`. La autenticación con token se incorpora en el Sprint #3 y reemplazará este mecanismo.
 - La imagen de una publicación se carga como URL; en la base se guarda solo esa URL, sin el archivo.
 - La paginación se resuelve con `offset` y `limit` en la API y con el botón "Cargar más" en el frontend.
 
