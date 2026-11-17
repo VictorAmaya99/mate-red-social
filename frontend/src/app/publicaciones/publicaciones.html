@@ -1,25 +1,95 @@
 <section class="pagina">
-      <header class="encabezado">
-        <h1>Publicaciones</h1>
-        @if (usuario(); as u) {
-          <p class="texto-suave">Hola, {{ u.nombre }}. Esto es lo último en Mate.</p>
-        } @else {
-          <p class="texto-suave">Ingresá para ver y compartir publicaciones.</p>
-        }
-      </header>
+  <header class="encabezado">
+    <h1>Publicaciones</h1>
+    @if (usuario(); as u) {
+      <p class="texto-suave">Hola, {{ u.nombre }}. Esto es lo último en Mate.</p>
+    } @else {
+      <p class="texto-suave">Ingresá para ver y compartir publicaciones.</p>
+    }
+  </header>
 
-      <div class="card vacio">
-        <div class="icono" aria-hidden="true">✨</div>
-        <h2>Todavía no hay publicaciones</h2>
-        <p class="texto-suave">
-          Muy pronto vas a poder ver lo que comparte la comunidad y publicar lo tuyo.
-        </p>
-        @if (usuario()) {
-          <a class="btn btn-borde" routerLink="/perfil">Ir a mi perfil</a>
-        } @else {
-          <a class="btn btn-primario" routerLink="/login">Ingresar</a>
+  @if (usuario()) {
+    <form class="card form-publicacion" (ngSubmit)="crear()">
+      <h2>Crear publicación</h2>
+
+      <label>
+        Título
+        <input type="text" [(ngModel)]="titulo" name="titulo" />
+        <span class="texto-suave contador">{{ titulo.length }}/{{ maxTitulo }}</span>
+        @if (intentado() && errorTitulo(); as e) {
+          <span class="error-campo">{{ e }}</span>
         }
+      </label>
+
+      <label>
+        Mensaje
+        <textarea rows="4" [(ngModel)]="mensaje" name="mensaje"></textarea>
+        <span class="texto-suave contador">{{ mensaje.length }}/{{ maxMensaje }}</span>
+        @if (intentado() && errorMensaje(); as e) {
+          <span class="error-campo">{{ e }}</span>
+        }
+      </label>
+
+      <label>
+        URL de imagen (opcional)
+        <input type="url" [(ngModel)]="imagen" name="imagen" placeholder="https://..." />
+        @if (intentado() && errorImagen(); as e) {
+          <span class="error-campo">{{ e }}</span>
+        }
+      </label>
+
+      <button type="submit" class="btn btn-primario" [disabled]="enviando()">
+        {{ enviando() ? 'Publicando...' : 'Publicar' }}
+      </button>
+    </form>
+  }
+
+  <div class="ordenamiento">
+    <label>
+      Ordenar por
+      <select [(ngModel)]="orden" (ngModelChange)="cambiarOrden()" name="orden">
+        <option value="fecha">Fecha</option>
+        <option value="likes">Me gusta</option>
+      </select>
+    </label>
+  </div>
+
+  @if (cargando() && publicaciones().length === 0) {
+    <div class="card vacio">
+      <p class="texto-suave">Cargando publicaciones...</p>
+    </div>
+  } @else if (publicaciones().length === 0) {
+    <div class="card vacio">
+      <div class="icono" aria-hidden="true">✨</div>
+      <h2>Todavía no hay publicaciones</h2>
+      <p class="texto-suave">
+        Muy pronto vas a poder ver lo que comparte la comunidad y publicar lo tuyo.
+      </p>
+      @if (usuario()) {
+        <a class="btn btn-borde" routerLink="/perfil">Ir a mi perfil</a>
+      } @else {
+        <a class="btn btn-primario" routerLink="/login">Ingresar</a>
+      }
+    </div>
+  } @else {
+    <div class="lista">
+      @for (publicacion of publicaciones(); track publicacion._id || publicacion.titulo) {
+        <app-publicacion-card
+          [publicacion]="publicacion"
+          [esPropia]="esPropia(publicacion)"
+          [yaLeDioLike]="yaLeDioLike(publicacion)"
+          (eliminar)="eliminar($event)"
+          (toggleLike)="toggleLike($event)"
+        />
+      }
+    </div>
+
+    @if (publicaciones().length < total()) {
+      <div class="acciones">
+        <button class="btn btn-borde" type="button" (click)="cargarMas()" [disabled]="cargandoMas()">
+          {{ cargandoMas() ? 'Cargando...' : 'Cargar más' }}
+        </button>
       </div>
-    </section>
-
-    
+    }
+  }
+</section>

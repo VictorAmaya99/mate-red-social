@@ -1,0 +1,166 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import { UsuariosService } from '../usuarios/usuarios.service';
+import { Publicacion, PublicacionDocument } from './publicacion.schema';
+
+@Injectable()
+export class PublicacionesService {
+  constructor(
+    @InjectModel(Publicacion.name)
+    private readonly publicacionModel: Model<PublicacionDocument>,
+    private readonly usuariosService: UsuariosService,
+  ) {}
+
+  async crear(dto: {
+    titulo: string;
+    mensaje: string;
+    imagen?: string | null;
+    usuarioId: string;
+  }) {
+    if (!dto.titulo?.trim()) {
+      throw new BadRequestException('El título es obligatorio');
+    }
+    if (!dto.mensaje?.trim()) {
+      throw new BadRequestException('El mensaje es obligatorio');
+    }
+    if (!dto.usuarioId) {
+      throw new BadRequestException('Falta el usuarioId');
+    }
+
+    return this.publicacionModel.create({
+      titulo: dto.titulo.trim(),
+      mensaje: dto.mensaje.trim(),
+      imagen: dto.imagen ?? null,
+      usuarioId: dto.usuarioId,
+      activo: true,
+      likes: [],
+    });
+  }
+
+  async listar({
+    usuarioId,
+    limit = 10,
+    offset = 0,
+    orden = 'fecha',
+  }: {
+    usuarioId?: string;
+    limit?: number;
+    offset?: number;
+    orden?: 'fecha' | 'likes';
+  }) {
+    const filtro: Record<string, unknown> = { activo: true };
+    if (usuarioId) filtro.usuarioId = usuarioId;
+
+    const publicaciones =
+      orden === 'likes'
+        ? await this.publicacionModel
+            .aggregate([
+              { $match: filtro },
+              {
+                $addFields: {
+                  cantidadLikes: { $size: { $ifNull: ['$likes', []] } },
+                },
+              },
+              { $sort: { cantidadLikes: -1, createdAt: -1 } },
+              { $skip: Number(offset) },
+              { $limit: Number(limit) },
+            ])
+            .exec()
+        : await this.publicacionModel
+            .find(filtro)
+            .sort({ createdAt: -1 })
+            .skip(Number(offset))
+            .limit(Number(limit))
+            .exec();
+
+    const total = await this.publicacionModel.countDocuments(filtro).exec();
+
+    return { items: publicaciones, total, limit: Number(limit), offset: Number(offset) };
+  }
+
+  async buscarPorId(id: string) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('ID inválido');
+    }
+
+    const publicacion = await this.publicacionModel.findOne({
+      _id: id,
+      activo: true,
+    });
+
+    if (!publicacion) {
+      throw new NotFoundException('Publicación no encontrada');
+    }
+
+    return publicacion;
+  }
+
+  async eliminar(id: string, usuarioId: string) {
+    if (!usuarioId) {
+      throw new BadRequestException('Falta el usuarioId');
+    }
+
+    const solicitante = Types.ObjectId.isValid(usuarioId)
+      ? await this.usuariosService.buscarPorId(usuarioId)
+      : await this.usuariosService.buscarPorIdentificador(usuarioId);
+
+    if (!solicitante) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    const publicacion = await this.buscarPorId(id);
+    const esCreador = publicacion.usuarioId === solicitante._id.toString();
+    const esAdministrador = solicitante.perfil === 'administrador';
+
+    if (!esCreador && !esAdministrador) {
+      throw new ForbiddenException('Solo el creador o un administrador puede eliminar esta publicación');
+    }
+
+    publicacion.activo = false;
+    publicacion.eliminadoAt = new Date();
+    await publicacion.save();
+
+    return publicacion;
+  }
+
+  async agregarLike(publicacionId: string, userId: string) {
+    if (!userId) {
+      throw new BadRequestException('Falta usuarioId');
+    }
+
+    const publicacion = await this.buscarPorId(publicacionId);
+    if (publicacion.likes.some((like) => like.userId === userId)) {
+      throw new ConflictException('Ya diste me gusta a esta publicación');
+    }
+
+    publicacion.likes.push({ userId, createdAt: new Date() });
+    await publicacion.save();
+    return publicacion;
+  }
+
+  async quitarLike(publicacionId: string, userId: string) {
+    if (!userId) {
+      throw new BadRequestException('Falta usuarioId');
+    }
+
+    const publicacion = await this.buscarPorId(publicacionId);
+    const likesActualizados = publicacion.likes.filter(
+      (like) => like.userId !== userId,
+    );
+
+    if (likesActualizados.length === publicacion.likes.length) {
+      throw new NotFoundException('No habías dado me gusta a esta publicación');
+    }
+
+    publicacion.likes = likesActualizados;
+    await publicacion.save();
+    return publicacion;
+  }
+}

@@ -1,38 +1,36 @@
 @if (modal.modalActivo(); as m) {
-      <div class="fondo" (click)="modal.cerrar(false)">
-        <div
-          class="ventana"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-titulo"
-          (click)="$event.stopPropagation()"
-        >
-          <div class="icono" [class]="'icono ' + m.tipo">
-            @switch (m.tipo) {
-              @case ('exito') { ✓ }
-              @case ('error') { ✕ }
-              @case ('confirmar') { ? }
-              @default { i }
-            }
-          </div>
-          <h2 id="modal-titulo">{{ m.titulo }}</h2>
-          <p class="mensaje">{{ m.mensaje }}</p>
-          <div class="acciones">
-            @if (m.tipo === 'confirmar') {
-              <button class="btn btn-borde" type="button" (click)="modal.cerrar(false)">
-                {{ m.textoCancelar }}
-              </button>
-              <button class="btn btn-primario" type="button" (click)="modal.cerrar(true)">
-                {{ m.textoAceptar }}
-              </button>
-            } @else {
-              <button class="btn btn-primario" type="button" (click)="modal.cerrar(true)">
-                Entendido
-              </button>
-            }
-          </div>
-        </div>
+  <div class="fondo" (click)="modal.cerrar(false)">
+    <div
+      class="ventana"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-titulo"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="icono" [class]="'icono ' + m.tipo">
+        @switch (m.tipo) {
+          @case ('exito') { ✓ }
+          @case ('error') { ✕ }
+          @case ('confirmar') { ? }
+          @default { i }
+        }
       </div>
-    }
-
-    
+      <h2 id="modal-titulo">{{ m.titulo }}</h2>
+      <p class="mensaje">{{ m.mensaje }}</p>
+      <div class="acciones">
+        @if (m.tipo === 'confirmar') {
+          <button class="btn btn-borde" type="button" (click)="modal.cerrar(false)">
+            {{ m.textoCancelar }}
+          </button>
+          <button class="btn btn-primario" type="button" (click)="modal.cerrar(true)">
+            {{ m.textoAceptar }}
+          </button>
+        } @else {
+          <button class="btn btn-primario" type="button" (click)="modal.cerrar(true)">
+            Entendido
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
