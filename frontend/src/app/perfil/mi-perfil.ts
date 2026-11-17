@@ -50,27 +50,6 @@ export class MiPerfil {
     }
   }
 
-  protected comentarioFijo(publicacion: Publicacion): string | null {
-    const titulo = publicacion.titulo.toLowerCase();
-
-    if (titulo.startsWith('viern')) {
-      return 'Ese es el mejor plan, sin presión y con buena onda 🙌 Yo me sumo a la música.';
-    }
-    if (titulo.includes('domingo tranquilo')) {
-      return 'Combo perfecto 🧉🎬 ¿Qué peli van a ver? Se aceptan recomendaciones.';
-    }
-    if (titulo.includes('arranque de semana')) {
-      return 'Lo primero es el mate, después ya vemos qué onda con el resto de la semana 🧉😄';
-    }
-    if (titulo.includes('inicio de semana')) {
-      return 'Jaja, el lunes no se esquiva, se sobrevive 😎 Un gran primer post, a seguir posteando.';
-    }
-    if (titulo.trim() === 'hola') {
-      return '¡Hola, hola! 👋 Qué bueno verte por acá, bienvenido/a a la ronda.';
-    }
-    return null;
-  }
-
   protected formatDate(value: string): string {
     return new Date(value).toLocaleDateString('es-AR', {
       day: '2-digit',
