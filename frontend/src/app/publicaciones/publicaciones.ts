@@ -21,7 +21,8 @@ const MENSAJE_IMAGEN = 'La imagen debe ser una URL http o https válida';
 export class Publicaciones implements OnInit {
   private readonly api = inject(PublicacionesApi);
   private readonly modal = inject(ModalService);
-  protected readonly usuario = inject(SesionService).usuario;
+  private readonly sesion = inject(SesionService);
+  protected readonly usuario = this.sesion.usuario;
 
   protected readonly publicaciones = signal<Publicacion[]>([]);
   protected readonly total = signal(0);
@@ -99,8 +100,8 @@ export class Publicaciones implements OnInit {
   }
 
   protected async crear(): Promise<void> {
-    const u = this.usuario();
-    if (!u) return;
+    const usuarioId = this.sesion.usuarioId();
+    if (!usuarioId) return;
 
     this.intentado.set(true);
     if (this.errorTitulo() || this.errorMensaje() || this.errorImagen()) return;
@@ -111,7 +112,7 @@ export class Publicaciones implements OnInit {
         titulo: this.titulo.trim(),
         mensaje: this.mensaje.trim(),
         imagen: this.imagen.trim() || null,
-        usuarioId: u._id ?? u.correo,
+        usuarioId,
       });
       this.titulo = '';
       this.mensaje = '';
@@ -127,15 +128,13 @@ export class Publicaciones implements OnInit {
   }
 
   protected yaLeDioLike(publicacion: Publicacion): boolean {
-    const u = this.usuario();
-    const userId = u?._id ?? u?.correo;
+    const userId = this.sesion.usuarioId();
     return !!userId && !!publicacion.likes?.some((like) => like.userId === userId);
   }
 
   protected async toggleLike(publicacion: Publicacion): Promise<void> {
-    const u = this.usuario();
     const id = publicacion._id;
-    const userId = u?._id ?? u?.correo;
+    const userId = this.sesion.usuarioId();
     if (!id || !userId) return;
 
     try {
@@ -160,9 +159,8 @@ export class Publicaciones implements OnInit {
   }
 
   protected async eliminar(publicacion: Publicacion): Promise<void> {
-    const u = this.usuario();
     const id = publicacion._id;
-    const usuarioId = u?._id ?? u?.correo;
+    const usuarioId = this.sesion.usuarioId();
     if (!id || !usuarioId) return;
 
     try {

@@ -9,6 +9,13 @@ export class SesionService {
   readonly logueado = computed(() => this.usuario() !== null);
   readonly esAdmin = computed(() => this.usuario()?.perfil === 'administrador');
 
+  // Identificador del usuario que se envia al backend en esta etapa (sin token).
+  // TODO Sprint 3: reemplazar por la identidad que viaja en el token.
+  readonly usuarioId = computed(() => {
+    const u = this.usuario();
+    return u ? (u._id ?? u.correo) : null;
+  });
+
   iniciar(usuario: Usuario): void {
     this.usuario.set(usuario);
     try {

@@ -11,7 +11,8 @@ import { PublicacionesApi } from '../publicaciones/publicaciones-api';
   styleUrl: 'mi-perfil.css',
 })
 export class MiPerfil {
-  protected readonly usuario = inject(SesionService).usuario;
+  private readonly sesion = inject(SesionService);
+  protected readonly usuario = this.sesion.usuario;
   private readonly api = inject(PublicacionesApi);
 
   protected readonly publicaciones = signal<Publicacion[]>([]);
@@ -38,12 +39,12 @@ export class MiPerfil {
   });
 
   private async cargarPublicaciones(): Promise<void> {
-    const u = this.usuario();
-    if (!u) return;
+    const usuarioId = this.sesion.usuarioId();
+    if (!usuarioId) return;
 
     this.cargando.set(true);
     try {
-      const respuesta = await this.api.listar(u._id ?? u.correo, 3, 0);
+      const respuesta = await this.api.listar(usuarioId, 3, 0);
       this.publicaciones.set(respuesta.items);
     } finally {
       this.cargando.set(false);
