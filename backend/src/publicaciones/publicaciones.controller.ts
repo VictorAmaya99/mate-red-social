@@ -6,24 +6,27 @@ import {
   Param,
   Post,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+import type { RequestAutenticado } from '../autenticacion/request-autenticado';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
-import { EliminarPublicacionDto } from './dto/eliminar-publicacion.dto';
-import { LikeDto } from './dto/like.dto';
 import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto';
 import { PublicacionesService } from './publicaciones.service';
 
 @Controller('publicaciones')
+@UseGuards(AuthGuard('jwt'))
 export class PublicacionesController {
   constructor(private readonly publicacionesService: PublicacionesService) {}
 
   @Post()
-  crear(@Body() dto: CrearPublicacionDto) {
+  crear(@Body() dto: CrearPublicacionDto, @Req() req: RequestAutenticado) {
     return this.publicacionesService.crear({
       titulo: dto.titulo,
       mensaje: dto.mensaje,
       imagen: dto.imagen ?? null,
-      usuarioId: dto.usuarioId,
+      usuarioId: req.user.id,
     });
   }
 
@@ -43,17 +46,17 @@ export class PublicacionesController {
   }
 
   @Delete(':id')
-  eliminar(@Param('id') id: string, @Body() dto: EliminarPublicacionDto) {
-    return this.publicacionesService.eliminar(id, dto.usuarioId);
+  eliminar(@Param('id') id: string, @Req() req: RequestAutenticado) {
+    return this.publicacionesService.eliminar(id, req.user.id);
   }
 
   @Post(':id/like')
-  agregarLike(@Param('id') id: string, @Body() dto: LikeDto) {
-    return this.publicacionesService.agregarLike(id, dto.userId);
+  agregarLike(@Param('id') id: string, @Req() req: RequestAutenticado) {
+    return this.publicacionesService.agregarLike(id, req.user.id);
   }
 
   @Delete(':id/like')
-  quitarLike(@Param('id') id: string, @Body() dto: LikeDto) {
-    return this.publicacionesService.quitarLike(id, dto.userId);
+  quitarLike(@Param('id') id: string, @Req() req: RequestAutenticado) {
+    return this.publicacionesService.quitarLike(id, req.user.id);
   }
 }

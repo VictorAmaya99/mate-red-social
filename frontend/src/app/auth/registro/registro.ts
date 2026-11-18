@@ -12,6 +12,7 @@ import {
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { ModalService } from '../../core/modal-service';
+import { SesionService } from '../../core/sesion-service';
 import { AuthApi, DatosRegistro } from '../auth-api';
 import { MENSAJE_PASSWORD, REGEX_PASSWORD } from '../validaciones';
 
@@ -34,6 +35,7 @@ function hoyISO(): string {
 export class Registro {
   private readonly api = inject(AuthApi);
   private readonly modal = inject(ModalService);
+  private readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
 
   protected readonly enviando = signal(false);
@@ -92,9 +94,10 @@ export class Registro {
           }
           this.enviando.set(true);
           try {
-            await this.api.registrar(this.datos(), this.archivo());
-            await this.modal.exito('¡Cuenta creada!', 'Ya podés ingresar con tus datos.');
-            await this.router.navigate(['/login']);
+            const respuesta = await this.api.registrar(this.datos(), this.archivo());
+            this.sesion.iniciar(respuesta.usuario, respuesta.access_token);
+            await this.modal.exito('¡Cuenta creada!', 'Tu cuenta quedó lista y ya iniciaste sesión.');
+            await this.router.navigate(['/publicaciones']);
           } catch (err) {
             await this.mostrarError(err);
           } finally {

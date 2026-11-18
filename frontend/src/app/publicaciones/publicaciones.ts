@@ -112,7 +112,6 @@ export class Publicaciones implements OnInit {
         titulo: this.titulo.trim(),
         mensaje: this.mensaje.trim(),
         imagen: this.imagen.trim() || null,
-        usuarioId,
       });
       this.titulo = '';
       this.mensaje = '';
@@ -139,8 +138,8 @@ export class Publicaciones implements OnInit {
 
     try {
       const actualizada = this.yaLeDioLike(publicacion)
-        ? await this.api.quitarLike(id, userId)
-        : await this.api.agregarLike(id, userId);
+        ? await this.api.quitarLike(id)
+        : await this.api.agregarLike(id);
       this.publicaciones.update((lista) =>
         lista.map((item) => item._id === id ? actualizada : item),
       );
@@ -164,7 +163,7 @@ export class Publicaciones implements OnInit {
     if (!id || !usuarioId) return;
 
     try {
-      await this.api.eliminar(id, usuarioId);
+      await this.api.eliminar(id);
       this.publicaciones.update((lista) => lista.filter((item) => item._id !== id));
       this.total.update((total) => Math.max(0, total - 1));
     } catch (err) {
@@ -181,6 +180,9 @@ export class Publicaciones implements OnInit {
   }
 
   private async mostrarError(err: unknown, titulo: string): Promise<void> {
+    // El 401 lo maneja el interceptor (cierra sesión y muestra su modal).
+    if (err instanceof HttpErrorResponse && err.status === 401) return;
+
     if (err instanceof HttpErrorResponse && [400, 403, 404, 409].includes(err.status)) {
       const detalle = err.error?.message;
       const texto = Array.isArray(detalle)

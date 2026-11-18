@@ -1,0 +1,28 @@
+<a routerLink="/publicaciones" class="volver">← Volver a publicaciones</a>
+
+@if (cargando()) {
+  <p class="estado">Cargando publicación...</p>
+} @else if (error()) {
+  <div class="card estado">{{ error() }}</div>
+} @else if (publicacion(); as pub) {
+  <article class="card detalle">
+    <header class="detalle-header">
+      <div class="usuario">
+        <span class="circulo">U</span>
+        <strong>Usuario</strong>
+      </div>
+      <span class="fecha">{{ formatDate(pub.createdAt) }}</span>
+    </header>
+
+    <h1>{{ pub.titulo }}</h1>
+    <p class="mensaje">{{ pub.mensaje }}</p>
+
+    @if (pub.imagen) {
+      <img class="imagen" [src]="pub.imagen" [alt]="pub.titulo" />
+    }
+
+    <p class="likes">{{ pub.likes?.length ?? 0 }} me gusta</p>
+  </article>
+
+  <app-comentarios [publicacionId]="id()" />
+}

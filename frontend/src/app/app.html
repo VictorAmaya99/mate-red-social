@@ -1,2 +1,10 @@
-<router-outlet />
+@if (cargando()) {
+  <main class="pantalla-carga" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <p>Validando sesión...</p>
+  </main>
+} @else {
+  <router-outlet />
+}
+
 <app-modal />
