@@ -11,6 +11,12 @@ export class SesionService {
   readonly logueado = computed(() => this.usuario() !== null && this.token() !== null);
   readonly esAdmin = computed(() => this.usuario()?.perfil === 'administrador');
 
+  // Identificador del usuario logueado (id o correo).
+  readonly usuarioId = computed(() => {
+    const u = this.usuario();
+    return u ? (u._id ?? u.correo) : null;
+  });
+
   iniciar(usuario: Usuario, token: string): void {
     this.usuario.set(usuario);
     this.token.set(token);

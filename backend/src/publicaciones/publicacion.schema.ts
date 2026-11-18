@@ -25,6 +25,14 @@ export class Publicacion {
 
   @Prop({ type: [{ userId: String, createdAt: Date }], default: [] })
   likes: Array<{ userId: string; createdAt: Date }>;
+
+  // Solo lectura en Sprint 2: datos de ejemplo cargados por seed.
+  // El CRUD de comentarios corresponde al Sprint 3.
+  @Prop({
+    type: [{ autor: String, mensaje: String, createdAt: Date }],
+    default: [],
+  })
+  comentarios: Array<{ autor: string; mensaje: string; createdAt: Date }>;
 }
 
 export const PublicacionSchema = SchemaFactory.createForClass(Publicacion);

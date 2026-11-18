@@ -8,4 +8,5 @@ export interface Publicacion {
   createdAt?: string;
   updatedAt?: string;
   likes?: Array<{ userId: string; createdAt: string }>;
+  comentarios?: Array<{ autor: string; mensaje: string; createdAt: string }>;
 }
