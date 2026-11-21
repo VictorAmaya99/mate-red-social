@@ -8,7 +8,7 @@
       }
       <strong>{{ publicacion().autor?.nombreUsuario ?? 'Usuario desconocido' }}</strong>
     </div>
-    <span class="fecha">{{ formatDate(publicacion().createdAt) }}</span>
+    <span class="fecha">{{ publicacion().createdAt | fechaRelativa }}</span>
   </header>
 
   <h2>
@@ -18,6 +18,7 @@
 
   @if (publicacion().imagen) {
     <img
+      appImagenRota
       class="imagen"
       [src]="publicacion().imagen"
       [alt]="publicacion().titulo"
@@ -26,7 +27,7 @@
 
   @if (esPropia()) {
     <button type="button" class="btn btn-borde" (click)="eliminar.emit(publicacion())">
-      Eliminar
+      {{ etiquetaEliminar() }}
     </button>
   }
 

@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { SesionService } from './core/sesion-service';
-import { authGuard, guestGuard } from './core/guards';
+import { adminGuard, authGuard, guestGuard } from './core/guards';
 import { Layout } from './layout/layout';
 
 export const routes: Routes = [
@@ -37,6 +37,20 @@ export const routes: Routes = [
         path: 'perfil',
         canActivate: [authGuard],
         loadComponent: () => import('./perfil/mi-perfil').then((m) => m.MiPerfil),
+      },
+      {
+        path: 'dashboard/usuarios',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./dashboard/usuarios/dashboard-usuarios').then((m) => m.DashboardUsuarios),
+      },
+      {
+        path: 'dashboard/estadisticas',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./dashboard/estadisticas/dashboard-estadisticas').then(
+            (m) => m.DashboardEstadisticas,
+          ),
       },
       {
         path: '',

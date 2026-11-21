@@ -15,3 +15,11 @@ export const guestGuard: CanActivateFn = () => {
   const router = inject(Router);
   return sesion.logueado() ? router.createUrlTree(['/publicaciones']) : true;
 };
+
+// Solo entra un administrador con sesión; un usuario común vuelve a publicaciones.
+export const adminGuard: CanActivateFn = () => {
+  const sesion = inject(SesionService);
+  const router = inject(Router);
+  if (!sesion.logueado()) return router.createUrlTree(['/login']);
+  return sesion.esAdmin() ? true : router.createUrlTree(['/publicaciones']);
+};

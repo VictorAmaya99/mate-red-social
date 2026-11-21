@@ -15,14 +15,14 @@
         }
         <strong>{{ pub.autor?.nombreUsuario ?? 'Usuario desconocido' }}</strong>
       </div>
-      <span class="fecha">{{ formatDate(pub.createdAt) }}</span>
+      <span class="fecha">{{ pub.createdAt | fechaRelativa }}</span>
     </header>
 
     <h1>{{ pub.titulo }}</h1>
     <p class="mensaje">{{ pub.mensaje }}</p>
 
     @if (pub.imagen) {
-      <img class="imagen" [src]="pub.imagen" [alt]="pub.titulo" />
+      <img appImagenRota class="imagen" [src]="pub.imagen" [alt]="pub.titulo" />
     }
 
     <p class="likes">{{ pub.likes?.length ?? 0 }} me gusta</p>

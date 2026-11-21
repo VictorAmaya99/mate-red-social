@@ -5,10 +5,13 @@ import { Publicacion } from '../core/publicacion';
 import { Comentario } from '../core/comentario';
 import { ComentariosApi } from '../publicaciones/comentarios-api';
 import { PublicacionesApi } from '../publicaciones/publicaciones-api';
+import { FechaRelativa } from '../shared/pipes/fecha-relativa';
+import { Recortar } from '../shared/pipes/recortar';
+import { ImagenRota } from '../shared/directivas/imagen-rota';
 
 @Component({
   selector: 'app-mi-perfil',
-  imports: [RouterLink],
+  imports: [RouterLink, FechaRelativa, Recortar, ImagenRota],
   templateUrl: 'mi-perfil.html',
   styleUrl: 'mi-perfil.css',
 })

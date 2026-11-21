@@ -1,0 +1,146 @@
+<div class="card alta">
+  <h2>Nuevo usuario</h2>
+
+  <form [formRoot]="f" novalidate>
+    <div class="fila">
+      <div class="campo" [class.invalido]="f.nombre().touched() && !f.nombre().valid()">
+        <label for="alta-nombre">Nombre</label>
+        <input id="alta-nombre" type="text" [formField]="f.nombre" />
+        @if (f.nombre().touched() && !f.nombre().valid()) {
+          @for (e of f.nombre().errors(); track e.kind) {
+            <span class="error">{{ e.message }}</span>
+          }
+        }
+      </div>
+
+      <div class="campo" [class.invalido]="f.apellido().touched() && !f.apellido().valid()">
+        <label for="alta-apellido">Apellido</label>
+        <input id="alta-apellido" type="text" [formField]="f.apellido" />
+        @if (f.apellido().touched() && !f.apellido().valid()) {
+          @for (e of f.apellido().errors(); track e.kind) {
+            <span class="error">{{ e.message }}</span>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="campo" [class.invalido]="f.correo().touched() && !f.correo().valid()">
+      <label for="alta-correo">Correo</label>
+      <input id="alta-correo" type="email" [formField]="f.correo" />
+      @if (f.correo().touched() && !f.correo().valid()) {
+        @for (e of f.correo().errors(); track e.kind) {
+          <span class="error">{{ e.message }}</span>
+        }
+      }
+    </div>
+
+    <div
+      class="campo"
+      [class.invalido]="f.nombreUsuario().touched() && !f.nombreUsuario().valid()"
+    >
+      <label for="alta-nombreUsuario">Nombre de usuario</label>
+      <input id="alta-nombreUsuario" type="text" [formField]="f.nombreUsuario" />
+      @if (f.nombreUsuario().touched() && !f.nombreUsuario().valid()) {
+        @for (e of f.nombreUsuario().errors(); track e.kind) {
+          <span class="error">{{ e.message }}</span>
+        }
+      }
+    </div>
+
+    <div class="fila">
+      <div class="campo" [class.invalido]="f.password().touched() && !f.password().valid()">
+        <label for="alta-password">Contraseña</label>
+        <input
+          id="alta-password"
+          type="password"
+          autocomplete="new-password"
+          placeholder="Mínimo 8 caracteres"
+          [formField]="f.password"
+        />
+        @if (f.password().touched() && !f.password().valid()) {
+          @for (e of f.password().errors(); track e.kind) {
+            <span class="error">{{ e.message }}</span>
+          }
+        }
+      </div>
+
+      <div
+        class="campo"
+        [class.invalido]="f.repetirPassword().touched() && !f.repetirPassword().valid()"
+      >
+        <label for="alta-repetirPassword">Repetir contraseña</label>
+        <input
+          id="alta-repetirPassword"
+          type="password"
+          autocomplete="new-password"
+          [formField]="f.repetirPassword"
+        />
+        @if (f.repetirPassword().touched() && !f.repetirPassword().valid()) {
+          @for (e of f.repetirPassword().errors(); track e.kind) {
+            <span class="error">{{ e.message }}</span>
+          }
+        }
+      </div>
+    </div>
+
+    <div
+      class="campo"
+      [class.invalido]="f.fechaNacimiento().touched() && !f.fechaNacimiento().valid()"
+    >
+      <label for="alta-fechaNacimiento">Fecha de nacimiento</label>
+      <input id="alta-fechaNacimiento" type="date" [formField]="f.fechaNacimiento" />
+      @if (f.fechaNacimiento().touched() && !f.fechaNacimiento().valid()) {
+        @for (e of f.fechaNacimiento().errors(); track e.kind) {
+          <span class="error">{{ e.message }}</span>
+        }
+      }
+    </div>
+
+    <div class="campo" [class.invalido]="f.descripcion().touched() && !f.descripcion().valid()">
+      <label for="alta-descripcion">Descripción breve</label>
+      <textarea id="alta-descripcion" rows="3" [formField]="f.descripcion"></textarea>
+      <span class="texto-suave contador">{{ datos().descripcion.length }}/200</span>
+      @if (f.descripcion().touched() && !f.descripcion().valid()) {
+        @for (e of f.descripcion().errors(); track e.kind) {
+          <span class="error">{{ e.message }}</span>
+        }
+      }
+    </div>
+
+    <div class="campo" [class.invalido]="errorArchivo() !== null">
+      <label for="alta-imagenPerfil">Imagen de perfil (opcional)</label>
+      <input
+        id="alta-imagenPerfil"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        (change)="alElegirArchivo($event)"
+      />
+      @if (errorArchivo()) {
+        <span class="error">{{ errorArchivo() }}</span>
+      } @else if (archivo()) {
+        <span class="texto-suave contador">Seleccionada: {{ archivo()!.name }}</span>
+      }
+    </div>
+
+    <fieldset class="campo perfil">
+      <legend>Perfil</legend>
+      <label class="opcion">
+        <input type="radio" value="usuario" [formField]="f.perfil" />
+        Usuario
+      </label>
+      <label class="opcion">
+        <input type="radio" value="administrador" [formField]="f.perfil" />
+        Administrador
+      </label>
+    </fieldset>
+
+    <div class="acciones">
+      <button class="btn btn-primario" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Creando usuario...' : 'Crear usuario' }}
+      </button>
+      <button class="btn btn-borde" type="button" (click)="cancelar.emit()" [disabled]="enviando()">
+        Cancelar
+      </button>
+    </div>
+  </form>
+</div>

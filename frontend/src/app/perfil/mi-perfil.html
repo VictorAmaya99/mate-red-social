@@ -3,7 +3,7 @@
         <div class="card tarjeta">
           <div class="cabecera">
             @if (u.imagenPerfil) {
-              <img class="avatar avatar-lg" [src]="u.imagenPerfil" [alt]="'Foto de ' + u.nombreUsuario" />
+              <img appImagenRota class="avatar avatar-lg" [src]="u.imagenPerfil" [alt]="'Foto de ' + u.nombreUsuario" />
             } @else {
               <div class="avatar avatar-lg iniciales" aria-hidden="true">{{ iniciales() }}</div>
             }
@@ -38,11 +38,11 @@
               @for (publicacion of publicaciones(); track publicacion._id || publicacion.titulo) {
                 <article class="publicacion">
                   <h3>{{ publicacion.titulo }}</h3>
-                  <p>{{ publicacion.mensaje }}</p>
+                  <p>{{ publicacion.mensaje | recortar:140 }}</p>
                   @if (publicacion.imagen) {
-                    <img class="imagen-publicacion" [src]="publicacion.imagen" [alt]="publicacion.titulo" />
+                    <img appImagenRota class="imagen-publicacion" [src]="publicacion.imagen" [alt]="publicacion.titulo" />
                   }
-                  <small>{{ publicacion.createdAt ? formatDate(publicacion.createdAt) : 'Ahora' }}</small>
+                  <small>{{ publicacion.createdAt | fechaRelativa }}</small>
                   @for (comentario of comentarios()[publicacion._id ?? ''] ?? []; track comentario._id) {
                     <p class="texto-suave">💬 <strong>@{{ comentario.autor?.nombreUsuario ?? 'Usuario desconocido' }}</strong>: {{ comentario.mensaje }}</p>
                   }
