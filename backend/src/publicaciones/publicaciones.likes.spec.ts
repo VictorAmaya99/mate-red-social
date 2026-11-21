@@ -23,7 +23,10 @@ describe('PublicacionesService - likes', () => {
       save: jest.fn<Fn>().mockResolvedValue(undefined),
     };
     model = { findOne: jest.fn<Fn>().mockResolvedValue(pub) };
-    service = new PublicacionesService(model as any, {} as any);
+    const usuarios = {
+      buscarAutores: jest.fn<Fn>().mockResolvedValue(new Map()),
+    };
+    service = new PublicacionesService(model as any, usuarios as any);
   });
 
   describe('agregarLike', () => {

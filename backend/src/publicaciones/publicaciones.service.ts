@@ -9,6 +9,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import { Publicacion, PublicacionDocument } from './publicacion.schema';
+import { conAutor, conAutorUno } from './con-autor';
 
 @Injectable()
 export class PublicacionesService {
@@ -34,7 +35,7 @@ export class PublicacionesService {
       throw new BadRequestException('Falta el usuarioId');
     }
 
-    return this.publicacionModel.create({
+    const creada = await this.publicacionModel.create({
       titulo: dto.titulo.trim(),
       mensaje: dto.mensaje.trim(),
       imagen: dto.imagen ?? null,
@@ -42,6 +43,7 @@ export class PublicacionesService {
       activo: true,
       likes: [],
     });
+    return conAutorUno(this.usuariosService, creada);
   }
 
   async listar({
@@ -82,7 +84,8 @@ export class PublicacionesService {
 
     const total = await this.publicacionModel.countDocuments(filtro).exec();
 
-    return { items: publicaciones, total, limit: Number(limit), offset: Number(offset) };
+    const items = await conAutor(this.usuariosService, publicaciones);
+    return { items, total, limit: Number(limit), offset: Number(offset) };
   }
 
   async buscarPorId(id: string) {
@@ -100,6 +103,11 @@ export class PublicacionesService {
     }
 
     return publicacion;
+  }
+
+  async obtenerConAutor(id: string) {
+    const publicacion = await this.buscarPorId(id);
+    return conAutorUno(this.usuariosService, publicacion);
   }
 
   async eliminar(id: string, usuarioId: string) {
@@ -142,7 +150,7 @@ export class PublicacionesService {
 
     publicacion.likes.push({ userId, createdAt: new Date() });
     await publicacion.save();
-    return publicacion;
+    return conAutorUno(this.usuariosService, publicacion);
   }
 
   async quitarLike(publicacionId: string, userId: string) {
@@ -161,6 +169,6 @@ export class PublicacionesService {
 
     publicacion.likes = likesActualizados;
     await publicacion.save();
-    return publicacion;
+    return conAutorUno(this.usuariosService, publicacion);
   }
 }

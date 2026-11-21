@@ -41,6 +41,7 @@ describe('PublicacionesService', () => {
     usuarios = {
       buscarPorId: jest.fn<Fn>(),
       buscarPorIdentificador: jest.fn<Fn>(),
+      buscarAutores: jest.fn<Fn>().mockResolvedValue(new Map()),
     };
     service = new PublicacionesService(model as any, usuarios as any);
   });
@@ -102,7 +103,7 @@ describe('PublicacionesService', () => {
       expect(consulta.limit).toHaveBeenCalledWith(10);
       expect(model.aggregate).not.toHaveBeenCalled();
       expect(res).toEqual({
-        items: [{ titulo: 'a' }],
+        items: [{ titulo: 'a', autor: null }],
         total: 25,
         limit: 10,
         offset: 0,
@@ -139,7 +140,7 @@ describe('PublicacionesService', () => {
       });
       expect(pipeline).toContainEqual({ $skip: 6 });
       expect(pipeline).toContainEqual({ $limit: 3 });
-      expect(res.items).toEqual([{ titulo: 'b' }]);
+      expect(res.items).toEqual([{ titulo: 'b', autor: null }]);
       expect(res.total).toBe(25);
     });
   });

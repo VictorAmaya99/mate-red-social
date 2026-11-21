@@ -42,7 +42,7 @@ export class PublicacionesController {
 
   @Get(':id')
   buscarPorId(@Param('id') id: string) {
-    return this.publicacionesService.buscarPorId(id);
+    return this.publicacionesService.obtenerConAutor(id);
   }
 
   @Delete(':id')
