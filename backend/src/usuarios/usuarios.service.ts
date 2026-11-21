@@ -6,10 +6,18 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
-import { isValidObjectId, Model } from 'mongoose';
+import { isValidObjectId, Model, Types } from 'mongoose';
 import { RegisterDto } from '../autenticacion/dto/register.dto';
 import { ArchivoSubido, StorageService } from '../storage/storage.service';
 import { Usuario, UsuarioDocument } from './usuario.schema';
+
+export interface Autor {
+  id: string;
+  nombreUsuario: string;
+  nombre: string;
+  apellido: string;
+  imagenPerfil: string | null;
+}
 
 @Injectable()
 export class UsuariosService {
@@ -112,5 +120,29 @@ export class UsuariosService {
       throw new NotFoundException('Usuario no encontrado');
     }
     return usuario;
+  }
+
+  // Devuelve un mapa id -> datos publicos del autor (nunca password ni correo).
+  async buscarAutores(ids: string[]): Promise<Map<string, Autor>> {
+    const validos = ids.filter((id) => Types.ObjectId.isValid(id));
+    if (validos.length === 0) return new Map();
+
+    const usuarios = await this.usuarioModel
+      .find({ _id: { $in: validos } })
+      .select('nombreUsuario nombre apellido imagenPerfil')
+      .exec();
+
+    return new Map(
+      usuarios.map((u) => [
+        u._id.toString(),
+        {
+          id: u._id.toString(),
+          nombreUsuario: u.nombreUsuario,
+          nombre: u.nombre,
+          apellido: u.apellido,
+          imagenPerfil: u.imagenPerfil ?? null,
+        },
+      ]),
+    );
   }
 }

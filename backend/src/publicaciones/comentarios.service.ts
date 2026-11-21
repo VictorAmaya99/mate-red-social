@@ -8,6 +8,8 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Comentario, ComentarioDocument } from './comentario.schema';
 import { PublicacionesService } from './publicaciones.service';
+import { UsuariosService } from '../usuarios/usuarios.service';
+import { conAutor, conAutorUno } from './con-autor';
 
 @Injectable()
 export class ComentariosService {
@@ -15,17 +17,19 @@ export class ComentariosService {
     @InjectModel(Comentario.name)
     private readonly comentarioModel: Model<ComentarioDocument>,
     private readonly publicacionesService: PublicacionesService,
+    private readonly usuariosService: UsuariosService,
   ) {}
 
   async crear(publicacionId: string, usuarioId: string, mensaje: string) {
     // Lanza 400 (id inválido) o 404 (no existe o está dada de baja).
     await this.publicacionesService.buscarPorId(publicacionId);
 
-    return this.comentarioModel.create({
+    const creado = await this.comentarioModel.create({
       publicacionId,
       usuarioId,
       mensaje,
     });
+    return conAutorUno(this.usuariosService, creado);
   }
 
   async editar(
@@ -53,7 +57,7 @@ export class ComentariosService {
     comentario.mensaje = mensaje;
     comentario.modificado = true;
     await comentario.save();
-    return comentario;
+    return conAutorUno(this.usuariosService, comentario);
   }
 
   async listar(publicacionId: string, limit: number, offset: number) {
@@ -70,6 +74,11 @@ export class ComentariosService {
       this.comentarioModel.countDocuments(filtro).exec(),
     ]);
 
-    return { items, total, limit, offset };
+    return {
+      items: await conAutor(this.usuariosService, items),
+      total,
+      limit,
+      offset,
+    };
   }
 }

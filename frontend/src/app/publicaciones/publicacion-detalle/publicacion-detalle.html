@@ -8,8 +8,12 @@
   <article class="card detalle">
     <header class="detalle-header">
       <div class="usuario">
-        <span class="circulo">U</span>
-        <strong>Usuario</strong>
+        @if (pub.autor?.imagenPerfil; as foto) {
+          <img class="avatar" [src]="foto" [alt]="'Foto de ' + pub.autor?.nombreUsuario" />
+        } @else {
+          <span class="circulo">{{ (pub.autor?.nombreUsuario ?? 'U').charAt(0).toUpperCase() }}</span>
+        }
+        <strong>{{ pub.autor?.nombreUsuario ?? 'Usuario desconocido' }}</strong>
       </div>
       <span class="fecha">{{ pub.createdAt | fechaRelativa }}</span>
     </header>
