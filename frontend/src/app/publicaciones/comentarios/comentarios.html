@@ -34,8 +34,12 @@
       <article class="card comentario">
         <header class="comentario-header">
           <div class="usuario">
-            <span class="circulo">U</span>
-            <strong>Usuario</strong>
+            @if (c.autor?.imagenPerfil; as foto) {
+              <img class="avatar avatar-sm" [src]="foto" [alt]="'Foto de ' + c.autor?.nombreUsuario" />
+            } @else {
+              <span class="circulo">{{ (c.autor?.nombreUsuario ?? 'U').charAt(0).toUpperCase() }}</span>
+            }
+            <strong>{{ c.autor?.nombreUsuario ?? 'Usuario desconocido' }}</strong>
           </div>
           <span class="fecha">
             {{ formatDate(c.createdAt) }}

@@ -1,9 +1,12 @@
+import { Autor } from './autor';
+
 export interface Publicacion {
   _id?: string;
   titulo: string;
   mensaje: string;
   imagen?: string | null;
   usuarioId: string;
+  autor?: Autor | null;
   activo?: boolean;
   createdAt?: string;
   updatedAt?: string;
