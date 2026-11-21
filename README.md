@@ -87,6 +87,7 @@ Ingresar en `/login` con email y contraseña:
 - Detalle de publicación con comentarios: alta, edición de los propios y paginación con "Cargar más".
 - Token JWT guardado en el navegador, pantalla de carga con spinner al iniciar, validación del token contra el servidor y contador de sesión con modal para extenderla.
 - Backend: controller de comentarios, JWT con vencimiento de 15 minutos y rutas `autorizar` y `refrescar`.
+- Autor real (corrección posterior al feedback): publicaciones, detalle, comentarios y Mi Perfil muestran el nombre de usuario y la foto del autor. El backend agrega el campo `autor` a cada publicación y comentario.
 
 **Sprint #4 — Administración, estadísticas y PWA**
 
@@ -307,6 +308,8 @@ GET /estadisticas/comentarios?desde=2026-11-01&hasta=2026-11-30
 
 **Token JWT:** contiene el identificador del usuario (`sub`), su correo, su nombre de usuario y su rol (`perfil`). Vence a los 15 minutos.
 
+**Autor:** las publicaciones y los comentarios devuelven el campo `autor` con `{ id, nombreUsuario, nombre, apellido, imagenPerfil }` (nunca la contraseña ni el correo), o `null` si el usuario ya no existe.
+
 ## Modelo de datos
 
 Colección `usuarios` en MongoDB (sin cambios de estructura desde el Sprint #1; el campo `habilitado` se usa desde este sprint para la baja y alta lógica):
@@ -371,6 +374,7 @@ backend/src/
 │   ├── comentario.schema.ts
 │   ├── comentarios.controller.ts
 │   ├── comentarios.service.ts
+│   ├── con-autor.ts
 │   ├── estadisticas.controller.ts
 │   ├── estadisticas.service.ts
 │   ├── publicacion.schema.ts
@@ -407,7 +411,8 @@ frontend/src/app/
 │   └── validaciones.ts
 ├── core/
 │   ├── auth-interceptor.ts
-│   ├── comentarios.ts
+│   ├── autor.ts
+│   ├── comentario.ts
 │   ├── contador-sesion.ts
 │   ├── guards.ts
 │   ├── modal-service.ts
