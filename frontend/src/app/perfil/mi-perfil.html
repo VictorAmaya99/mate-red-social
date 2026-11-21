@@ -43,8 +43,8 @@
                     <img class="imagen-publicacion" [src]="publicacion.imagen" [alt]="publicacion.titulo" />
                   }
                   <small>{{ publicacion.createdAt ? formatDate(publicacion.createdAt) : 'Ahora' }}</small>
-                  @for (comentario of publicacion.comentarios ?? []; track $index) {
-                    <p class="texto-suave">💬 <strong>@{{ comentario.autor }}</strong>: {{ comentario.mensaje }}</p>
+                  @for (comentario of comentarios()[publicacion._id ?? ''] ?? []; track comentario._id) {
+                    <p class="texto-suave">💬 <strong>@{{ comentario.autor?.nombreUsuario ?? 'Usuario desconocido' }}</strong>: {{ comentario.mensaje }}</p>
                   }
                 </article>
               }
