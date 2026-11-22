@@ -3,7 +3,7 @@ import { HydratedDocument } from 'mongoose';
 
 export type ComentarioDocument = HydratedDocument<Comentario>;
 
-@Schema({ timestamps: true })
+@Schema({ timestamps: true }) // pone la fecha en el comentario
 export class Comentario {
   @Prop({ required: true, index: true })
   publicacionId: string;
