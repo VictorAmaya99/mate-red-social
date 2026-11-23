@@ -19,16 +19,17 @@ Mate es una red social donde los usuarios se registran, ingresan, gestionan su p
 4. [Funcionalidades del Sprint #4](#funcionalidades-del-sprint-4)
 5. [Tecnologías](#tecnologías)
 6. [Arquitectura](#arquitectura)
-7. [Requisitos](#requisitos)
-8. [Configuración](#configuración)
-9. [Instalación y ejecución](#instalación-y-ejecución)
-10. [Rutas de la aplicación](#rutas-de-la-aplicación)
-11. [API REST](#api-rest)
-12. [Modelo de datos](#modelo-de-datos)
-13. [Estructura del proyecto](#estructura-del-proyecto)
-14. [Notas del Sprint #4](#notas-del-sprint-4)
-15. [Notas del Sprint #3](#notas-del-sprint-3)
-16. [Autor y contexto académico](#autor-y-contexto-académico)
+7. [Decisiones de arquitectura: sesión y token](#decisiones-de-arquitectura-sesión-y-token)
+8. [Requisitos](#requisitos)
+9. [Configuración](#configuración)
+10. [Instalación y ejecución](#instalación-y-ejecución)
+11. [Rutas de la aplicación](#rutas-de-la-aplicación)
+12. [API REST](#api-rest)
+13. [Modelo de datos](#modelo-de-datos)
+14. [Estructura del proyecto](#estructura-del-proyecto)
+15. [Notas del Sprint #4](#notas-del-sprint-4)
+16. [Notas del Sprint #3](#notas-del-sprint-3)
+17. [Autor y contexto académico](#autor-y-contexto-académico)
 
 ## Acceso para la corrección
 
@@ -173,6 +174,24 @@ Piezas principales:
 - **dashboard:** pantallas de administración, cargadas de forma diferida: `usuarios` (listado, alta y habilitación) y `estadisticas` (selector de lapso y gráficos), cada una con su servicio de API.
 - **shared:** componente de modal reutilizable, pipes propias y directivas propias.
 - **Backend:** el módulo Autenticación expone `/auth`, la estrategia JWT y el guard de roles; el módulo Usuarios maneja el esquema, el acceso a la base y el controller de administración `/usuarios`; el módulo Publicaciones expone `/publicaciones`, los comentarios y `/estadisticas` (controladores, servicios y esquemas); y el módulo de almacenamiento sube las imágenes a Cloudinary.
+
+## Decisiones de arquitectura: sesión y token
+
+**Dónde se guarda el token.** El token y el usuario se guardan en localStorage
+(`mate_token` y `mate_usuario`). Se eligió porque el frontend (Vercel) y la API
+(Render) están en dominios distintos, y el token viaja en el header
+`Authorization: Bearer`, que un único interceptor HTTP agrega a cada petición.
+Además la sesión sobrevive a recargar la página. LocalStorage es legible
+por JavaScript; se mitiga con un vencimiento corto (15 minutos) y con helmet en la API.
+
+**Cómo se renueva el token.** El JWT vence a los 15 minutos. El contador de sesión
+lee la fecha de vencimiento (`exp`) de la payload y, cuando faltan 5 minutos, abre
+un modal para extender la sesión. Si el usuario acepta, el frontend llama a
+`POST /auth/refrescar` con el token actual. El backend lo valida y devuelve uno
+nuevo con la misma payload y otros 15 minutos. El frontend lo guarda y reprograma
+los temporizadores. Si el token vence o cualquier petición devuelve 401, se cierra
+la sesión y se redirige a `/login`. Al abrir la app, `POST /auth/autorizar` valida
+el token guardado antes de entrar.
 
 ## Requisitos
 
