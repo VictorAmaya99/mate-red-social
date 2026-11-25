@@ -1,10 +1,27 @@
+<!-- 
+  es el template del componente raíz. Muestra una pantalla de carga con spinner mientras se valida el token y, cuando termina, muestra la ruta que corresponda. El modal queda siempre disponible.
+
+  Dónde se usa:
+  - Es el templateUrl de app.ts y usa su signal cargando.
+  - <app-modal /> usa el componente Modal, importado en app.ts.
+-->
+
+
+<!-- @if (cargando()): Mientras cargando sea true (la app está validando el token), muestra solo la pantalla de carga. -->
 @if (cargando()) {
+  <!-- class="pantalla-carga"	Contenedor de la pantalla de carga. Los estilos están en app.css.
+        role="status" y aria-live="polite"	Accesibilidad: avisan a los lectores de pantalla que el contenido es un estado y que lo anuncien sin interrumpir. 
+  -->
   <main class="pantalla-carga" role="status" aria-live="polite">
+    <!-- <span class="spinner" aria-hidden="true">	El spinner animado (se anima con CSS). aria-hidden lo oculta a los lectores de pantalla porque es decorativo. -->
     <span class="spinner" aria-hidden="true"></span>
+    <!-- <p>Validando sesión...</p>	El texto que ve el usuario. -->
     <p>Validando sesión...</p>
   </main>
+  <!-- @else { <router-outlet /> }	Cuando termina la validación, se muestra la ruta activa (login, publicaciones, etc.). -->
 } @else {
   <router-outlet />
 }
 
+<!-- Fuera del @if, así que está siempre presente. Muestra los modales de error, éxito y confirmación (incluido el aviso de sesión por vencer). -->
 <app-modal />

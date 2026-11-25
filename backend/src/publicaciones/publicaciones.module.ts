@@ -1,3 +1,10 @@
+/*
+  Es el módulo que organiza todo lo de publicaciones y comentarios. Le dice a Nest qué schemas, controllers y services pertenecen juntos y qué necesitan de otros módulos. Sin esto, Nest no sabría que existen ni cómo inyectarlos.
+
+  Dónde se usa: lo importa app.module.ts.
+
+ */
+
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Usuario, UsuarioSchema } from '../usuarios/usuario.schema';
@@ -13,12 +20,12 @@ import { PublicacionesService } from './publicaciones.service';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([
+    MongooseModule.forFeature([  //: registra los schemas de este módulo (Publicacion y Comentario). Es lo que permite usar @InjectModel(Comentario.name) en el service.
       { name: Publicacion.name, schema: PublicacionSchema },
       { name: Comentario.name, schema: ComentarioSchema },
       { name: Usuario.name, schema: UsuarioSchema },
     ]),
-    UsuariosModule,
+    UsuariosModule, //trae los providers que ese módulo exporta, en particular
   ],
   controllers: [
     PublicacionesController,

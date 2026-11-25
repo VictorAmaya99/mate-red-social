@@ -1,9 +1,18 @@
+<!-- 
+  es el template de la pantalla de registro. Dibuja el formulario con todos los campos, muestra los errores de validación y el botón de registrarse, y tiene un link al login.
+
+  Dónde se usa
+  - Es el templateUrl de registro.ts y usa sus signals (enviando, datos) y el form f.
+  - Se muestra en la ruta registro (con guestGuard).
+-->
+
 <section class="pagina">
       <div class="card tarjeta">
         <h1 class="logo">mate</h1>
         <h2>Creá tu cuenta</h2>
         <p class="texto-suave subtitulo">Conectá, compartí, disfrutá</p>
 
+        <!-- [formRoot]="f":	El <form> conectado al Signal Form. Al enviar corre la submission.action. novalidate apaga la validación nativa. -->
         <form [formRoot]="f" novalidate>
           <div class="fila">
             <div class="campo" [class.invalido]="f.nombre().touched() && !f.nombre().valid()">
@@ -165,3 +174,12 @@
       </div>
     </section>
   
+
+    <!-- 
+      [class.invalido]: pinta el campo en rojo solo si fue tocado y es inválido.
+
+      [formField]="f.nombre": enlaza el input con el campo nombre del Signal Form.
+      
+      @if (... touched() ...) + @for (e of ...errors(); track e.kind): muestra los mensajes de error solo cuando el campo fue tocado.
+    
+    -->

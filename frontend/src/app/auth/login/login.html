@@ -1,10 +1,19 @@
+<!-- 
+  es el template de la pantalla de login. Dibuja el formulario con dos campos (identificador y contraseña), muestra los errores de validación y el botón de ingresar, y tiene un link al registro.
+
+
+-->
+
 <section class="pagina">
       <div class="card tarjeta">
         <h1 class="logo">mate</h1>
         <h2>Ingresá a tu cuenta</h2>
         <p class="texto-suave subtitulo">Conectá, compartí, disfrutá</p>
 
+        <!-- [formRoot]="f" en el <form>: conecta el formulario con el Signal Form de login.ts. Al enviar, ejecuta la submission.action. novalidate desactiva la validación nativa del navegador, para que mande la de Angular. -->
         <form [formRoot]="f" novalidate>
+          <!-- [class.invalido]="f.identificador().touched() && !f.identificador().valid()": agrega la clase invalido solo si el usuario tocó el campo y es inválido. Así no se ve rojo apenas se abre la pantalla.
+ -->
           <div class="campo" [class.invalido]="f.identificador().touched() && !f.identificador().valid()">
             <label for="identificador">Correo o nombre de usuario</label>
             <input
@@ -14,15 +23,18 @@
               placeholder="ej: victor@mail.com"
               [formField]="f.identificador"
             />
-            @if (f.identificador().touched() && !f.identificador().valid()) {
+            @if (f.identificador().touched() && !f.identificador().valid()) { 
+              <!-- Recorre los errores y los imprime -->
               @for (e of f.identificador().errors(); track e.kind) {
                 <span class="error">{{ e.message }}</span>
               }
             }
           </div>
 
+
           <div class="campo" [class.invalido]="f.password().touched() && !f.password().valid()">
             <label for="password">Contraseña</label>
+            <!-- En el <input id="password">	Oculta lo que se escribe -->
             <input
               id="password"
               type="password"
@@ -37,14 +49,22 @@
             }
           </div>
 
+          <!-- En el <button type="submit">	Se deshabilita mientras enviando() es true -->
           <button class="btn btn-primario btn-bloque" type="submit" [disabled]="enviando()">
             {{ enviando() ? 'Ingresando...' : 'Ingresar' }}
           </button>
         </form>
 
         <p class="texto-centro pie">
+          <!-- Link a /registro -->
           ¿No tenés cuenta? <a routerLink="/registro">Registrate</a>
         </p>
       </div>
     </section>
+
+    <!-- 
+      [formField]="f.identificador" y [formField]="f.password": enlazan cada <input> con su campo del modelo.
+
+      autocomplete	En los dos <input> (aparece 2 veces)	Ayuda al navegador a autocompletar y guardar credenciales
+    -->
   

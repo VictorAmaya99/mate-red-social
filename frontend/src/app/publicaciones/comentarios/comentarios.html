@@ -1,39 +1,57 @@
+<!-- 
+  es el template de la sección de comentarios. Tiene el formulario para comentar, la lista con edición en línea, el mensaje de vacío o error y el botón "Cargar más".
+
+  Dónde se usa:
+  - Es el templateUrl de comentarios.ts y usa sus signals y métodos.
+  - publicacion-detalle.html lo inserta con <app-comentarios>.
+-->
+
 <section class="comentarios">
+  <!-- Comentarios ({{ total() }}): muestra el total que viene del servidor, no solo los cargados. -->
   <h2>Comentarios ({{ total() }})</h2>
 
-  <form class="card nuevo" [formRoot]="f" novalidate>
+  <!-- [formRoot]="f": conecta el <form> con el Signal Form. Al enviar, ejecuta la submission.action del .ts. novalidate desactiva la validación nativa del navegador. -->
+  <form class="card nuevo" [formRoot]="f" novalidate> 
     <div class="campo" [class.invalido]="f.mensaje().touched() && !f.mensaje().valid()">
       <label for="mensaje">Escribí un comentario</label>
+      <!-- [formField]="f.mensaje": enlaza el textarea con el campo mensaje. -->
       <textarea
         id="mensaje"
         rows="3"
         placeholder="¿Qué te pareció esta publicación?"
-        [formField]="f.mensaje"
+        [formField]="f.mensaje" 
       ></textarea>
       <div class="pie-campo">
         <span class="contador" [class.excedido]="cantidadCaracteres() > maxMensaje">
+          <!-- Contador: cantidadCaracteres() / maxMensaje, y la clase excedido si se pasa de 500. -->
           {{ cantidadCaracteres() }} / {{ maxMensaje }}
         </span>
       </div>
+      <!-- f.mensaje().touched() && !f.mensaje().valid(): los errores se ven solo después de que el usuario tocó el campo. Con eso se pone la clase invalido y se muestran los mensajes. -->
       @if (f.mensaje().touched() && !f.mensaje().valid()) {
+        <!-- @for (e of f.mensaje().errors(); track e.kind): recorre los errores (required, pattern, maxLength) e imprime e.message. -->
         @for (e of f.mensaje().errors(); track e.kind) {
           <span class="error">{{ e.message }}</span>
         }
       }
     </div>
 
+    <!-- Botón: [disabled]="enviando()" evita doble envío y cambia el texto a "Publicando...". -->
     <button class="btn btn-primario" type="submit" [disabled]="enviando()">
       {{ enviando() ? 'Publicando...' : 'Comentar' }}
     </button>
   </form>
 
+  <!-- @if (cargando()): muestra "Cargando comentarios..." en la primera carga. -->
   @if (cargando()) {
     <p class="estado">Cargando comentarios...</p>
   } @else {
+    <!-- @for (c of items(); track c._id): dibuja cada comentario. track por _id permite que Angular reutilice los elementos. -->
     @for (c of items(); track c._id) {
       <article class="card comentario">
         <header class="comentario-header">
           <div class="usuario">
+            <!-- Autor  foto si hay imagenPerfil, si no la inicial; nombre con ?? 'Usuario desconocido'. -->
             @if (c.autor?.imagenPerfil; as foto) {
               <img class="avatar avatar-sm" [src]="foto" [alt]="'Foto de ' + c.autor?.nombreUsuario" />
             } @else {
@@ -49,6 +67,7 @@
           </span>
         </header>
 
+        <!-- @if (editandoId() === c._id): solo el comentario que se está editando muestra el formulario fEdit; los demás muestran el texto. -->
         @if (editandoId() === c._id) {
           <form class="edicion" [formRoot]="fEdit" novalidate>
             <div class="campo" [class.invalido]="fEdit.mensaje().touched() && !fEdit.mensaje().valid()">
@@ -63,6 +82,7 @@
                 }
               }
             </div>
+            <!-- Botones Guardar (deshabilitado mientras guardando()) y Cancelar (cancelarEdicion()). -->
             <div class="acciones">
               <button class="btn btn-primario" type="submit" [disabled]="guardando()">
                 {{ guardando() ? 'Guardando...' : 'Guardar' }}
@@ -77,25 +97,30 @@
               </button>
             </div>
           </form>
+          <!-- @else: muestra c.mensaje y, si esPropio(c) -->
         } @else {
           <p class="mensaje">{{ c.mensaje }}</p>
           @if (esPropio(c)) {
+            <!-- el botón Editar (iniciarEdicion(c)). -->
             <button type="button" class="btn btn-borde editar" (click)="iniciarEdicion(c)">
               Editar
             </button>
           }
         }
       </article>
+      <!-- @empty: si no hay comentarios y no hubo error, muestra "¡Sé el primero!". -->
     } @empty {
       @if (!error()) {
         <p class="estado">Todavía no hay comentarios. ¡Sé el primero!</p>
       }
     }
 
+    <!-- @if (error()): muestra el mensaje de error de carga. -->
     @if (error()) {
       <p class="estado error">{{ error() }}</p>
     }
 
+    <!-- @if (hayMas()): muestra "Cargar más" mientras items().length < total(). Llama a cargarMas(), y se deshabilita con cargandoMas(). -->
     @if (hayMas()) {
       <button
         type="button"

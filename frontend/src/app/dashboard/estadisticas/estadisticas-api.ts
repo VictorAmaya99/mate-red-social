@@ -1,3 +1,7 @@
+/*
+  Cada pedido está en estadisticas-api.ts y manda desde y hasta como parámetros de la URL (HttpParams).
+*/
+
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';

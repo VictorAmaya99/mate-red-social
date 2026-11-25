@@ -1,9 +1,22 @@
+<!-- 
+  es el template de la tarjeta de una publicación en el listado. Muestra autor, fecha, título, mensaje e imagen, y tiene los botones de eliminar, me gusta y el link al detalle.
+
+  Dónde se usa:
+  - Es el templateUrl de publicacion-card.ts.
+  - Usa publicacion, esPropia, yaLeDioLike, eliminar, toggleLike, rutaDetalle y formatDate de esa clase.
+  - publicaciones.ts lo inserta con <app-publicacion-card> y escucha los outputs.
+-->
+
 <article class="card publicacion">
   <header class="publicacion-header">
     <div class="usuario">
+      <!-- @if (publicacion().autor?.imagenPerfil; as foto): si hay foto, muestra <img> con avatar avatar-sm (versión chica para la tarjeta). -->
       @if (publicacion().autor?.imagenPerfil; as foto) {
         <img class="avatar avatar-sm" [src]="foto" [alt]="'Foto de ' + publicacion().autor?.nombreUsuario" />
-      } @else {
+      } 
+      <!-- @else: círculo con la inicial del nombre de usuario ('U' si no hay autor). -->
+       <!-- autor?.nombreUsuario ?? 'Usuario desconocido': reemplazó al «Usuario» fijo. -->
+      @else {
         <span class="circulo">{{ (publicacion().autor?.nombreUsuario ?? 'U').charAt(0).toUpperCase() }}</span>
       }
       <strong>{{ publicacion().autor?.nombreUsuario ?? 'Usuario desconocido' }}</strong>
@@ -12,10 +25,12 @@
   </header>
 
   <h2>
+    <!-- <a class="titulo-enlace" [routerLink]="rutaDetalle()">: el título es un link a /publicaciones/:id. -->
     <a class="titulo-enlace" [routerLink]="rutaDetalle()">{{ publicacion().titulo }}</a>
   </h2>
   <p>{{ publicacion().mensaje }}</p>
 
+  <!-- @if (publicacion().imagen): la imagen solo aparece si existe. -->
   @if (publicacion().imagen) {
     <img
       appImagenRota
@@ -25,16 +40,21 @@
     />
   }
 
+  <!-- @if (esPropia()): el botón Eliminar solo se muestra si la publicación es del usuario. Al hacer click emite eliminar con (click)="eliminar.emit(publicacion())". -->
   @if (esPropia()) {
     <button type="button" class="btn btn-borde" (click)="eliminar.emit(publicacion())">
       {{ etiquetaEliminar() }}
     </button>
   }
 
+  <!-- Botón de me gusta: emite toggleLike. El texto cambia con un ternario según yaLeDioLike() ("Quitar me gusta" / "Me gusta") y muestra la cantidad con likes?.length ?? 0. -->
   <button type="button" class="btn btn-borde" (click)="toggleLike.emit(publicacion())">
     {{ yaLeDioLike() ? 'Quitar me gusta' : 'Me gusta' }}
     ({{ publicacion().likes?.length ?? 0 }})
   </button>
 
+  <!-- <a class="btn btn-borde ver-detalle" [routerLink]="rutaDetalle()">Ver comentarios</a>: segundo link al mismo lugar.
+    [routerLink] recibe el arreglo que calcula rutaDetalle. 
+  -->
   <a class="btn btn-borde ver-detalle" [routerLink]="rutaDetalle()">Ver comentarios</a>
 </article>

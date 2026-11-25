@@ -148,7 +148,7 @@ export class Publicaciones implements OnInit {
     }
   }
 
-  // Puede eliminar: el creador o, por acuerdo con el docente, un administrador.
+  // Puede eliminar: el creador si la publicación es propia o un administrador a traves del botón "Dar de baja" a cualquier publicación
   protected esPropia(publicacion: Publicacion): boolean {
     const u = this.usuario();
     return !!u && (u.perfil === 'administrador' || this.esCreador(publicacion));
@@ -159,7 +159,7 @@ export class Publicaciones implements OnInit {
     return !!u && (publicacion.usuarioId === u._id || publicacion.usuarioId === u.correo);
   }
 
-  // Si el administrador actúa sobre una publicación ajena, es una baja.
+  // Si el administrador actúa sobre una publicación ajena, es una baja. Aparece el botón "Eliminar" si la publicación es propia y "Dar de baja" si es ajena. Que es lo que ve el admin
   protected etiquetaEliminar(publicacion: Publicacion): string {
     return this.esCreador(publicacion) ? 'Eliminar' : 'Dar de baja';
   }

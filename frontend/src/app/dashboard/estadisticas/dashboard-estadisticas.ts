@@ -44,6 +44,7 @@ function diasAtras(dias: number): Date {
 export class DashboardEstadisticas {
   private readonly api = inject(EstadisticasApi);
   private readonly modal = inject(ModalService);
+  // Chart.js es una librería que dibuja gráficos sobre un <canvas>. El componente lo toma con viewChild.
   private readonly canvasTorta = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasTorta');
   private readonly canvasLineas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasLineas');
   private readonly canvasBarras = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasBarras');
@@ -51,13 +52,19 @@ export class DashboardEstadisticas {
   private graficoLineas?: Chart;
   private graficoBarras?: Chart;
 
-  protected readonly desde = signal(aISO(diasAtras(30)));
-  protected readonly hasta = signal(aISO(new Date()));
+  // dos inputs type="date": Desde y Hasta, guardados en los signals desde y hasta.
+  protected readonly desde = signal(aISO(diasAtras(30))); //desde es hace 30 días (por defecto)
+  protected readonly hasta = signal(aISO(new Date())); // fecha de hoy (por defecto)
   protected readonly cargando = signal(false);
   protected readonly porUsuario = signal<PublicacionesPorUsuario[]>([]);
   protected readonly porDia = signal<ComentariosPorDia[]>([]);
   protected readonly porPublicacion = signal<ComentariosPorPublicacion[]>([]);
 
+  /*
+    La validación es un computed llamado errorRango, con dos reglas:
+    - Si falta alguna de las dos fechas: "Elegí las dos fechas del lapso". 
+    - Si desde es posterior a hasta: "La fecha Desde no puede ser posterior a Hasta".
+  */
   protected readonly errorRango = computed(() => {
     if (!this.desde() || !this.hasta()) {
       return 'Elegí las dos fechas del lapso.';
@@ -68,6 +75,7 @@ export class DashboardEstadisticas {
     return null;
   });
 
+  // Antes de dibujar de nuevo, se hace destroy() del gráfico anterior. Si no, se apilarían unos sobre otros al consultar otra vez. Al cerrar la pantalla (onDestroy), también se destruyen los tres gráficos.
   constructor() {
     afterNextRender(() => void this.consultar());
     inject(DestroyRef).onDestroy(() => {
@@ -85,6 +93,7 @@ export class DashboardEstadisticas {
     this.hasta.set((evento.target as HTMLInputElement).value);
   }
 
+  // consultar() hace tres pedidos en paralelo con Promise.all, uno por cada endpoint: publicaciones-por-usuario, comentarios (por día), comentarios-por-publicacion.
   protected async consultar(): Promise<void> {
     if (this.errorRango() !== null) return;
     this.cargando.set(true);
@@ -101,6 +110,7 @@ export class DashboardEstadisticas {
       this.dibujarLineas(dias);
       this.dibujarBarras(publicaciones);
     } catch (err) {
+      // Si hay error, se muestra el mensaje y el botón Consultar queda deshabilitado.
       if (err instanceof HttpErrorResponse && err.status === 401) return;
       await this.modal.error(
         'No pudimos cargar las estadísticas',
@@ -111,6 +121,7 @@ export class DashboardEstadisticas {
     }
   }
 
+  // Torta (type: 'pie'): publicaciones por usuario. Las etiquetas son los nombres de usuario y los valores, las cantidades.
   private dibujarTorta(datos: PublicacionesPorUsuario[]): void {
     this.graficoTorta?.destroy();
     this.graficoTorta = new Chart(this.canvasTorta().nativeElement, {
@@ -128,6 +139,7 @@ export class DashboardEstadisticas {
     });
   }
 
+  // Líneas (type: 'line'): comentarios por día. Eje X con las fechas.
   private dibujarLineas(datos: ComentariosPorDia[]): void {
     this.graficoLineas?.destroy();
     this.graficoLineas = new Chart(this.canvasLineas().nativeElement, {
@@ -152,6 +164,7 @@ export class DashboardEstadisticas {
     });
   }
 
+  // Barras (type: 'bar', horizontales con indexAxis: 'y'): comentarios por publicación, con el título de cada una.
   private dibujarBarras(datos: ComentariosPorPublicacion[]): void {
     this.graficoBarras?.destroy();
     this.graficoBarras = new Chart(this.canvasBarras().nativeElement, {

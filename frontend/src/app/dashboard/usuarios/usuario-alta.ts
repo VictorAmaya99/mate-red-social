@@ -1,3 +1,7 @@
+/*
+  Componente que se usa para al dashboard que se muestra cuando tocás "Nuevo usuarios". Tiene el mismo formato y validaciones que el formulario registrar usuario, con la diferencia que tiene dos radio buttons que tiene como elegidor por defecto el perfil "Usuario".
+*/
+
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, output, signal } from '@angular/core';
 import {

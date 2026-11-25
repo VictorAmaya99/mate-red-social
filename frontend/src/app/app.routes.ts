@@ -1,3 +1,14 @@
+/*
+  Es el archivo de rutas del frontend. Define qué componente se muestra según la URL y quién puede entrar. Para el S3, lo clave es la ruta publicaciones/:id, que lleva al detalle de una publicación.
+
+  Cómo llega el id al componente: con withComponentInputBinding() (en app.config.ts), el :id de la URL entra al componente como input, sin usar ActivatedRoute. Eso lo vas a ver en publicacion-detalle.ts.
+
+  Dónde se usa:
+  - Lo registra app.config.ts con provideRouter(routes).
+  - Usa guards.ts, sesion-service.ts y layout.ts.
+
+*/
+
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { SesionService } from './core/sesion-service';
@@ -7,7 +18,7 @@ import { Layout } from './layout/layout';
 export const routes: Routes = [
   {
     path: '',
-    component: Layout,
+    component: Layout, //component: Layout con children: todas las rutas cuelgan del layout (menú y estructura común), que muestra la ruta hija en su <router-outlet>.
     children: [
       {
         path: 'login',
@@ -26,6 +37,7 @@ export const routes: Routes = [
           import('./publicaciones/publicaciones').then((m) => m.Publicaciones),
       },
       {
+        //path: 'publicaciones/:id': el :id es un parámetro dinámico. /publicaciones/abc123 y /publicaciones/xyz789 usan la misma ruta, y el id cambia según la publicación.
         path: 'publicaciones/:id',
         canActivate: [authGuard],
         loadComponent: () =>
@@ -39,6 +51,7 @@ export const routes: Routes = [
         loadComponent: () => import('./perfil/mi-perfil').then((m) => m.MiPerfil),
       },
       {
+        // dashboard/usuarios y dashboard/estadisticas tienen canActivate: [adminGuard], que permite entrar solo al admin a estas paginas
         path: 'dashboard/usuarios',
         canActivate: [adminGuard],
         loadComponent: () =>
@@ -55,9 +68,17 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: () => (inject(SesionService).logueado() ? 'publicaciones' : 'login'),
+        redirectTo: () => (inject(SesionService).logueado() ? 'publicaciones' : 'login'), //redirectTo: () => ... en la ruta vacía: función que usa inject(SesionService). Si hay sesión va a publicaciones, si no a login.
       },
     ],
   },
-  { path: '**', redirectTo: 'login' },
+  { path: '**', redirectTo: 'login' }, //path: '**': comodín. Cualquier URL desconocida va a login.
 ];
+
+/*
+  canActivate: [authGuard]: antes de entrar, corre el guard. Sin sesión, redirige a /login. Es UX: la seguridad real está en el backend.
+
+  loadComponent: () => import(...): carga perezosa (lazy loading). El componente PublicacionDetalle se descarga solo cuando alguien entra a esa ruta, no al abrir la app.
+
+
+*/

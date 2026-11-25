@@ -1,13 +1,30 @@
+
+<!-- 
+  Dónde se usa:
+  - <app-modal /> está en app.html, fuera del @if(cargando()), para que esté disponible aunque se esté mostrando el spinner. Se monta una sola vez para toda la app.
+  - Quienes lo disparan son los que llaman a ModalService:
+  - ContadorSesion: el modal.confirmar de "tu sesión está por vencer" y el aviso de vencimiento.
+  - authInterceptor: el modal "Tu sesión expiró" cuando hay un 401.
+-->
+
+<!-- @if (modal.modalActivo(); as m). Si hay un modal activo, lo guarda en la variable m y dibuja todo. Si no hay (null), no renderiza nada. -->
 @if (modal.modalActivo(); as m) {
+  <!-- class="fondo". Es el telón oscuro. Tiene (click)="modal.cerrar(false)", así que tocar afuera cierra como cancelar. -->
   <div class="fondo" (click)="modal.cerrar(false)">
+    <!-- 
+      $event.stopPropagation(). Está en la .ventana. Evita que un click dentro de la ventana "suba" hasta el fondo y la cierre. 
+      role="dialog", aria-modal="true", aria-labelledby="modal-titulo". Es accesibilidad: avisa a los lectores de pantalla que es un diálogo y que su título es el <h2 id="modal-titulo">.  
+    -->
     <div
       class="ventana"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-titulo"
       (click)="$event.stopPropagation()"
-    >
+    > 
+        <!-- [class]="'icono ' + m.tipo". Agrega la clase del tipo (por ejemplo icono exito) para que el CSS lo pinte del color que corresponde. -->
       <div class="icono" [class]="'icono ' + m.tipo">
+        <!-- @switch (m.tipo). Elige el ícono según el tipo: exito → ✓, error → ✕, confirmar → ?, y @default → i (info). -->
         @switch (m.tipo) {
           @case ('exito') { ✓ }
           @case ('error') { ✕ }
@@ -15,9 +32,11 @@
           @default { i }
         }
       </div>
+      <!-- {{ m.titulo }} y {{ m.mensaje }}. Son el texto que mandó quien llamó al servicio. -->
       <h2 id="modal-titulo">{{ m.titulo }}</h2>
       <p class="mensaje">{{ m.mensaje }}</p>
       <div class="acciones">
+        <!-- @if (m.tipo === 'confirmar'). Si es confirmación, muestra dos botones: Cancelar (cerrar(false), con m.textoCancelar) y Aceptar (cerrar(true), con m.textoAceptar). Si no, muestra un solo botón "Entendido" que cierra con true. -->
         @if (m.tipo === 'confirmar') {
           <button class="btn btn-borde" type="button" (click)="modal.cerrar(false)">
             {{ m.textoCancelar }}

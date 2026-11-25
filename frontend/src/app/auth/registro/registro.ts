@@ -1,3 +1,7 @@
+/*
+  es el componente de la pantalla de registro. Valida el formulario, llama al backend, guarda el token y el usuario igual que el login, y navega a publicaciones.
+*/
+
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import {
@@ -19,6 +23,7 @@ import { MENSAJE_PASSWORD, REGEX_PASSWORD } from '../validaciones';
 const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES_IMAGEN = 2 * 1024 * 1024;
 
+// Arma la fecha de hoy como AAAA-MM-DD para poder comparar.
 function hoyISO(): string {
   const d = new Date();
   const mes = String(d.getMonth() + 1).padStart(2, '0');
@@ -33,15 +38,18 @@ function hoyISO(): string {
   styleUrl: './registro.css',
 })
 export class Registro {
-  private readonly api = inject(AuthApi);
-  private readonly modal = inject(ModalService);
-  private readonly sesion = inject(SesionService);
-  private readonly router = inject(Router);
+  private readonly api = inject(AuthApi); //Llama al backend
+  private readonly modal = inject(ModalService); // muestra errores y éxito
+  private readonly sesion = inject(SesionService); // guarda token y usuario
+  private readonly router = inject(Router); // navega
 
-  protected readonly enviando = signal(false);
+  protected readonly enviando = signal(false); //Signal booleano. Deshabilita el botón mientras se envía.
   protected readonly archivo = signal<File | null>(null);
   protected readonly errorArchivo = signal<string | null>(null);
 
+  /*
+    El modelo del formulario: nombre, apellido, correo, nombreUsuario, password, repetirPassword, fechaNacimiento, descripcion y perfil ('usuario' por defecto, que es el rol). Cada clave se convierte en un campo del form.
+  */
   protected readonly datos = signal<DatosRegistro>({
     nombre: '',
     apellido: '',
@@ -54,6 +62,7 @@ export class Registro {
     perfil: 'usuario',
   });
 
+  // form( Crea el Signal Form f con las reglas de validación (abajo).
   protected readonly f = form(
     this.datos,
     (campos) => {
@@ -86,6 +95,7 @@ export class Registro {
       maxLength(campos.descripcion, 200, { message: 'La descripción admite hasta 200 caracteres' });
     },
     {
+      // submission	Lo que corre al enviar el formulario (con [formRoot] en el template).
       submission: {
         action: async () => {
           if (this.errorArchivo()) {
@@ -94,8 +104,8 @@ export class Registro {
           }
           this.enviando.set(true);
           try {
-            const respuesta = await this.api.registrar(this.datos(), this.archivo());
-            this.sesion.iniciar(respuesta.usuario, respuesta.access_token);
+            const respuesta = await this.api.registrar(this.datos(), this.archivo()); //hace el POST a /auth/register.
+            this.sesion.iniciar(respuesta.usuario, respuesta.access_token); //guarda token y usuario en localStorage
             await this.modal.exito('¡Cuenta creada!', 'Tu cuenta quedó lista y ya iniciaste sesión.');
             await this.router.navigate(['/publicaciones']);
           } catch (err) {
@@ -129,6 +139,7 @@ export class Registro {
     }
   }
 
+  // mostrarError	Decide qué modal mostrar según el error.
   private async mostrarError(err: unknown): Promise<void> {
     if (err instanceof HttpErrorResponse && (err.status === 409 || err.status === 400)) {
       const detalle = err.error?.message;

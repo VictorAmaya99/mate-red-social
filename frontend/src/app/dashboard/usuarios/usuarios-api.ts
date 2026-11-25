@@ -27,11 +27,13 @@ export class UsuariosApi {
   }
 
   // Baja lógica: el usuario queda deshabilitado.
+  // deshabilitar(id) hace un DELETE /usuarios/:id.
   deshabilitar(id: string): Promise<Usuario> {
     return firstValueFrom(this.http.delete<Usuario>(`${this.url}/${id}`));
   }
 
   // Alta lógica: rehabilita a un usuario deshabilitado.
+  // habilitar(id) hace un POST /usuarios/:id/habilitar.
   habilitar(id: string): Promise<Usuario> {
     return firstValueFrom(this.http.post<Usuario>(`${this.url}/${id}/habilitar`, {}));
   }

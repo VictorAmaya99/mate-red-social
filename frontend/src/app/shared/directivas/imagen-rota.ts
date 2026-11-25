@@ -1,3 +1,11 @@
+/*
+  appImagenRota (imagen de relleno si falla)
+  - Se pone solo en las <img>.
+  - Escucha el evento error de la imagen, que salta cuando no se puede cargar.
+  - Cuando salta, cambia la imagen por un dibujito gris de persona.
+  - Antes de cambiarla, verifica que no sea ya la imagen de relleno, para no entrar en un bucle infinito.
+*/
+
 import { Directive, ElementRef, inject } from '@angular/core';
 
 const IMAGEN_POR_DEFECTO =

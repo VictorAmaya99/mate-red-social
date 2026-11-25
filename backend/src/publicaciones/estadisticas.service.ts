@@ -24,9 +24,9 @@ export class EstadisticasService {
 
   async publicacionesPorUsuario({ desde, hasta }: RangoFechas) {
     const grupos = await this.publicacionModel.aggregate<GrupoCantidad>([
-      { $match: { activo: true, createdAt: { $gte: desde, $lt: hasta } } },
-      { $group: { _id: '$usuarioId', cantidad: { $sum: 1 } } },
-      { $sort: { cantidad: -1 } },
+      { $match: { activo: true, createdAt: { $gte: desde, $lt: hasta } } }, // $match: solo publicaciones activas dentro del lapso.
+      { $group: { _id: '$usuarioId', cantidad: { $sum: 1 } } }, // $group: agrupa por usuario y cuenta cuántas tiene cada uno.
+      { $sort: { cantidad: -1 } }, // $sort: de más a menos.
     ]);
 
     const usuarios = await this.usuarioModel
@@ -47,15 +47,16 @@ export class EstadisticasService {
 
   async comentariosPorDia({ desde, hasta }: RangoFechas) {
     const excluidas = await this.idsPublicacionesDadasDeBaja();
-    const grupos = await this.comentarioModel.aggregate<GrupoCantidad>([
+    const grupos = await this.comentarioModel.aggregate<GrupoCantidad>([ // Usa aggregate, que arma una "línea de montaje": cada paso recibe el resultado del anterior.
+      //  Primero obtiene los ids de las publicaciones dadas de baja.
       {
-        $match: {
+        $match: { // match: comentarios dentro del lapso y que no sean de esas publicaciones ($nin).
           createdAt: { $gte: desde, $lt: hasta },
           publicacionId: { $nin: excluidas },
         },
       },
       {
-        $group: {
+        $group: { // $group: agrupa por día, convirtiendo la fecha a texto AAAA-MM-DD en horario de Argentina.
           _id: {
             $dateToString: {
               format: '%Y-%m-%d',
@@ -66,7 +67,7 @@ export class EstadisticasService {
           cantidad: { $sum: 1 },
         },
       },
-      { $sort: { _id: 1 } },
+      { $sort: { _id: 1 } }, // $sort: por fecha, de la más vieja a la más nueva.
     ]);
 
     return grupos.map((g) => ({ fecha: g._id, cantidad: g.cantidad }));
@@ -74,15 +75,16 @@ export class EstadisticasService {
 
   async comentariosPorPublicacion({ desde, hasta }: RangoFechas) {
     const excluidas = await this.idsPublicacionesDadasDeBaja();
-    const grupos = await this.comentarioModel.aggregate<GrupoCantidad>([
+    const grupos = await this.comentarioModel.aggregate<GrupoCantidad>([ // Usa aggregate, que arma una "línea de montaje": cada paso recibe el resultado del anterior.
+      //  Mismo filtro que el anterior (sin publicaciones dadas de baja).
       {
-        $match: {
+        $match: { //$match: solo publicaciones activas dentro del lapso.
           createdAt: { $gte: desde, $lt: hasta },
           publicacionId: { $nin: excluidas },
         },
       },
-      { $group: { _id: '$publicacionId', cantidad: { $sum: 1 } } },
-      { $sort: { cantidad: -1 } },
+      { $group: { _id: '$publicacionId', cantidad: { $sum: 1 } } }, // $group: agrupa por publicación y cuenta.
+      { $sort: { cantidad: -1 } }, // $sort: de más a menos.
     ]);
 
     const publicaciones = await this.publicacionModel

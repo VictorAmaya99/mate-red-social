@@ -13,6 +13,7 @@
       <label for="hasta">Hasta</label>
       <input id="hasta" type="date" [value]="hasta()" (input)="cambiarHasta($event)" />
     </div>
+    <!-- Si hay error, se muestra el mensaje y el botón Consultar queda deshabilitado. -->
     <button
       class="btn btn-primario"
       type="button"
@@ -27,11 +28,13 @@
     <p class="error">{{ mensaje }}</p>
   }
 
+   <!-- Cada gráfico tiene su <canvas> en el HTML -->
+      <!-- Si no hay datos en el lapso, el canvas se oculta ([hidden]) y aparece un mensaje como "No hay publicaciones en el lapso elegido". -->
   <article class="card grafico">
     <h2>Publicaciones por usuario</h2>
     @if (!cargando() && porUsuario().length === 0) {
       <p class="texto-suave vacio">No hay publicaciones en el lapso elegido.</p>
-    }
+    }   
     <div class="contenedor-grafico" [hidden]="porUsuario().length === 0">
       <canvas #canvasTorta></canvas>
     </div>

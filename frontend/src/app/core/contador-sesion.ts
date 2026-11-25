@@ -1,3 +1,12 @@
+/*
+  es el servicio que controla el contador de sesión. Lee cuándo vence el token y programa dos temporizadores: uno que a los 5 minutos restantes abre un modal para extender la sesión, y otro que cierra la sesión cuando el token vence. Si el usuario acepta, pide un token nuevo con refrescar.
+
+  Dónde se usa:
+  - Se pone en marcha desde app.ts, que lo inyecta (contador = inject(ContadorSesion)). Al crearse el servicio, corre el constructor y el effect.
+  - Usa SesionService, AuthApi, ModalService y Router.
+
+ */
+
 import { Injectable, effect, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthApi } from '../auth/auth-api';
@@ -9,11 +18,12 @@ const AVISO_ANTES_MS = 5 * 60 * 1000;
 
 @Injectable({ providedIn: 'root' })
 export class ContadorSesion {
-  private readonly sesion = inject(SesionService);
-  private readonly api = inject(AuthApi);
-  private readonly modal = inject(ModalService);
-  private readonly router = inject(Router);
+  private readonly sesion = inject(SesionService); // token y sesión
+  private readonly api = inject(AuthApi); // refrescar
+  private readonly modal = inject(ModalService); // modales
+  private readonly router = inject(Router); // nevegar
 
+  // temporizadorAviso y temporizadorCierre:	Guardan los ids de los dos setTimeout, para poder cancelarlos.
   private temporizadorAviso?: ReturnType<typeof setTimeout>;
   private temporizadorCierre?: ReturnType<typeof setTimeout>;
 
@@ -22,10 +32,11 @@ export class ContadorSesion {
     effect(() => {
       const token = this.sesion.token();
       this.detener();
-      if (token) this.programar(token);
+      if (token) this.programar(token); 
     });
   }
 
+  // programar	Calcula cuánto falta y arma los temporizadores.
   private programar(token: string): void {
     const vencimiento = this.leerVencimiento(token);
     if (vencimiento === null) return;
@@ -43,11 +54,13 @@ export class ContadorSesion {
     this.temporizadorCierre = setTimeout(() => void this.cerrarPorVencimiento(), restante);
   }
 
+  //  detener:	Cancela ambos temporizadores con clearTimeout.
   private detener(): void {
     clearTimeout(this.temporizadorAviso);
     clearTimeout(this.temporizadorCierre);
   }
 
+  // avisar:	Abre el modal de confirmación.
   private async avisar(): Promise<void> {
     const extender = await this.modal.confirmar(
       'Tu sesión está por vencer',
@@ -72,6 +85,7 @@ export class ContadorSesion {
     }
   }
 
+  // cerrarPorVencimiento:	Cierra la sesión, va a /login y avisa.
   private async cerrarPorVencimiento(): Promise<void> {
     this.detener();
     this.sesion.cerrar();
@@ -79,7 +93,7 @@ export class ContadorSesion {
     await this.modal.error('Tu sesión expiró', 'Por seguridad cerramos tu sesión. Volvé a ingresar para continuar.');
   }
 
-  // El payload del JWT es legible (no está encriptado); de ahí sale "exp" en segundos.
+  // El payload del JWT es legible (no está encriptado); de ahí sale "exp" en segundos. leerVencimiento	Saca exp del payload del JWT.
   private leerVencimiento(token: string): number | null {
     try {
       const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
