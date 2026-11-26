@@ -9,7 +9,9 @@
 
 <article class="card publicacion">
   <header class="publicacion-header">
-    <div class="usuario">
+    <!-- Foto + nombre del autor forman un unico enlace al perfil (/usuarios/:id).
+         rutaAutor() es null si no hay autor: en ese caso no hay href y no navega. -->
+    <a class="usuario enlace-autor" [routerLink]="rutaAutor()">
       <!-- @if (publicacion().autor?.imagenPerfil; as foto): si hay foto, muestra <img> con avatar avatar-sm (versión chica para la tarjeta). -->
       @if (publicacion().autor?.imagenPerfil; as foto) {
         <img class="avatar avatar-sm" [src]="foto" [alt]="'Foto de ' + publicacion().autor?.nombreUsuario" />
@@ -20,7 +22,7 @@
         <span class="circulo">{{ (publicacion().autor?.nombreUsuario ?? 'U').charAt(0).toUpperCase() }}</span>
       }
       <strong>{{ publicacion().autor?.nombreUsuario ?? 'Usuario desconocido' }}</strong>
-    </div>
+    </a>
     <span class="fecha">{{ publicacion().createdAt | fechaRelativa }}</span>
   </header>
 

@@ -50,7 +50,9 @@
     @for (c of items(); track c._id) {
       <article class="card comentario">
         <header class="comentario-header">
-          <div class="usuario">
+          <!-- Foto + nombre del autor: un unico enlace al perfil (/usuarios/:id).
+               Si no hay autor el valor es null y no se genera enlace. -->
+          <a class="usuario enlace-autor" [routerLink]="c.autor?.id ? ['/usuarios', c.autor?.id] : null">
             <!-- Autor  foto si hay imagenPerfil, si no la inicial; nombre con ?? 'Usuario desconocido'. -->
             @if (c.autor?.imagenPerfil; as foto) {
               <img class="avatar avatar-sm" [src]="foto" [alt]="'Foto de ' + c.autor?.nombreUsuario" />
@@ -58,7 +60,7 @@
               <span class="circulo">{{ (c.autor?.nombreUsuario ?? 'U').charAt(0).toUpperCase() }}</span>
             }
             <strong>{{ c.autor?.nombreUsuario ?? 'Usuario desconocido' }}</strong>
-          </div>
+          </a>
           <span class="fecha">
             {{ c.createdAt | fechaRelativa }}
             @if (c.modificado) {

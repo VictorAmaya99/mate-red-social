@@ -20,7 +20,9 @@
 } @else if (publicacion(); as pub) {
   <article class="card detalle">
     <header class="detalle-header">
-      <div class="usuario">
+      <!-- Foto + nombre del autor: un unico enlace al perfil (/usuarios/:id).
+           Si no hay autor el valor es null y no se genera enlace. -->
+      <a class="usuario enlace-autor" [routerLink]="pub.autor?.id ? ['/usuarios', pub.autor?.id] : null">
         <!-- @if (pub.autor?.imagenPerfil; as foto): si el autor tiene foto, muestra <img> con esa URL ([src]="foto"). -->
         @if (pub.autor?.imagenPerfil; as foto) {
           <img class="avatar" [src]="foto" [alt]="'Foto de ' + pub.autor?.nombreUsuario" />
@@ -30,7 +32,7 @@
         }
         <!-- pub.autor?.nombreUsuario ?? 'Usuario desconocido': el ?. evita error si autor es null, y el ?? pone el texto de respaldo. Es lo que reemplazó al «Usuario» fijo. -->
         <strong>{{ pub.autor?.nombreUsuario ?? 'Usuario desconocido' }}</strong>
-      </div>
+      </a>
       <span class="fecha">{{ pub.createdAt | fechaRelativa }}</span>
     </header>
 

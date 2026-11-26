@@ -14,6 +14,7 @@ import { form, FormField, FormRoot, maxLength, pattern, required } from '@angula
 import { Comentario } from '../../core/comentario';
 import { ModalService } from '../../core/modal-service';
 import { SesionService } from '../../core/sesion-service';
+import { RouterLink } from '@angular/router'; // necesario para [routerLink] en el enlace al autor
 import { FechaRelativa } from '../../shared/pipes/fecha-relativa';
 import { ComentariosApi } from '../comentarios-api';
 
@@ -22,7 +23,7 @@ const MAX_MENSAJE = 500;
 
 @Component({
   selector: 'app-comentarios',
-  imports: [FormField, FormRoot, FechaRelativa],
+  imports: [FormField, FormRoot, FechaRelativa, RouterLink],
   templateUrl: './comentarios.html',
   styleUrl: './comentarios.css',
 })
