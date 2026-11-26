@@ -94,10 +94,21 @@ export class Publicaciones implements OnInit {
       this.observador.observe(el);
     });
 
-    // Al salir de la pantalla se libera el observador.
+    // ===== Chequeo periodico de publicaciones nuevas =====
+    // Cada INTERVALO_NUEVAS ms se pregunta al servidor si hay publicaciones nuevas (ver revisarNuevas).
+    const INTERVALO_NUEVAS = 25000;
+    const temporizador = setInterval(() => void this.revisarNuevas(), INTERVALO_NUEVAS);
+
+    // Al volver a la pestana (estaba oculta) se revisa enseguida, sin esperar al proximo intervalo.
+    const alCambiarVisibilidad = () => void this.revisarNuevas();
+    document.addEventListener('visibilitychange', alCambiarVisibilidad);
+
+    // Al salir de la pantalla se libera el observador, el intervalo y el listener.
     inject(DestroyRef).onDestroy(() => {
       this.observador?.disconnect();
       this.observador = null;
+      clearInterval(temporizador);
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad);
     });
   }
 
@@ -162,6 +173,50 @@ export class Publicaciones implements OnInit {
       if (ok) this.revisarCentinela();
     } finally {
       this.cargandoMas.set(false);
+    }
+  }
+
+  // revisandoNuevas: evita que dos chequeos corran a la vez (por ejemplo, intervalo + cambio de pestana).
+  private revisandoNuevas = false;
+
+  // revisarNuevas(): trae la primera pagina y pone ARRIBA las publicaciones que todavia no estan en la lista.
+  // Solo corre si: el orden es por fecha (con orden por me gusta reordenar la lista sola desorientaria),
+  // la pestana esta visible, y no hay otra carga en curso ni un error pendiente.
+  // Los errores se ignoran en silencio: es un proceso de fondo y un modal cada 25 s molestaria.
+  // (El 401 lo sigue manejando el interceptor.)
+  private async revisarNuevas(): Promise<void> {
+    if (this.revisandoNuevas || this.orden !== 'fecha') return;
+    if (document.visibilityState !== 'visible') return;
+    if (this.cargando() || this.cargandoMas() || this.falloCarga() || this.enviando()) return;
+
+    // Guardamos el numero de solicitud: si cambia mientras esperamos, hubo otra carga y esta respuesta es vieja.
+    const miSolicitud = this.solicitud;
+    this.revisandoNuevas = true;
+    try {
+      const respuesta = await this.api.listar(undefined, this.limit, 0, 'fecha');
+      if (miSolicitud !== this.solicitud || this.orden !== 'fecha' || this.cargandoMas()) return;
+
+      // Nuevas = las que vinieron y todavia no estan en la lista (se compara por _id).
+      const existentes = new Set(this.publicaciones().map((p) => p._id));
+      const nuevas = respuesta.items.filter((p) => p._id && !existentes.has(p._id));
+      this.total.set(respuesta.total);
+      if (nuevas.length === 0) return;
+
+      // Si TODAS las de la primera pagina son nuevas, pudo haber mas entre medio y quedar un hueco.
+      // En ese caso se recarga la lista desde cero para no perder ninguna.
+      if (nuevas.length === respuesta.items.length && this.publicaciones().length > 0) {
+        this.offset = 0;
+        await this.cargar();
+        return;
+      }
+
+      // Caso normal: las nuevas van arriba. cargarMas() calcula el offset con publicaciones().length,
+      // asi que sigue siendo correcto despues de agregarlas.
+      this.publicaciones.set([...nuevas, ...this.publicaciones()]);
+    } catch {
+      // Chequeo de fondo: si falla, se reintenta solo en el proximo intervalo.
+    } finally {
+      this.revisandoNuevas = false;
     }
   }
 
