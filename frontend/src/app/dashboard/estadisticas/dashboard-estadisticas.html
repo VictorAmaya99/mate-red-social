@@ -1,3 +1,13 @@
+<!--
+  Template de Dashboard / Estadisticas. Arriba el selector de lapso (Desde / Hasta) y el boton Consultar;
+  abajo una tarjeta por grafico, cada una con su <canvas> (lo dibuja Chart.js desde dashboard-estadisticas.ts).
+  Si no hay datos en el lapso, el canvas se oculta y se muestra un mensaje.
+
+  Donde se usa:
+  - Es el templateUrl de dashboard-estadisticas.ts y usa sus signals (desde, hasta, cargando, errorRango, porUsuario...).
+  - Sprint 5: las ultimas tres tarjetas (ingresos, visitas a mi perfil y me gusta por dia).
+-->
+
 <section class="pagina">
   <header class="encabezado">
     <h1>Dashboard / Estadísticas</h1>
@@ -57,6 +67,41 @@
     }
     <div class="contenedor-grafico" [hidden]="porPublicacion().length === 0">
       <canvas #canvasBarras></canvas>
+    </div>
+  </article>
+
+  <!-- ===== Sprint 5: estadisticas adicionales ===== -->
+
+  <!-- Ingresos por usuario (barras): cuantas veces inicio sesion cada usuario en el lapso. -->
+  <article class="card grafico">
+    <h2>Ingresos por usuario</h2>
+    @if (!cargando() && ingresos().length === 0) {
+      <p class="texto-suave vacio">No hay ingresos en el lapso elegido.</p>
+    }
+    <div class="contenedor-grafico" [hidden]="ingresos().length === 0">
+      <canvas #canvasIngresos></canvas>
+    </div>
+  </article>
+
+  <!-- Visitas a mi perfil por dia (lineas): visitas de OTRAS personas al perfil del administrador logueado. -->
+  <article class="card grafico">
+    <h2>Visitas a mi perfil por día</h2>
+    @if (!cargando() && visitas().length === 0) {
+      <p class="texto-suave vacio">No hubo visitas a tu perfil en el lapso elegido.</p>
+    }
+    <div class="contenedor-grafico" [hidden]="visitas().length === 0">
+      <canvas #canvasVisitas></canvas>
+    </div>
+  </article>
+
+  <!-- Me gusta por dia (lineas): me gusta otorgados cada dia (se cuentan los vigentes). -->
+  <article class="card grafico">
+    <h2>Me gusta otorgados por día</h2>
+    @if (!cargando() && likes().length === 0) {
+      <p class="texto-suave vacio">No hay me gusta en el lapso elegido.</p>
+    }
+    <div class="contenedor-grafico" [hidden]="likes().length === 0">
+      <canvas #canvasLikes></canvas>
     </div>
   </article>
 </section>

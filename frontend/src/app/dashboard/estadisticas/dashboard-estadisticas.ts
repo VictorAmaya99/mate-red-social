@@ -1,3 +1,18 @@
+/*
+  Es la pantalla Dashboard / Estadisticas (solo administrador). Muestra graficos de Chart.js
+  sobre un lapso de tiempo elegible (Desde / Hasta):
+   - Sprint 4: publicaciones por usuario (torta), comentarios por dia (lineas) y
+     comentarios por publicacion (barras).
+   - Sprint 5: ingresos (log in) por usuario (barras), visitas a mi perfil por dia (lineas)
+     y me gusta otorgados por dia (lineas).
+  Todos los pedidos salen juntos en consultar() y comparten el mismo lapso.
+
+  Donde se usa:
+  - app.routes.ts la carga en la ruta dashboard/estadisticas (protegida por adminGuard).
+  - Usa EstadisticasApi (estadisticas-api.ts) para pedir los datos y ModalService para los errores.
+  - Su template es dashboard-estadisticas.html (un <canvas> por grafico).
+*/
+
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   afterNextRender,
@@ -12,9 +27,11 @@ import {
 import { Chart, registerables } from 'chart.js';
 import { ModalService } from '../../core/modal-service';
 import {
+  CantidadPorDia,
   ComentariosPorDia,
   ComentariosPorPublicacion,
   EstadisticasApi,
+  IngresosPorUsuario,
   PublicacionesPorUsuario,
 } from './estadisticas-api';
 
@@ -51,6 +68,14 @@ export class DashboardEstadisticas {
   private graficoTorta?: Chart;
   private graficoLineas?: Chart;
   private graficoBarras?: Chart;
+  // Sprint 5: canvas de los tres graficos nuevos (uno por cada <canvas #...> del HTML).
+  private readonly canvasIngresos = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasIngresos');
+  private readonly canvasVisitas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasVisitas');
+  private readonly canvasLikes = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasLikes');
+  // Referencias a los graficos nuevos: se guardan para poder destruirlos antes de redibujar.
+  private graficoIngresos?: Chart;
+  private graficoVisitas?: Chart;
+  private graficoLikes?: Chart;
 
   // dos inputs type="date": Desde y Hasta, guardados en los signals desde y hasta.
   protected readonly desde = signal(aISO(diasAtras(30))); //desde es hace 30 días (por defecto)
@@ -59,6 +84,10 @@ export class DashboardEstadisticas {
   protected readonly porUsuario = signal<PublicacionesPorUsuario[]>([]);
   protected readonly porDia = signal<ComentariosPorDia[]>([]);
   protected readonly porPublicacion = signal<ComentariosPorPublicacion[]>([]);
+  // Sprint 5: datos de los graficos nuevos. El HTML los usa para mostrar el mensaje de "sin datos".
+  protected readonly ingresos = signal<IngresosPorUsuario[]>([]);
+  protected readonly visitas = signal<CantidadPorDia[]>([]);
+  protected readonly likes = signal<CantidadPorDia[]>([]);
 
   /*
     La validación es un computed llamado errorRango, con dos reglas:
@@ -82,6 +111,10 @@ export class DashboardEstadisticas {
       this.graficoTorta?.destroy();
       this.graficoLineas?.destroy();
       this.graficoBarras?.destroy();
+      // Sprint 5: tambien se destruyen los tres graficos nuevos.
+      this.graficoIngresos?.destroy();
+      this.graficoVisitas?.destroy();
+      this.graficoLikes?.destroy();
     });
   }
 
@@ -98,17 +131,32 @@ export class DashboardEstadisticas {
     if (this.errorRango() !== null) return;
     this.cargando.set(true);
     try {
-      const [usuarios, dias, publicaciones] = await Promise.all([
+      // Los 6 pedidos salen en paralelo con el mismo lapso (los 3 ultimos son del Sprint 5).
+      const [usuarios, dias, publicaciones, ingresos, visitas, likes] = await Promise.all([
         this.api.publicacionesPorUsuario(this.desde(), this.hasta()),
         this.api.comentarios(this.desde(), this.hasta()),
         this.api.comentariosPorPublicacion(this.desde(), this.hasta()),
+        this.api.ingresosPorUsuario(this.desde(), this.hasta()),
+        this.api.visitasAMiPerfil(this.desde(), this.hasta()),
+        this.api.likesPorDia(this.desde(), this.hasta()),
       ]);
       this.porUsuario.set(usuarios);
       this.porDia.set(dias);
       this.porPublicacion.set(publicaciones);
+      this.ingresos.set(ingresos);
+      this.visitas.set(visitas);
+      this.likes.set(likes);
       this.dibujarTorta(usuarios);
       this.dibujarLineas(dias);
       this.dibujarBarras(publicaciones);
+      this.dibujarIngresos(ingresos);
+      // Visitas y me gusta son la misma forma de grafico (fecha + cantidad): comparten el metodo de dibujo.
+      this.graficoVisitas = this.dibujarLineaPorDia(
+        this.canvasVisitas().nativeElement, this.graficoVisitas, visitas, 'Visitas a mi perfil', PALETA[1],
+      );
+      this.graficoLikes = this.dibujarLineaPorDia(
+        this.canvasLikes().nativeElement, this.graficoLikes, likes, 'Me gusta', PALETA[3],
+      );
     } catch (err) {
       // Si hay error, se muestra el mensaje y el botón Consultar queda deshabilitado.
       if (err instanceof HttpErrorResponse && err.status === 401) return;
@@ -185,6 +233,65 @@ export class DashboardEstadisticas {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
+      },
+    });
+  }
+
+  // Sprint 5 - Barras verticales (type: 'bar'): cantidad de ingresos (log in) por usuario.
+  // Etiquetas = nombres de usuario; valores = cantidad de ingresos en el lapso.
+  private dibujarIngresos(datos: IngresosPorUsuario[]): void {
+    this.graficoIngresos?.destroy(); // evita que se apile sobre el grafico anterior
+    this.graficoIngresos = new Chart(this.canvasIngresos().nativeElement, {
+      type: 'bar',
+      data: {
+        labels: datos.map((d) => d.nombreUsuario),
+        datasets: [
+          {
+            label: 'Ingresos',
+            data: datos.map((d) => d.cantidad),
+            backgroundColor: PALETA[4],
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        // precision: 0 -> el eje Y muestra solo numeros enteros (no tiene sentido 1,5 ingresos).
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+      },
+    });
+  }
+
+  // Sprint 5 - Lineas (type: 'line') de cantidad por dia. Lo usan "visitas a mi perfil" y "me gusta por dia",
+  // que tienen la misma forma de datos (fecha + cantidad). Destruye el grafico anterior (si hay),
+  // dibuja el nuevo y lo devuelve para que quien llama lo guarde y pueda destruirlo la proxima vez.
+  private dibujarLineaPorDia(
+    canvas: HTMLCanvasElement,
+    anterior: Chart | undefined,
+    datos: CantidadPorDia[],
+    etiqueta: string,
+    color: string,
+  ): Chart {
+    anterior?.destroy();
+    return new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: datos.map((d) => d.fecha),
+        datasets: [
+          {
+            label: etiqueta,
+            data: datos.map((d) => d.cantidad),
+            borderColor: color,
+            backgroundColor: color,
+            tension: 0.25,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
       },
     });
   }
