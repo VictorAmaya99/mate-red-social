@@ -1,5 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ModalService } from '../core/modal-service';
@@ -42,36 +52,137 @@ export class Publicaciones implements OnInit {
   private readonly limit = 10;
   protected orden: 'fecha' | 'likes' = 'fecha';
 
+  // ===== Scroll infinito =====
+  // agotado: pasa a true cuando el servidor ya no trae publicaciones nuevas. Evita pedir para siempre.
+  private readonly agotado = signal(false);
+
+  // falloCarga: true si fallo la ultima carga. Frena la carga automatica y muestra el boton "Reintentar".
+  protected readonly falloCarga = signal(false);
+
+  // hayMas: quedan publicaciones por traer. El HTML dibuja el centinela solo si es true.
+  protected readonly hayMas = computed(
+    () => this.publicaciones().length < this.total() && !this.agotado(),
+  );
+
+  // solicitud: numero de la ultima carga pedida. Si llega una respuesta de una carga anterior
+  // (por ejemplo, el usuario cambio el orden mientras cargaba), se descarta.
+  private solicitud = 0;
+
+  // centinela: referencia al <div #centinela> del HTML, que esta al final de la lista.
+  // Es una signal porque el elemento aparece y desaparece con el @if del template.
+  private readonly centinela = viewChild<ElementRef<HTMLElement>>('centinela');
+
+  // observador: IntersectionObserver (API del navegador que avisa cuando un elemento entra en pantalla).
+  private observador: IntersectionObserver | null = null;
+
+  constructor() {
+    // Cada vez que el centinela aparece o desaparece, se rearma el observador.
+    effect(() => {
+      const el = this.centinela()?.nativeElement;
+      this.observador?.disconnect();
+      this.observador = null;
+      if (!el) return;
+
+      this.observador = new IntersectionObserver(
+        (entradas) => {
+          // Si el centinela esta (o casi esta) a la vista, se pide la pagina siguiente.
+          if (entradas.some((e) => e.isIntersecting)) void this.cargarMas();
+        },
+        // rootMargin: empieza a cargar 300px antes de llegar al final, para que casi no se note la espera.
+        { rootMargin: '300px' },
+      );
+      this.observador.observe(el);
+    });
+
+    // Al salir de la pantalla se libera el observador.
+    inject(DestroyRef).onDestroy(() => {
+      this.observador?.disconnect();
+      this.observador = null;
+    });
+  }
+
   async ngOnInit(): Promise<void> {
     await this.cargar();
   }
 
-  private async cargar(): Promise<void> {
+  // cargar(): pide una pagina al backend usando this.offset.
+  // - Con offset 0 reemplaza la lista (primera carga, cambio de orden o publicacion nueva).
+  // - Con offset > 0 agrega al final, sin repetir publicaciones que ya estan (por _id).
+  // Devuelve true si salio bien, para que cargarMas() sepa si debe seguir.
+  private async cargar(): Promise<boolean> {
+    const miSolicitud = ++this.solicitud;
+    const esPrimeraPagina = this.offset === 0;
+    if (esPrimeraPagina) {
+      // Una carga desde cero reinicia el estado del scroll infinito.
+      this.agotado.set(false);
+      this.falloCarga.set(false);
+    }
     this.cargando.set(true);
     try {
       const respuesta = await this.api.listar(undefined, this.limit, this.offset, this.orden);
+      // Si mientras esperabamos se pidio otra carga, esta respuesta quedo vieja: se descarta.
+      if (miSolicitud !== this.solicitud) return false;
+
       this.total.set(respuesta.total);
-      this.publicaciones.set(this.offset === 0 ? respuesta.items : [...this.publicaciones(), ...respuesta.items]);
+      if (esPrimeraPagina) {
+        this.publicaciones.set(respuesta.items);
+      } else {
+        // Deduplicacion: si entraron publicaciones nuevas, el servidor puede repetir algunas.
+        const existentes = new Set(this.publicaciones().map((p) => p._id));
+        const nuevas = respuesta.items.filter((p) => !p._id || !existentes.has(p._id));
+        // Sin progreso (todo repetido o vacio): se marca como agotado para no entrar en bucle.
+        if (nuevas.length === 0) this.agotado.set(true);
+        this.publicaciones.set([...this.publicaciones(), ...nuevas]);
+      }
+      return true;
     } catch (err) {
+      if (miSolicitud === this.solicitud) this.falloCarga.set(true);
       await this.mostrarError(err, 'No pudimos cargar las publicaciones');
+      return false;
     } finally {
-      this.cargando.set(false);
+      if (miSolicitud === this.solicitud) this.cargando.set(false);
     }
   }
 
+  // cambiarOrden(): al cambiar fecha/me gusta se vuelve a empezar desde la primera pagina.
   protected async cambiarOrden(): Promise<void> {
     this.offset = 0;
     await this.cargar();
+    this.revisarCentinela();
   }
 
+  // cargarMas(): la dispara el IntersectionObserver cuando el centinela entra en pantalla.
+  // No hace nada si ya hay una carga en curso, si fallo la anterior o si no hay mas publicaciones.
   protected async cargarMas(): Promise<void> {
+    if (this.cargando() || this.cargandoMas() || this.falloCarga() || !this.hayMas()) return;
     this.cargandoMas.set(true);
     try {
       this.offset = this.publicaciones().length;
-      await this.cargar();
+      const ok = await this.cargar();
+      if (ok) this.revisarCentinela();
     } finally {
       this.cargandoMas.set(false);
     }
+  }
+
+  // reintentar(): lo usa el boton "Reintentar" que aparece solo despues de un error de carga.
+  protected async reintentar(): Promise<void> {
+    this.falloCarga.set(false);
+    await this.cargarMas();
+  }
+
+  // revisarCentinela(): el observador solo avisa cuando el centinela CAMBIA de estado.
+  // Si despues de cargar sigue a la vista (lista corta o pantalla alta), no avisaria de nuevo.
+  // Por eso se lo vuelve a enganchar: asi reporta su estado actual y puede pedir otra pagina.
+  // El setTimeout deja pasar un instante para que las tarjetas nuevas se dibujen y para que
+  // cargandoMas ya este en false cuando el observador vuelva a avisar.
+  private revisarCentinela(): void {
+    setTimeout(() => {
+      const el = this.centinela()?.nativeElement;
+      if (!el || !this.observador) return;
+      this.observador.unobserve(el);
+      this.observador.observe(el);
+    }, 50);
   }
 
   protected errorTitulo(): string | null {

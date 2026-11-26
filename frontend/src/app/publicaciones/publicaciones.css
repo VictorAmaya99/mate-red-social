@@ -77,3 +77,9 @@
   
 .contador { font-size: var(--texto-xs); font-weight: 400; }
 .error-campo { font-size: var(--texto-xs); font-weight: 700; color: var(--color-error); }
+
+/* centinela: zona invisible al final de la lista que vigila el IntersectionObserver. */
+.centinela { min-height: 1px; padding: var(--esp-4) 0; text-align: center; }
+
+/* fin-lista: mensaje cuando ya se cargaron todas las publicaciones. */
+.fin-lista { text-align: center; margin-top: var(--esp-5); }
