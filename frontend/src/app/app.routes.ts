@@ -51,6 +51,15 @@ export const routes: Routes = [
         loadComponent: () => import('./perfil/mi-perfil').then((m) => m.MiPerfil),
       },
       {
+        // usuarios/:id muestra el perfil de OTRO usuario (datos + ultimas 3 publicaciones).
+        // Solo pide estar logueado (authGuard): no hace falta ser admin para ver perfiles ajenos.
+        // El componente lee el :id de la URL y, si es el propio, redirige a /perfil.
+        path: 'usuarios/:id',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./perfil/perfil-otro-usuario').then((m) => m.PerfilOtroUsuario),
+      },
+      {
         // dashboard/usuarios y dashboard/estadisticas tienen canActivate: [adminGuard], que permite entrar solo al admin a estas paginas
         path: 'dashboard/usuarios',
         canActivate: [adminGuard],
