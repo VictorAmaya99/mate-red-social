@@ -19,6 +19,9 @@ export class PublicacionesService {
     private readonly usuariosService: UsuariosService,
   ) {}
 
+  /*
+    Los métodos crear, agregarLike y quitarLike: terminan con conAutorUno(this.usuariosService, ...). Devuelven la publicación con su autor. Si no, al dar me gusta la tarjeta se quedaría sin autor.
+  */
   async crear(dto: {
     titulo: string;
     mensaje: string;
@@ -47,6 +50,7 @@ export class PublicacionesService {
   }
 
   async listar({
+  // listar: trae las publicaciones de la página y al final hace conAutor(this.usuariosService, publicaciones). Sirve para las dos ramas (orden por fecha y por me gusta), porque la llamada está después del if. Devuelve { items, total, limit, offset }.
     usuarioId,
     limit = 10,
     offset = 0,
@@ -88,6 +92,7 @@ export class PublicacionesService {
     return { items, total, limit: Number(limit), offset: Number(offset) };
   }
 
+  // buscarPorId: no cambia. Devuelve el documento de Mongoose, porque eliminar, los likes y ComentariosService lo necesitan para hacer .save() o comprobar que existe.
   async buscarPorId(id: string) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('ID inválido');
@@ -105,6 +110,7 @@ export class PublicacionesService {
     return publicacion;
   }
 
+  // obtenerConAutor(id): método nuevo para el detalle. Llama a buscarPorId y le agrega el autor con conAutorUno.
   async obtenerConAutor(id: string) {
     const publicacion = await this.buscarPorId(id);
     return conAutorUno(this.usuariosService, publicacion);

@@ -1,3 +1,11 @@
+/*
+  fechaRelativa
+  - Convierte una fecha en un texto relativo: "hace un momento", "hace 5 min", "hace 2 h", "hace 3 d". Pasados 7 días muestra la fecha completa en formato argentino.
+  - Es impura a propósito (pure: false). Una pipe pura solo se recalcula si cambia su valor de entrada. Como "hace 5 min" depende del reloj y no solo de la fecha, la impura se recalcula en cada ciclo de detección de cambios y el texto se mantiene al día.
+- Es barata: hace una resta y unas comparaciones.
+- Dónde se usa: en la tarjeta de publicación, el detalle, los comentarios y Mi Perfil.
+*/
+
 import { Pipe, PipeTransform } from '@angular/core';
 
 const MINUTO = 60;

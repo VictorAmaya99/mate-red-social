@@ -19,12 +19,12 @@ export class MiPerfil {
   private readonly sesion = inject(SesionService);
   protected readonly usuario = this.sesion.usuario;
   private readonly api = inject(PublicacionesApi);
-  private readonly comentariosApi = inject(ComentariosApi);
+  private readonly comentariosApi = inject(ComentariosApi); 
 
   protected readonly publicaciones = signal<Publicacion[]>([]);
   protected readonly cargando = signal(false);
   // Ultimos comentarios reales de cada publicacion, por id de publicacion.
-  protected readonly comentarios = signal<Record<string, Comentario[]>>({});
+  protected readonly comentarios = signal<Record<string, Comentario[]>>({}); 
 
   async ngOnInit(): Promise<void> {
     await this.cargarPublicaciones();

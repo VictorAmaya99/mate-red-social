@@ -25,6 +25,7 @@ import { UsuariosService } from './usuarios.service';
 export class UsuariosController {
   constructor(private readonly usuarios: UsuariosService) {}
 
+  //  método listar(), que solo llama a this.usuarios.listar(). No hace nada más.
   @Get()
   listar() {
     return this.usuarios.listar();
@@ -32,15 +33,18 @@ export class UsuariosController {
 
   @Post()
   @UseInterceptors(FileInterceptor('imagenPerfil'))
+  // recibe el body como RegisterDto y el archivo (FileInterceptor('imagenPerfil')) y llama a crearPorAdmin.
   crear(@Body() dto: RegisterDto, @UploadedFile() archivo?: ArchivoSubido) {
     return this.usuarios.crearPorAdmin(dto, archivo);
   }
 
+  // DELETE /usuarios/:id. Antes pasan los guards. así que solo un administrador puede hacerlo.
   @Delete(':id')
   deshabilitar(@Param('id') id: string) {
     return this.usuarios.deshabilitar(id);
   }
 
+  // POST /usuarios/:id/habilitar. Antes pasan los guards, así que solo un administrador puede hacerlo.
   @Post(':id/habilitar')
   @HttpCode(HttpStatus.OK)
   habilitar(@Param('id') id: string) {

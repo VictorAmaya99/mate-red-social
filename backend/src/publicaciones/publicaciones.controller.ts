@@ -42,7 +42,7 @@ export class PublicacionesController {
 
   @Get(':id')
   buscarPorId(@Param('id') id: string) {
-    return this.publicacionesService.obtenerConAutor(id);
+    return this.publicacionesService.obtenerConAutor(id); // obtenerConAutor: busca la publicación y le agrega el autor. Así la pantalla de detalle muestra el nombre y la foto del autor.
   }
 
   @Delete(':id')

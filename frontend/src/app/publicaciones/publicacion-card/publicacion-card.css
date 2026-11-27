@@ -77,3 +77,15 @@ p {
   margin-top: var(--esp-4);
   margin-left: var(--esp-2);
 }
+
+/* enlace-autor: el bloque foto + nombre es un <a>; se ve como texto normal, sin azul ni subrayado. */
+.enlace-autor {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Al pasar el mouse se subraya el nombre para indicar que se puede tocar. */
+.enlace-autor:hover strong {
+  text-decoration: underline;
+}

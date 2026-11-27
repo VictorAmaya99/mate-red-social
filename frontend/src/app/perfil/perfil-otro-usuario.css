@@ -1,0 +1,19 @@
+/*
+  Estilos propios de la pantalla de perfil de otro usuario. El resto (tarjeta, avatar, datos, publicaciones)
+  viene de mi-perfil.css, que el componente carga primero en styleUrls.
+*/
+
+/* Separa el botón "Dar de baja" del contenido de la publicación. */
+.acciones-admin {
+  margin-top: var(--esp-3);
+}
+
+/* El título de cada publicación es un enlace al detalle pero se ve como el resto del título, no como un link azul. */
+.titulo-enlace {
+  color: inherit;
+  text-decoration: none;
+}
+
+.titulo-enlace:hover {
+  text-decoration: underline;
+}

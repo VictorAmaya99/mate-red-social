@@ -85,12 +85,25 @@
       }
     </div>
 
-    @if (publicaciones().length < total()) {
-      <div class="acciones">
-        <button class="btn btn-borde" type="button" (click)="cargarMas()" [disabled]="cargandoMas()">
-          {{ cargandoMas() ? 'Cargando...' : 'Cargar más' }}
-        </button>
+    <!-- Centinela: elemento invisible al final de la lista. El IntersectionObserver (publicaciones.ts)
+         lo vigila: cuando entra en pantalla pide la pagina siguiente. Reemplaza al boton "Cargar mas".
+         Solo se dibuja si hayMas() es true. -->
+    @if (hayMas()) {
+      <div #centinela class="centinela" aria-hidden="true">
+        @if (cargandoMas()) {
+          <p class="texto-suave">Cargando más publicaciones...</p>
+        }
       </div>
+    }
+
+    <!-- Si fallo una carga se frena la automatica y se ofrece reintentar a mano.
+         Si no hay error y no quedan publicaciones, se avisa que se llego al final. -->
+    @if (falloCarga()) {
+      <div class="acciones">
+        <button class="btn btn-borde" type="button" (click)="reintentar()">Reintentar</button>
+      </div>
+    } @else if (!hayMas()) {
+      <p class="texto-suave fin-lista">Llegaste al final: ya viste todas las publicaciones.</p>
     }
   }
 </section>

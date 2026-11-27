@@ -46,6 +46,8 @@ export class DashboardUsuarios implements OnInit {
     return (usuario.nombre.trim()[0] ?? '?').toUpperCase();
   }
 
+  // Metodo que cambia el estado del usuario entre habilitado y deshabilitado
+  // La función primero mira el estado actual: deshabilitar = usuario.habilitado. Si está habilitado, la acción es deshabilitarlo, y si no, habilitarlo.
   protected async cambiarEstado(usuario: Usuario): Promise<void> {
     const deshabilitar = usuario.habilitado;
     const nombre = `${usuario.nombre} ${usuario.apellido} (${usuario.nombreUsuario})`;

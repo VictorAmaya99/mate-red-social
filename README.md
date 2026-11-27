@@ -1,6 +1,6 @@
 # Mate - Red Social
 
-Aplicación web de red social desarrollada para la asignatura Programación IV de la Universidad Tecnológica Nacional, Facultad Regional Avellaneda (UTN FRA), Tecnicatura Universitaria en Programación. Esta rama corresponde al **Sprint #4** del Trabajo Práctico #2 (incluye el contenido acumulativo de los Sprints #1, #2 y #3).
+Aplicación web de red social desarrollada para la asignatura Programación IV de la Universidad Tecnológica Nacional, Facultad Regional Avellaneda (UTN FRA), Tecnicatura Universitaria en Programación. Esta rama corresponde al **Sprint #5 (Recuperatorio)** del Trabajo Práctico #2 (incluye el contenido acumulativo de los Sprints #1, #2, #3 y #4).
 
 Mate es una red social donde los usuarios se registran, ingresan, gestionan su perfil, publican mensajes con imagen opcional, reaccionan con "Me gusta" y comentan publicaciones. Los administradores pueden dar de baja publicaciones, gestionar usuarios y ver estadísticas. El frontend está construido con Angular 22 (componentes standalone, Signals y Signal Forms) y el backend con NestJS y MongoDB.
 
@@ -16,20 +16,21 @@ Mate es una red social donde los usuarios se registran, ingresan, gestionan su p
 1. [Acceso para la corrección](#acceso-para-la-corrección)
 2. [Accesos directos para la app](#accesos-directos-para-la-app)
 3. [Descripción de cada sprint](#descripción-de-cada-sprint)
-4. [Funcionalidades del Sprint #4](#funcionalidades-del-sprint-4)
-5. [Tecnologías](#tecnologías)
-6. [Arquitectura](#arquitectura)
-7. [Decisiones de arquitectura: sesión y token](#decisiones-de-arquitectura-sesión-y-token)
-8. [Requisitos](#requisitos)
-9. [Configuración](#configuración)
-10. [Instalación y ejecución](#instalación-y-ejecución)
-11. [Rutas de la aplicación](#rutas-de-la-aplicación)
-12. [API REST](#api-rest)
-13. [Modelo de datos](#modelo-de-datos)
-14. [Estructura del proyecto](#estructura-del-proyecto)
-15. [Notas del Sprint #4](#notas-del-sprint-4)
-16. [Notas del Sprint #3](#notas-del-sprint-3)
-17. [Autor y contexto académico](#autor-y-contexto-académico)
+4. [Funcionalidades del Sprint #5](#funcionalidades-del-sprint-5)
+5. [Funcionalidades del Sprint #4](#funcionalidades-del-sprint-4)
+6. [Tecnologías](#tecnologías)
+7. [Arquitectura](#arquitectura)
+8. [Decisiones de arquitectura: sesión y token](#decisiones-de-arquitectura-sesión-y-token)
+9. [Requisitos](#requisitos)
+10. [Configuración](#configuración)
+11. [Instalación y ejecución](#instalación-y-ejecución)
+12. [Rutas de la aplicación](#rutas-de-la-aplicación)
+13. [API REST](#api-rest)
+14. [Modelo de datos](#modelo-de-datos)
+15. [Estructura del proyecto](#estructura-del-proyecto)
+16. [Notas del Sprint #5](#notas-del-sprint-5)
+17. [Notas del Sprint #4](#notas-del-sprint-4)
+18. [Autor y contexto académico](#autor-y-contexto-académico)
 
 ## Acceso para la corrección
 
@@ -42,17 +43,18 @@ Para probar la aplicación:
    - ordenar el listado por fecha o por cantidad de "Me gusta";
    - dar y quitar "Me gusta";
    - eliminar las publicaciones propias;
-   - cargar más publicaciones con el botón "Cargar más".
+   - seguir bajando: las publicaciones se cargan solas (scroll infinito) y las nuevas aparecen arriba automáticamente.
 4. Al tocar el título de una publicación (o "Ver comentarios") se abre el **detalle**, donde se puede:
    - leer la publicación y sus comentarios (los más recientes primero);
    - escribir un comentario;
    - cargar más comentarios con el botón "Cargar más";
    - editar los comentarios propios (quedan marcados como "editado").
 5. Desde "Mi Perfil" se ven todos los datos del usuario, su foto y sus últimas 3 publicaciones con sus comentarios.
+   - Al tocar el nombre o la foto de otro usuario (en el listado, el detalle o los comentarios) se abre su perfil, con sus datos y sus últimas 3 publicaciones.
 6. La sesión dura 15 minutos. Cuando faltan 5 minutos para que venza, aparece un modal que permite extenderla.
 7. **Administrador** (por ejemplo `admin200`): además de lo anterior, ve en el menú los enlaces **Usuarios** y **Estadísticas**, y en Publicaciones aparece el botón "Dar de baja" en las publicaciones ajenas.
    - **Usuarios** (`/dashboard/usuarios`): listado, alta de usuarios con perfil "usuario" o "administrador", y deshabilitar o rehabilitar cuentas.
-   - **Estadísticas** (`/dashboard/estadisticas`): se elige un lapso de fechas y se muestran tres gráficos.
+   - **Estadísticas** (`/dashboard/estadisticas`): se elige un lapso de fechas y se muestran seis gráficos (tres del Sprint #4 y tres del Sprint #5).
 8. Un usuario deshabilitado no puede ingresar: al intentar el login se le avisa con un modal.
 
 Para crear un usuario administrador, elegir el perfil "administrador" en el formulario de registro o darlo de alta desde Dashboard / Usuarios.
@@ -97,6 +99,39 @@ Ingresar en `/login` con email y contraseña:
 - Dashboard / Estadísticas (solo administrador): tres gráficos de tipos distintos (torta, líneas y barras) con lapso de tiempo elegible.
 - PWA (manifest, iconos propios y service worker), 3 pipes propias y 3 directivas propias.
 - Backend: controller de Usuarios y controller de Estadísticas protegidos por un guard de roles que valida que el token sea de un administrador.
+
+**Sprint #5 (Recuperatorio) — Perfiles, scroll infinito y estadísticas adicionales**
+
+- Perfil de otros usuarios: al tocar el nombre o la foto de un autor se abre su perfil con sus datos y sus últimas 3 publicaciones. El administrador mantiene la baja lógica de publicaciones.
+- Scroll infinito en Publicaciones: reemplaza la paginación con botón. Las publicaciones nuevas aparecen solas arriba de la lista.
+- Dashboard / Estadísticas: tres gráficos nuevos (ingresos por usuario, visitas a mi perfil por día y "Me gusta" otorgados por día).
+- Backend: registro de ingresos (log in) y de visitas a perfiles, ruta `GET /perfiles/:id` y tres rutas nuevas de estadísticas.
+
+## Funcionalidades del Sprint #5
+
+**Pantallas y comportamiento (frontend)**
+
+- **Perfil de otros usuarios (`/usuarios/:id`):** requiere sesión.
+  - Se llega tocando el nombre o la foto del autor en el listado de publicaciones, en el detalle y en los comentarios.
+  - Muestra los datos del usuario y sus últimas 3 publicaciones con sus comentarios (no muestra el correo).
+  - El administrador mantiene el botón "Dar de baja" en cada publicación, con modal de confirmación (baja lógica).
+  - Si el id es el propio, redirige a Mi Perfil, para no contar una visita a uno mismo. Si el usuario no existe, muestra un mensaje.
+- **Scroll infinito (`/publicaciones`):** reemplaza el botón "Cargar más".
+  - Un `IntersectionObserver` vigila un elemento al final de la lista y, cuando entra en pantalla, pide la página siguiente (10 publicaciones).
+  - No hay cargas simultáneas ni publicaciones repetidas (se compara por `_id`), y si una carga falla aparece un botón "Reintentar".
+  - **Publicaciones nuevas automáticas:** cada 25 segundos se consulta al servidor y las publicaciones nuevas se agregan arriba. Solo ocurre con el orden por fecha y con la pestaña visible; al volver a la pestaña se revisa enseguida.
+- **Dashboard / Estadísticas (`/dashboard/estadisticas`):** tres gráficos nuevos con el mismo selector de lapso que los anteriores:
+  - **Barras:** cantidad de ingresos (log in) por usuario.
+  - **Líneas:** cantidad de visitas por día a mi perfil (del administrador logueado), sin contar las visitas propias.
+  - **Líneas:** cantidad de "Me gusta" otorgados por día.
+
+**Backend**
+
+- **Ingresos:** cada login exitoso guarda un documento en la colección `ingresos`. Un login con contraseña incorrecta o de un usuario deshabilitado no cuenta, y el registro tampoco.
+- **Visitas:** al pedir el perfil de otra persona se guarda un documento en la colección `visitas` (perfil visitado, visitante y fecha). Las visitas al propio perfil no se guardan.
+- **Perfiles (`GET /perfiles/:id`):** cualquier usuario con sesión. Devuelve los datos públicos (nunca la contraseña ni el correo) y registra la visita si corresponde.
+- **Estadísticas:** tres `GET` nuevos con `desde` y `hasta` (solo administrador): `ingresos-por-usuario`, `visitas-a-mi-perfil` y `likes-por-dia`.
+- Pruebas unitarias de los métodos nuevos de `UsuariosService` y de `EstadisticasService`.
 
 ## Funcionalidades del Sprint #4
 
@@ -170,10 +205,10 @@ Piezas principales:
 - **core:** servicio de sesión (guarda el usuario y el token), interceptor HTTP, guards de ruta (`authGuard`, `guestGuard` y `adminGuard`), contador de sesión, servicio de modales y modelos de usuario, publicación y comentario.
 - **layout:** estructura común de la aplicación con la barra de navegación (los enlaces de administración usan `*appSoloAdmin`).
 - **publicaciones:** pantalla de listado y alta, componente `publicacion-card`, pantalla de detalle (`publicacion-detalle`), componente de comentarios (`comentarios`) y los servicios `PublicacionesApi` y `ComentariosApi`.
-- **perfil:** pantalla Mi Perfil, que reutiliza `PublicacionesApi` para traer las últimas 3 publicaciones del usuario.
+- **perfil:** pantalla Mi Perfil, que reutiliza `PublicacionesApi` para traer las últimas 3 publicaciones del usuario. También tiene la pantalla de perfil de otro usuario (`perfil-otro-usuario`), que usa `PerfilesApi` para pedir los datos y registrar la visita.
 - **dashboard:** pantallas de administración, cargadas de forma diferida: `usuarios` (listado, alta y habilitación) y `estadisticas` (selector de lapso y gráficos), cada una con su servicio de API.
 - **shared:** componente de modal reutilizable, pipes propias y directivas propias.
-- **Backend:** el módulo Autenticación expone `/auth`, la estrategia JWT y el guard de roles; el módulo Usuarios maneja el esquema, el acceso a la base y el controller de administración `/usuarios`; el módulo Publicaciones expone `/publicaciones`, los comentarios y `/estadisticas` (controladores, servicios y esquemas); y el módulo de almacenamiento sube las imágenes a Cloudinary.
+- **Backend:** el módulo Autenticación expone `/auth`, la estrategia JWT y el guard de roles; el módulo Usuarios maneja el esquema, el acceso a la base, el controller de administración `/usuarios`, el controller de perfiles `/perfiles` y el registro de ingresos y visitas; el módulo Publicaciones expone `/publicaciones`, los comentarios y `/estadisticas` (controladores, servicios y esquemas); y el módulo de almacenamiento sube las imágenes a Cloudinary.
 
 ## Decisiones de arquitectura: sesión y token
 
@@ -255,9 +290,10 @@ npm run build
 | --- | --- | --- |
 | `/login` | Inicio de sesión | Solo sin sesión (con sesión redirige a Publicaciones) |
 | `/registro` | Registro de usuario | Solo sin sesión (con sesión redirige a Publicaciones) |
-| `/publicaciones` | Listado, alta, "Me gusta" y eliminación de publicaciones (baja de cualquier publicación para el administrador) | Requiere sesión |
+| `/publicaciones` | Listado con scroll infinito, alta, "Me gusta" y eliminación de publicaciones (baja de cualquier publicación para el administrador) | Requiere sesión |
 | `/publicaciones/:id` | Detalle de una publicación con sus comentarios | Requiere sesión |
 | `/perfil` | Mi Perfil con las últimas 3 publicaciones | Requiere sesión |
+| `/usuarios/:id` | Perfil de otro usuario con sus datos y sus últimas 3 publicaciones (el administrador puede dar de baja publicaciones) | Requiere sesión |
 | `/dashboard/usuarios` | Listado, alta y habilitación de usuarios | Solo administrador |
 | `/dashboard/estadisticas` | Gráficos de estadísticas por lapso | Solo administrador |
 
@@ -295,6 +331,12 @@ Salvo `register` y `login`, todas las rutas requieren el encabezado `Authorizati
 | `PUT` | `/publicaciones/:id/comentarios/:comentarioId` | Modifica el mensaje de un comentario propio y lo marca con `modificado: true` | `200`, `400`, `401`, `403` no es el autor, `404` no existe |
 | `GET` | `/publicaciones/:id/comentarios` | Lista los comentarios de la publicación, del más reciente al más antiguo. Parámetros: `limit` (por defecto 10) y `offset` (por defecto 0) | `200` con `items`, `total`, `limit` y `offset`; `400` si `limit` u `offset` no son válidos; `401`; `404` la publicación no existe |
 
+**Perfiles (cualquier usuario con sesión)**
+
+| Método | Ruta | Descripción | Respuestas |
+| --- | --- | --- | --- |
+| `GET` | `/perfiles/:id` | Devuelve los datos públicos del usuario: nombre, apellido, nombre de usuario, descripción, fecha de nacimiento, imagen, perfil y fecha de alta (nunca la contraseña ni el correo). Registra una visita si quien consulta es otra persona | `200`, `401`, `404` el usuario no existe o el ID es inválido |
+
 **Usuarios (solo administrador)**
 
 Requieren token de administrador: sin token responden `401` y con token de un usuario común responden `403`.
@@ -315,6 +357,9 @@ Parámetros obligatorios: `desde` y `hasta`, con formato `AAAA-MM-DD`. El día `
 | `GET` | `/estadisticas/publicaciones-por-usuario` | Cantidad de publicaciones por usuario en el lapso | `200` con `[{ usuarioId, nombreUsuario, cantidad }]` |
 | `GET` | `/estadisticas/comentarios` | Cantidad de comentarios por día en el lapso | `200` con `[{ fecha, cantidad }]` |
 | `GET` | `/estadisticas/comentarios-por-publicacion` | Cantidad de comentarios en cada publicación en el lapso | `200` con `[{ publicacionId, titulo, cantidad }]` |
+| `GET` | `/estadisticas/ingresos-por-usuario` | Cantidad de ingresos (log in) por usuario en el lapso | `200` con `[{ usuarioId, nombreUsuario, cantidad }]` |
+| `GET` | `/estadisticas/visitas-a-mi-perfil` | Cantidad de visitas por día al perfil del administrador que hace la petición (el id sale del token y no se cuentan las visitas propias) | `200` con `[{ fecha, cantidad }]` |
+| `GET` | `/estadisticas/likes-por-dia` | Cantidad de "Me gusta" otorgados por día en el lapso (se cuentan los vigentes) | `200` con `[{ fecha, cantidad }]` |
 
 Ejemplos:
 
@@ -323,6 +368,8 @@ GET /publicaciones?orden=likes&limit=10&offset=0
 GET /publicaciones?usuarioId=<id>&limit=3&offset=0
 GET /publicaciones/<id>/comentarios?limit=10&offset=10
 GET /estadisticas/comentarios?desde=2026-11-01&hasta=2026-11-30
+GET /estadisticas/likes-por-dia?desde=2026-11-01&hasta=2026-11-30
+GET /perfiles/<id>
 ```
 
 **Token JWT:** contiene el identificador del usuario (`sub`), su correo, su nombre de usuario y su rol (`perfil`). Vence a los 15 minutos.
@@ -368,6 +415,21 @@ Colección `comentarios` en MongoDB (sin cambios respecto del Sprint #3):
 | `modificado` | booleano | Por defecto `false`; pasa a `true` cuando el autor edita el mensaje |
 | `createdAt`, `updatedAt` | fecha | Generadas automáticamente (`createdAt` es la fecha del comentario) |
 
+Colección `ingresos` en MongoDB (Sprint #5): un documento por cada login exitoso.
+
+| Campo | Tipo | Detalle |
+| --- | --- | --- |
+| `usuarioId` | texto | Identificador del usuario que ingresó (con índice) |
+| `createdAt` | fecha | Fecha del ingreso, generada automáticamente (no tiene `updatedAt`) |
+
+Colección `visitas` en MongoDB (Sprint #5): un documento por cada visita al perfil de otra persona.
+
+| Campo | Tipo | Detalle |
+| --- | --- | --- |
+| `perfilId` | texto | Identificador del usuario cuyo perfil fue visitado (con índice) |
+| `visitanteId` | texto | Identificador de quien visitó el perfil |
+| `createdAt` | fecha | Fecha de la visita, generada automáticamente (no tiene `updatedAt`) |
+
 Los comentarios de una publicación dada de baja dejan de estar accesibles porque se consultan a través de la publicación. Las imágenes no se guardan en la base: solo su URL.
 
 ## Estructura del proyecto
@@ -395,6 +457,7 @@ backend/src/
 │   ├── comentarios.service.ts
 │   ├── con-autor.ts
 │   ├── estadisticas.controller.ts
+│   ├── estadisticas.service.spec.ts
 │   ├── estadisticas.service.ts
 │   ├── publicacion.schema.ts
 │   ├── publicaciones.controller.ts
@@ -405,10 +468,14 @@ backend/src/
 │   ├── storage.module.ts
 │   └── storage.service.ts
 ├── usuarios/
+│   ├── ingreso.schema.ts
+│   ├── perfiles.controller.ts
 │   ├── usuario.schema.ts
 │   ├── usuarios.controller.ts
 │   ├── usuarios.module.ts
-│   └── usuarios.service.ts
+│   ├── usuarios.service.spec.ts
+│   ├── usuarios.service.ts
+│   └── visita.schema.ts
 ├── app.controller.spec.ts
 ├── app.controller.ts
 ├── app.service.ts
@@ -435,6 +502,7 @@ frontend/src/app/
 │   ├── contador-sesion.ts
 │   ├── guards.ts
 │   ├── modal-service.ts
+│   ├── perfil-publico.ts
 │   ├── publicacion.ts
 │   ├── sesion-service.ts
 │   └── usuario.ts
@@ -459,7 +527,11 @@ frontend/src/app/
 ├── perfil/
 │   ├── mi-perfil.css
 │   ├── mi-perfil.html
-│   └── mi-perfil.ts
+│   ├── mi-perfil.ts
+│   ├── perfil-otro-usuario.css
+│   ├── perfil-otro-usuario.html
+│   ├── perfil-otro-usuario.ts
+│   └── perfiles-api.ts
 ├── publicaciones/
 │   ├── comentarios/
 │   │   ├── comentarios.css
@@ -499,6 +571,15 @@ frontend/src/app/
 ```
 
 (Cada componente tiene además sus archivos `.html` y `.css`.)
+
+## Notas del Sprint #5
+
+- **Perfil público:** no muestra el correo ni la contraseña. Un usuario deshabilitado sigue teniendo perfil visible, porque la consigna no lo restringe.
+- **Visitas:** "visitas a mi perfil" cuenta solo las de otras personas. Como el dashboard es solo para administradores, el gráfico muestra las visitas al perfil del administrador logueado (el backend toma el id del token, no de un parámetro).
+- **Ingresos:** solo cuenta el login exitoso. El registro de una cuenta nueva no se considera un ingreso, aunque inicie sesión automáticamente.
+- **Me gusta por día:** al quitar un "Me gusta" se borra de la publicación, por eso el gráfico cuenta los "Me gusta" vigentes. Los días se calculan en horario de Argentina (UTC-3) y el día `hasta` se incluye.
+- **Scroll infinito:** si entran publicaciones nuevas mientras se navega, la lista no se repite porque se compara por `_id`. El chequeo de publicaciones nuevas se pausa con la pestaña oculta o con el orden por "Me gusta", para no reordenar la lista sola.
+- Todos los avisos y confirmaciones siguen usando modales; no se utiliza `alert()`.
 
 ## Notas del Sprint #4
 

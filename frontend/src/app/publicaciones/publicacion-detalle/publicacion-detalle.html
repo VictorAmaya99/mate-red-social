@@ -1,32 +1,61 @@
+<!-- 
+  es el template de la página de detalle. Según el estado (cargando, error o publicación lista) muestra una cosa distinta, y cuando la publicación existe, la dibuja grande y le agrega los comentarios abajo.
+
+  Dónde se usa:
+  - Es el templateUrl de publicacion-detalle.ts.
+  - Usa formatDate, cargando, error, publicacion e id de esa clase.
+  - Contiene a Comentarios (comentarios.ts).
+-->
+
+<!-- link para volver al listado. Usa RouterLink, importado en el .ts. -->
 <a routerLink="/publicaciones" class="volver">← Volver a publicaciones</a>
 
-@if (cargando()) {
+<!-- @if (cargando()): muestra "Cargando publicación...". -->
+@if (cargando()) { 
   <p class="estado">Cargando publicación...</p>
+  <!-- @else if (error()): muestra el mensaje de error en una tarjeta. -->
 } @else if (error()) {
   <div class="card estado">{{ error() }}</div>
+  <!-- @else if (publicacion(); as pub): si hay publicación, la guarda en la variable local pub y muestra el contenido. -->
 } @else if (publicacion(); as pub) {
   <article class="card detalle">
     <header class="detalle-header">
-      <div class="usuario">
+      <!-- Foto + nombre del autor: un unico enlace al perfil (/usuarios/:id).
+           Si no hay autor el valor es null y no se genera enlace. -->
+      <a class="usuario enlace-autor" [routerLink]="pub.autor?.id ? ['/usuarios', pub.autor?.id] : null">
+        <!-- @if (pub.autor?.imagenPerfil; as foto): si el autor tiene foto, muestra <img> con esa URL ([src]="foto"). -->
         @if (pub.autor?.imagenPerfil; as foto) {
           <img class="avatar" [src]="foto" [alt]="'Foto de ' + pub.autor?.nombreUsuario" />
+          <!-- @else: muestra un círculo con la inicial del nombre de usuario (charAt(0).toUpperCase()). Si no hay autor usa 'U'. -->
         } @else {
           <span class="circulo">{{ (pub.autor?.nombreUsuario ?? 'U').charAt(0).toUpperCase() }}</span>
         }
+        <!-- pub.autor?.nombreUsuario ?? 'Usuario desconocido': el ?. evita error si autor es null, y el ?? pone el texto de respaldo. Es lo que reemplazó al «Usuario» fijo. -->
         <strong>{{ pub.autor?.nombreUsuario ?? 'Usuario desconocido' }}</strong>
-      </div>
+      </a>
       <span class="fecha">{{ pub.createdAt | fechaRelativa }}</span>
     </header>
 
+    <!-- {{ pub.titulo }} y {{ pub.mensaje }}: interpolación de los datos. -->
     <h1>{{ pub.titulo }}</h1>
     <p class="mensaje">{{ pub.mensaje }}</p>
 
+    <!-- @if (pub.imagen): la imagen solo aparece si la publicación tiene una. [src] y [alt] son property binding. -->
     @if (pub.imagen) {
       <img appImagenRota class="imagen" [src]="pub.imagen" [alt]="pub.titulo" />
     }
 
+    <!-- {{ pub.likes?.length ?? 0 }} me gusta: cantidad de me gusta, o 0 si no hay array. -->
     <p class="likes">{{ pub.likes?.length ?? 0 }} me gusta</p>
   </article>
 
+  <!-- <app-comentarios [publicacionId]="id()" />: inserta el componente de comentarios y le pasa el id de la publicación. Es el vínculo entre el detalle y los comentarios. -->
   <app-comentarios [publicacionId]="id()" />
 }
+
+
+<!-- 
+
+
+
+-->

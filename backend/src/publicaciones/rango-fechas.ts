@@ -1,5 +1,13 @@
 import { BadRequestException } from '@nestjs/common';
 
+/*
+  Formato. Cada fecha tiene que existir y ser AAAA-MM-DD. Si no, responde 400.
+  Fecha real. Evita fechas imposibles como el 31 de febrero. Si no es válida, responde 400.
+  Orden. Si desde es posterior a hasta, responde 400.
+  Horario de Argentina. Cada fecha se interpreta como medianoche en Argentina (-03:00). Argentina no tiene horario de verano, por eso es un valor fijo.
+  Incluye el último día completo. A hasta le suma un día y lo usa como límite exclusivo ($lt). Así los pedidos del último día elegido, hasta las 23:59, entran.
+*/
+
 const FORMATO = /^\d{4}-\d{2}-\d{2}$/;
 const UN_DIA_MS = 24 * 60 * 60 * 1000;
 

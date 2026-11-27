@@ -34,6 +34,7 @@ export class Usuario {
   @Prop({ enum: ['usuario', 'administrador'], default: 'usuario' })
   perfil: PerfilUsuario;
 
+  // cada usuario tiene habilitado, que por defecto es true.
   @Prop({ default: true })
   habilitado: boolean;
 }

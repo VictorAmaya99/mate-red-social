@@ -1,15 +1,36 @@
+/*
+  son los dos guards funcionales de rutas. Deciden si se puede entrar a una ruta según haya o no sesión. Si no se puede, devuelven una redirección en vez de true.
+
+  Dónde se usa:
+  - app.routes.ts los pone en canActivate de cada ruta: guestGuard en login y registro, authGuard en las demás.
+  - Usan SesionService.
+*/
+
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router'; 
 import { SesionService } from './sesion-service';
 
-// Solo entra quien tiene sesión; si no, va al login.
+/*
+  authGuard: protege las rutas privadas (publicaciones, publicaciones/:id, perfil).
+  Con sesión → true, deja pasar.
+  Sin sesión → UrlTree hacia /login.
+*/
 export const authGuard: CanActivateFn = () => {
-  const sesion = inject(SesionService);
-  const router = inject(Router);
+  const sesion = inject(SesionService); // Dentro del guard se usa inject() para obtener el servicio, sin constructor.
+  const router = inject(Router); // Necesario para crear el UrlTree.
+  /*
+    sesion.logueado()	El computed de SesionService: true si hay usuario y token.
+
+    router.createUrlTree(['/login'])	Crea la redirección a /login.
+  */
   return sesion.logueado() ? true : router.createUrlTree(['/login']);
 };
 
-// Login y registro solo para quien NO tiene sesión; si la tiene, va a publicaciones.
+/*
+  guestGuard: protege login y registro, que son solo para quien no tiene sesión.
+  Sin sesión → true.
+  Con sesión → UrlTree hacia /publicaciones. Así alguien logueado no vuelve al login.
+*/
 export const guestGuard: CanActivateFn = () => {
   const sesion = inject(SesionService);
   const router = inject(Router);
