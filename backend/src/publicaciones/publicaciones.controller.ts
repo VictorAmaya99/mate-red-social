@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Post,
   Query,
@@ -58,5 +60,19 @@ export class PublicacionesController {
   @Delete(':id/like')
   quitarLike(@Param('id') id: string, @Req() req: RequestAutenticado) {
     return this.publicacionesService.quitarLike(id, req.user.id);
+  }
+
+  // Sprint 6 - POST /publicaciones/:id/guardar: guarda la publicación para el usuario del token. 201 al crear.
+  @Post(':id/guardar')
+  guardar(@Param('id') id: string, @Req() req: RequestAutenticado) {
+    return this.publicacionesService.guardar(id, req.user.id);
+  }
+
+  // Sprint 6 - POST /publicaciones/:id/quitar-guardado: la saca de sus guardados (el enunciado pide POST).
+  // @HttpCode(200): no crea nada, por eso no devuelve el 201 que Nest da por defecto a los POST.
+  @Post(':id/quitar-guardado')
+  @HttpCode(HttpStatus.OK)
+  quitarGuardado(@Param('id') id: string, @Req() req: RequestAutenticado) {
+    return this.publicacionesService.quitarGuardado(id, req.user.id);
   }
 }

@@ -177,4 +177,47 @@ export class PublicacionesService {
     await publicacion.save();
     return conAutorUno(this.usuariosService, publicacion);
   }
+
+  /*
+    Sprint 6 - guardar(publicacionId, userId): agrega el id del usuario (sale del token) al array guardados.
+    - 400 si falta el usuario, 400 si el id no es valido, 404 si no existe o esta dada de baja (lo resuelve buscarPorId).
+    - 409 si ya la habia guardado (misma regla que los me gusta).
+    Devuelve la publicacion con su autor, asi la tarjeta se actualiza sin pedir nada mas.
+  */
+  async guardar(publicacionId: string, userId: string) {
+    if (!userId) {
+      throw new BadRequestException('Falta usuarioId');
+    }
+
+    const publicacion = await this.buscarPorId(publicacionId);
+    if (publicacion.guardados.includes(userId)) {
+      throw new ConflictException('Ya guardaste esta publicación');
+    }
+
+    publicacion.guardados.push(userId);
+    await publicacion.save();
+    return conAutorUno(this.usuariosService, publicacion);
+  }
+
+  /*
+    Sprint 6 - quitarGuardado(publicacionId, userId): saca el id del usuario del array guardados.
+    - 404 si el usuario no la tenia guardada (no hay nada que quitar), igual que quitarLike.
+    Solo quita el id de ESE usuario: los guardados de los demas no se tocan.
+  */
+  async quitarGuardado(publicacionId: string, userId: string) {
+    if (!userId) {
+      throw new BadRequestException('Falta usuarioId');
+    }
+
+    const publicacion = await this.buscarPorId(publicacionId);
+    const restantes = publicacion.guardados.filter((id) => id !== userId);
+
+    if (restantes.length === publicacion.guardados.length) {
+      throw new NotFoundException('No tenías guardada esta publicación');
+    }
+
+    publicacion.guardados = restantes;
+    await publicacion.save();
+    return conAutorUno(this.usuariosService, publicacion);
+  }
 }
