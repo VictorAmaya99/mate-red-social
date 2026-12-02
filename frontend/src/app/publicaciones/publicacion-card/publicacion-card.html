@@ -10,7 +10,8 @@
 <article class="card publicacion">
   <header class="publicacion-header">
     <!-- Foto + nombre del autor forman un unico enlace al perfil (/usuarios/:id).
-         rutaAutor() es null si no hay autor: en ese caso no hay href y no navega. -->
+         Con un solo enlace, la foto y el nombre llevan al mismo perfil.
+     -->
     <a class="usuario enlace-autor" [routerLink]="rutaAutor()">
       <!-- @if (publicacion().autor?.imagenPerfil; as foto): si hay foto, muestra <img> con avatar avatar-sm (versión chica para la tarjeta). -->
       @if (publicacion().autor?.imagenPerfil; as foto) {

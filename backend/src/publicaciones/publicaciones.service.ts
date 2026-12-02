@@ -61,7 +61,7 @@ export class PublicacionesService {
     offset?: number;
     orden?: 'fecha' | 'likes';
   }) {
-    const filtro: Record<string, unknown> = { activo: true };
+    const filtro: Record<string, unknown> = { activo: true }; //filtra solo las publicaciones activas
     if (usuarioId) filtro.usuarioId = usuarioId;
 
     const publicaciones =

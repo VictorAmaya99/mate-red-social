@@ -85,9 +85,10 @@
       }
     </div>
 
-    <!-- Centinela: elemento invisible al final de la lista. El IntersectionObserver (publicaciones.ts)
-         lo vigila: cuando entra en pantalla pide la pagina siguiente. Reemplaza al boton "Cargar mas".
-         Solo se dibuja si hayMas() es true. -->
+    <!--              
+        - Reemplaza al boton "Cargar mas", que fue eliminado y se agregar un centinela invisible al final de la lista.
+        - Solo se dibuja si hayMas() es true. 
+    -->
     @if (hayMas()) {
       <div #centinela class="centinela" aria-hidden="true">
         @if (cargandoMas()) {

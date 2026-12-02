@@ -1,12 +1,8 @@
 /*
-  Schema de Mongoose para la colección "visitas".
-  Cada documento es UNA visita al perfil de otra persona: guarda qué perfil se miró, quién lo miró
-  y cuándo. Las visitas que un usuario hace a su propio perfil no se guardan.
+  Colección visitas con perfilId (indexado), visitanteId y la fecha automática.
 
-  Dónde se usa:
-  - visita.schema.ts lo registra usuarios.module.ts (MongooseModule.forFeature) y publicaciones.module.ts.
-  - Lo escribe UsuariosService.perfilPublico, que llama PerfilesController (GET /perfiles/:id).
-  - Lo lee EstadisticasService para armar el gráfico de visitas a mi perfil.
+  Cada documento es una visita a un perfil. Se guarda quién visitó para poder descartar las propias.
+
 */
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
@@ -26,7 +22,7 @@ export class Visita {
   @Prop({ required: true })
   visitanteId: string;
 
-  // Fecha de la visita. La completa Mongoose; se declara acá para poder leerla con tipos.
+  // Fecha de la visita.
   createdAt?: Date;
 }
 

@@ -73,6 +73,7 @@ export class Publicaciones implements OnInit {
   private readonly centinela = viewChild<ElementRef<HTMLElement>>('centinela');
 
   // observador: IntersectionObserver (API del navegador que avisa cuando un elemento entra en pantalla).
+  // Vigila al centinela.
   private observador: IntersectionObserver | null = null;
 
   constructor() {
@@ -94,12 +95,15 @@ export class Publicaciones implements OnInit {
       this.observador.observe(el);
     });
 
-    // ===== Chequeo periodico de publicaciones nuevas =====
-    // Cada INTERVALO_NUEVAS ms se pregunta al servidor si hay publicaciones nuevas (ver revisarNuevas).
+    /* 
+      ===== Chequeo periodico de publicaciones nuevas =====
+        Cada INTERVALO_NUEVAS ms (25 segundos) se pregunta al servidor si hay publicaciones nuevas (ver revisarNuevas).
+        Pide la primera página y pone arriba las publicaciones que todavía no estaban, sin duplicar por id.
+    */
     const INTERVALO_NUEVAS = 25000;
     const temporizador = setInterval(() => void this.revisarNuevas(), INTERVALO_NUEVAS);
 
-    // Al volver a la pestana (estaba oculta) se revisa enseguida, sin esperar al proximo intervalo.
+    // Con el evento visibilitychange, apenas la pestaña vuelve a estar visible hace un chequeo inmediato.
     const alCambiarVisibilidad = () => void this.revisarNuevas();
     document.addEventListener('visibilitychange', alCambiarVisibilidad);
 
@@ -116,10 +120,7 @@ export class Publicaciones implements OnInit {
     await this.cargar();
   }
 
-  // cargar(): pide una pagina al backend usando this.offset.
-  // - Con offset 0 reemplaza la lista (primera carga, cambio de orden o publicacion nueva).
-  // - Con offset > 0 agrega al final, sin repetir publicaciones que ya estan (por _id).
-  // Devuelve true si salio bien, para que cargarMas() sepa si debe seguir.
+  // cargar() Evita cargas simultáneas y publicaciones repetidas si el usuario cambia el orden mientras carga.
   private async cargar(): Promise<boolean> {
     const miSolicitud = ++this.solicitud;
     const esPrimeraPagina = this.offset === 0;
@@ -220,17 +221,18 @@ export class Publicaciones implements OnInit {
     }
   }
 
-  // reintentar(): lo usa el boton "Reintentar" que aparece solo despues de un error de carga.
+  /* 
+    reintentar(): lo usa el boton "Reintentar" que aparece solo si falla de carga.
+    Protección contra bucles: si el servidor devuelve solo repetidas.
+  */
   protected async reintentar(): Promise<void> {
     this.falloCarga.set(false);
     await this.cargarMas();
   }
 
-  // revisarCentinela(): el observador solo avisa cuando el centinela CAMBIA de estado.
-  // Si despues de cargar sigue a la vista (lista corta o pantalla alta), no avisaria de nuevo.
-  // Por eso se lo vuelve a enganchar: asi reporta su estado actual y puede pedir otra pagina.
-  // El setTimeout deja pasar un instante para que las tarjetas nuevas se dibujen y para que
-  // cargandoMas ya este en false cuando el observador vuelva a avisar.
+  /*
+   - revisarCentinela(): el observador solo avisa cuando el centinela CAMBIA de estado.
+  */
   private revisarCentinela(): void {
     setTimeout(() => {
       const el = this.centinela()?.nativeElement;

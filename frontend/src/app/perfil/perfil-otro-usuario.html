@@ -1,7 +1,7 @@
 <!--
-  Template de la pantalla de perfil de otro usuario. La estructura y las clases son las de Mi Perfil
-  (mi-perfil.html) para que se vean iguales. Diferencias: no muestra el correo (el backend no lo manda) y,
-  si el logueado es administrador, cada publicación tiene el botón "Dar de baja".
+  Template de la pantalla de perfil de otro usuario. Misma estructura visual que Mi Perfil pero sin correo. 
+  Muestra "No encontramos a este usuario si el backend responde 404".
+  Si el logueado es administrador, cada publicación tiene el botón "Dar de baja".
 -->
 <section class="pagina">
   <!-- @if (perfil(); as p): solo dibuja la tarjeta cuando ya llegaron los datos; "p" es el perfil. -->
@@ -56,7 +56,11 @@
               @for (comentario of comentarios()[publicacion._id ?? ''] ?? []; track comentario._id) {
                 <p class="texto-suave">💬 <strong>@{{ comentario.autor?.nombreUsuario ?? 'Usuario desconocido' }}</strong>: {{ comentario.mensaje }}</p>
               }
-              <!-- Acción de administrador: baja lógica de la publicación. Solo se dibuja si el logueado es admin. -->
+              <!-- 
+                Acción de administrador: baja lógica de la publicación. 
+                Cada publicación muestra un botón “Dar de baja” dentro de @if (esAdmin()).
+                Solo el administrador ve el boton
+              -->
               @if (esAdmin()) {
                 <div class="acciones-admin">
                   <button type="button" class="btn btn-borde" (click)="darDeBaja(publicacion)">Dar de baja</button>

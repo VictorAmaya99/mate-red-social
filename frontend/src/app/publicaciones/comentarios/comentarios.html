@@ -50,7 +50,8 @@
     @for (c of items(); track c._id) {
       <article class="card comentario">
         <header class="comentario-header">
-          <!-- Foto + nombre del autor: un unico enlace al perfil (/usuarios/:id).
+          <!-- para ir al perfil de otro usuarios con un click.
+               Foto + nombre del autor: un unico enlace al perfil (/usuarios/:id).
                Si no hay autor el valor es null y no se genera enlace. -->
           <a class="usuario enlace-autor" [routerLink]="c.autor?.id ? ['/usuarios', c.autor?.id] : null">
             <!-- Autor  foto si hay imagenPerfil, si no la inicial; nombre con ?? 'Usuario desconocido'. -->

@@ -33,10 +33,10 @@ export class PublicacionCard {
   // Ruta al detalle: /publicaciones/:id
   protected readonly rutaDetalle = computed(() => ['/publicaciones', this.publicacion()._id]);
 
-  // Ruta al perfil del autor: /usuarios/:id.
-  // Si la publicacion no tiene autor (por ejemplo, usuario eliminado) devuelve null:
-  // con routerLink null Angular no genera enlace, asi no se navega a un perfil que no existe.
-  // Si el autor es uno mismo igual se enlaza: la pantalla de perfil redirige a /perfil.
+  /* Ruta al perfil del autor: /usuarios/:id.
+    - Si la publicación no tiene autor devuelve null
+    - Si el autor es uno mismo redirige a perfil
+    */
   protected readonly rutaAutor = computed(() => {
     const id = this.publicacion().autor?.id;
     return id ? ['/usuarios', id] : null;

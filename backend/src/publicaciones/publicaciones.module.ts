@@ -26,10 +26,10 @@ import { PublicacionesService } from './publicaciones.service';
       { name: Publicacion.name, schema: PublicacionSchema },
       { name: Comentario.name, schema: ComentarioSchema },
       { name: Usuario.name, schema: UsuarioSchema },
-      // Sprint 5: EstadisticasService (de este módulo) lee estas dos colecciones para los gráficos nuevos,
-      // por eso también se registran acá y no solo en UsuariosModule.
-      { name: Ingreso.name, schema: IngresoSchema },
-      { name: Visita.name, schema: VisitaSchema },
+
+      // EstadisticasService de este módulo lee las dos colecciones para los gráficos nuevos, por eso también se registran acá y no solo en UsuariosModule.
+      { name: Ingreso.name, schema: IngresoSchema }, // nuevo: un documento por login exitoso
+      { name: Visita.name, schema: VisitaSchema }, // nuevo: un documento por visita a un perfil ajeno
     ]),
     UsuariosModule, //trae los providers que ese módulo exporta, en particular
   ],
@@ -42,3 +42,4 @@ import { PublicacionesService } from './publicaciones.service';
   exports: [PublicacionesService, ComentariosService],
 })
 export class PublicacionesModule {}
+

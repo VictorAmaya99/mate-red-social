@@ -1,19 +1,9 @@
 /*
-  Pantalla de perfil de OTRO usuario (Sprint 5), en la ruta /usuarios/:id.
+  Pantalla de perfil de OTRO usuario, en la ruta /usuarios/:id.
   Muestra sus datos públicos y sus últimas 3 publicaciones con los últimos comentarios de cada una.
   Se llega haciendo clic en el nombre o la foto de un autor.
-
-  Qué hace al abrirse:
-  - Lee el :id de la URL.
-  - Si el id es el del usuario logueado, redirige a /perfil (Mi Perfil). Así no se cuenta una visita a uno mismo.
-  - Si no, pide el perfil a PerfilesApi. Al pedirlo, el backend guarda una visita a ese perfil.
-  - Después pide las últimas 3 publicaciones del usuario y los comentarios de cada una (igual que Mi Perfil).
-  - Si el logueado es administrador, cada publicación tiene un botón "Dar de baja" (baja lógica).
-
-  Dónde se usa:
-  - Lo carga app.routes.ts con lazy loading en la ruta usuarios/:id.
-  - Usa perfiles-api.ts, publicaciones-api.ts y comentarios-api.ts para hablar con el backend.
-  - Comparte el CSS de mi-perfil.css para verse igual que Mi Perfil.
+  La visita se registra al abrir el pérfil. Si el perfil es el propio, redirige sin llamar al backend.
+   
 */
 
 import { HttpErrorResponse } from '@angular/common/http';
@@ -36,7 +26,6 @@ import { PerfilesApi } from './perfiles-api';
   selector: 'app-perfil-otro-usuario',
   imports: [RouterLink, FechaRelativa, Recortar, ImagenRota],
   templateUrl: 'perfil-otro-usuario.html',
-  // mi-perfil.css se reutiliza para que las dos pantallas se vean iguales; el segundo archivo tiene solo lo extra.
   styleUrls: ['mi-perfil.css', 'perfil-otro-usuario.css'],
 })
 export class PerfilOtroUsuario {
@@ -154,8 +143,7 @@ export class PerfilOtroUsuario {
   /*
     darDeBaja: acción de administrador sobre una publicación del usuario que se está mirando.
     Pide confirmación con un modal, llama al DELETE (baja lógica: la publicación y sus comentarios dejan de
-    estar disponibles) y vuelve a pedir las últimas 3 para que entre la siguiente.
-    Solo se recargan las publicaciones, NO el perfil: recargar el perfil sumaría una visita falsa.
+    estar disponibles) y vuelve a pedir las últimas 3 para que entre la siguiente.    
   */
   protected async darDeBaja(publicacion: Publicacion): Promise<void> {
     const id = publicacion._id;

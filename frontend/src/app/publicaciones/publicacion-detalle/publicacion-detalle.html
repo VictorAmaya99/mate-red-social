@@ -21,7 +21,8 @@
   <article class="card detalle">
     <header class="detalle-header">
       <!-- Foto + nombre del autor: un unico enlace al perfil (/usuarios/:id).
-           Si no hay autor el valor es null y no se genera enlace. -->
+           Si no hay autor el valor es null y no se genera enlace. 
+      -->
       <a class="usuario enlace-autor" [routerLink]="pub.autor?.id ? ['/usuarios', pub.autor?.id] : null">
         <!-- @if (pub.autor?.imagenPerfil; as foto): si el autor tiene foto, muestra <img> con esa URL ([src]="foto"). -->
         @if (pub.autor?.imagenPerfil; as foto) {
