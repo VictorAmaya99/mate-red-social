@@ -55,26 +55,36 @@ export class PublicacionesService {
     limit = 10,
     offset = 0,
     orden = 'fecha',
+    guardadasPor,
   }: {
     usuarioId?: string;
     limit?: number;
     offset?: number;
-    orden?: 'fecha' | 'likes';
+    orden?: 'fecha' | 'likes' | 'guardados';
+    guardadasPor?: string; // Sprint 6: si viene, solo publicaciones guardadas por ese usuario
   }) {
     const filtro: Record<string, unknown> = { activo: true }; //filtra solo las publicaciones activas
     if (usuarioId) filtro.usuarioId = usuarioId;
+    // Sprint 6: en Mongo { guardados: 'u1' } sobre un array significa "el array contiene u1".
+    if (guardadasPor) filtro.guardados = guardadasPor;
+
+    // Sprint 6: con aggregate se ordena por un contador calculado. Segun el orden pedido es la cantidad de
+    // likes o la de guardados (el desempate sigue siendo la fecha, mas nueva primero).
+    const campoOrden = orden === 'guardados' ? 'cantidadGuardados' : 'cantidadLikes';
 
     const publicaciones =
-      orden === 'likes'
+      orden === 'likes' || orden === 'guardados'
         ? await this.publicacionModel
             .aggregate([
               { $match: filtro },
               {
                 $addFields: {
                   cantidadLikes: { $size: { $ifNull: ['$likes', []] } },
+                  // $ifNull: las publicaciones viejas no tienen el campo guardados; cuentan como 0.
+                  cantidadGuardados: { $size: { $ifNull: ['$guardados', []] } },
                 },
               },
-              { $sort: { cantidadLikes: -1, createdAt: -1 } },
+              { $sort: { [campoOrden]: -1, createdAt: -1 } },
               { $skip: Number(offset) },
               { $limit: Number(limit) },
             ])

@@ -33,12 +33,18 @@ export class PublicacionesController {
   }
 
   @Get()
-  listar(@Query() query: ListarPublicacionesDto) {
+  // Sprint 6: se agrega @Req para saber quien pide "mis guardadas" (el id sale del token, no de un parametro).
+  listar(
+    @Query() query: ListarPublicacionesDto,
+    @Req() req: RequestAutenticado,
+  ) {
     return this.publicacionesService.listar({
       usuarioId: query.usuarioId,
       limit: query.limit ?? 10,
       offset: query.offset ?? 0,
       orden: query.orden ?? 'fecha',
+      // guardadas=true: se filtra por el usuario logueado. Nadie puede pedir los guardados de otro.
+      guardadasPor: query.guardadas ? req.user.id : undefined,
     });
   }
 
