@@ -8,6 +8,7 @@ import { Comentarios } from '../comentarios/comentarios';
 import { PublicacionesApi } from '../publicaciones-api';
 import { ModalService } from '../../core/modal-service';
 import { SesionService } from '../../core/sesion-service';
+import { CompartirService } from '../../core/compartir-service';
 
 @Component({
   selector: 'app-publicacion-detalle',
@@ -20,6 +21,8 @@ export class PublicacionDetalle {
   // Sprint 6: el modal muestra los errores de guardar (sin alert) y la sesion dice quien es el usuario logueado.
   private readonly modal = inject(ModalService);
   private readonly sesion = inject(SesionService);
+  // Sprint 6: abre el modal global de Compartir.
+  private readonly compartirService = inject(CompartirService);
 
   // id = input.required<string>(): el :id de la ruta publicaciones/:id llega como input gracias a withComponentInputBinding(). Es un signal: se lee con this.id(). required obliga a que siempre exista.
   readonly id = input.required<string>();
@@ -62,6 +65,12 @@ export class PublicacionDetalle {
     } finally {
       this.cargando.set(false);
     }
+  }
+
+  // Sprint 6: Compartir abre el modal global para elegir a que usuario se le comparte la publicacion mostrada.
+  protected compartir(): void {
+    const pub = this.publicacion();
+    if (pub) this.compartirService.abrir(pub);
   }
 
   // Sprint 6: Guardar o Quitar segun el estado actual. El backend devuelve la publicacion actualizada y se

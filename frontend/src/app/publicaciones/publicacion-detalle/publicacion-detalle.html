@@ -54,6 +54,9 @@
       {{ guardada() ? '★ Guardada (quitar)' : '☆ Guardar' }}
       ({{ pub.guardados?.length ?? 0 }})
     </button>
+
+    <!-- Sprint 6: abre el modal para elegir a que usuario se le comparte esta publicacion. -->
+    <button type="button" class="btn btn-borde" (click)="compartir()">Compartir</button>
   </article>
 
   <!-- <app-comentarios [publicacionId]="id()" />: inserta el componente de comentarios y le pasa el id de la publicación. Es el vínculo entre el detalle y los comentarios. -->

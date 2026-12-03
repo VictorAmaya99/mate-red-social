@@ -7,8 +7,9 @@
   - El .html usa rutaDetalle y formatDate.
 */
 
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CompartirService } from '../../core/compartir-service';
 import { Publicacion } from '../../core/publicacion';
 import { FechaRelativa } from '../../shared/pipes/fecha-relativa';
 import { ImagenRota } from '../../shared/directivas/imagen-rota';
@@ -34,6 +35,11 @@ export class PublicacionCard {
   readonly toggleLike = output<Publicacion>();
   // Sprint 6: Guardar / Quitar de guardados. Igual que toggleLike: la tarjeta solo avisa, el padre llama al backend.
   readonly toggleGuardar = output<Publicacion>();
+
+  // Sprint 6: Compartir abre el modal global para elegir a quien se le comparte. Abrir un modal es solo interfaz
+  // (no llama al backend), por eso la tarjeta lo hace directo en vez de avisar al padre.
+  private readonly compartirService = inject(CompartirService);
+  protected readonly compartir = () => this.compartirService.abrir(this.publicacion());
 
   // Ruta al detalle: /publicaciones/:id
   protected readonly rutaDetalle = computed(() => ['/publicaciones', this.publicacion()._id]);
