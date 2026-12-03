@@ -11,5 +11,7 @@ export interface Publicacion {
   createdAt?: string;
   updatedAt?: string;
   likes?: Array<{ userId: string; createdAt: string }>;
+  // Sprint 6: ids de los usuarios que guardaron la publicacion. "Guardada por mi" = guardados.includes(miId).
+  guardados?: string[];
   comentarios?: Array<{ autor: string; mensaje: string; createdAt: string }>;
 }

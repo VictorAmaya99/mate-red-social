@@ -9,6 +9,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs'; // convierte el Observable de HttpClient en una Promise para usar await
 import { environment } from '../../environments/environment';
+import { Autor } from '../core/autor';
 import { PerfilPublico } from '../core/perfil-publico';
 
 @Injectable({ providedIn: 'root' }) // un solo servicio compartido para toda la app
@@ -24,5 +25,13 @@ export class PerfilesApi {
   */
   obtener(id: string): Promise<PerfilPublico> {
     return firstValueFrom(this.http.get<PerfilPublico>(`${this.url}/${id}`));
+  }
+
+  /*
+    Sprint 6 - listarUsuarios(): GET /perfiles. Lista de usuarios habilitados (sin quien pide), por orden alfabetico,
+    solo con datos publicos. La usa el modal de Compartir para elegir a quien se le comparte.
+  */
+  listarUsuarios(): Promise<Autor[]> {
+    return firstValueFrom(this.http.get<Autor[]>(this.url));
   }
 }
