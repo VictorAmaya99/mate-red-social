@@ -15,12 +15,19 @@ import { AuthGuard } from '@nestjs/passport';
 import type { RequestAutenticado } from '../autenticacion/request-autenticado';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
 import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto';
+import { CompartidosService } from './compartidos.service'; // Sprint 6: logica de compartir
+import { CompartirPublicacionDto } from './dto/compartir-publicacion.dto';
+import { ListarCompartidasDto } from './dto/listar-compartidas.dto';
 import { PublicacionesService } from './publicaciones.service';
 
 @Controller('publicaciones')
 @UseGuards(AuthGuard('jwt'))
 export class PublicacionesController {
-  constructor(private readonly publicacionesService: PublicacionesService) {}
+  constructor(
+    private readonly publicacionesService: PublicacionesService,
+    // Sprint 6: logica de compartir y de listar las publicaciones compartidas conmigo.
+    private readonly compartidosService: CompartidosService,
+  ) {}
 
   @Post()
   crear(@Body() dto: CrearPublicacionDto, @Req() req: RequestAutenticado) {
@@ -46,6 +53,20 @@ export class PublicacionesController {
       // guardadas=true: se filtra por el usuario logueado. Nadie puede pedir los guardados de otro.
       guardadasPor: query.guardadas ? req.user.id : undefined,
     });
+  }
+
+  // Sprint 6 - GET /publicaciones/compartidas: las publicaciones que otros le compartieron al usuario del token,
+  // con quien las compartio. DEBE ir antes de @Get(':id') (ver comentario arriba). Paginado con limit y offset.
+  @Get('compartidas')
+  compartidas(
+    @Query() query: ListarCompartidasDto,
+    @Req() req: RequestAutenticado,
+  ) {
+    return this.compartidosService.listarCompartidas(
+      req.user.id,
+      query.limit ?? 10,
+      query.offset ?? 0,
+    );
   }
 
   @Get(':id')
@@ -80,5 +101,16 @@ export class PublicacionesController {
   @HttpCode(HttpStatus.OK)
   quitarGuardado(@Param('id') id: string, @Req() req: RequestAutenticado) {
     return this.publicacionesService.quitarGuardado(id, req.user.id);
+  }
+
+  // Sprint 6 - POST /publicaciones/:id/compartir: el usuario del token le comparte la publicacion a otro usuario
+  // (destinatarioId viene en el body). 201 al crear; 400, 404 y 409 los resuelve CompartidosService.
+  @Post(':id/compartir')
+  compartir(
+    @Param('id') id: string,
+    @Body() dto: CompartirPublicacionDto,
+    @Req() req: RequestAutenticado,
+  ) {
+    return this.compartidosService.compartir(id, req.user.id, dto.destinatarioId);
   }
 }

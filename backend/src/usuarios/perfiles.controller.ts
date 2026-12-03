@@ -27,4 +27,15 @@ export class PerfilesController {
   perfil(@Param('id') id: string, @Req() req: RequestAutenticado) {
     return this.usuarios.perfilPublico(id, req.user.id);
   }
+
+  /*
+    Sprint 6 - GET /perfiles: lista de usuarios habilitados (sin quien pide) para elegir a quien compartirle una
+    publicacion. Va en este controller y no en UsuariosController porque ese es solo para administradores y esto lo
+    necesita cualquier usuario logueado. Devuelve solo datos publicos (sin correo ni password).
+    No choca con GET /perfiles/:id: son rutas distintas (la otra exige un segmento mas).
+  */
+  @Get()
+  listar(@Req() req: RequestAutenticado) {
+    return this.usuarios.listarParaCompartir(req.user.id);
+  }
 }

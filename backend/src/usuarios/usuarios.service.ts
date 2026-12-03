@@ -202,4 +202,36 @@ export class UsuariosService {
       ]),
     );
   }
+
+  /*
+    Sprint 6 - listarParaCompartir(excluirId): la lista de usuarios entre los que se puede elegir a quien compartirle
+    una publicacion. Cualquier usuario logueado la puede pedir (GET /perfiles), por eso devuelve SOLO datos publicos
+    (id, nombreUsuario, nombre, apellido, imagenPerfil): nunca correo ni password.
+    - Solo habilitados. Se usa { $ne: false } y no { habilitado: true } para no dejar afuera a usuarios viejos que
+      todavia no tienen el campo.
+    - Se excluye a quien pide (no tiene sentido compartirse algo a uno mismo). El id se valida antes: un id mal
+      formado en un filtro _id haria fallar la consulta.
+    - Orden alfabetico por nombre de usuario, para que el selector sea facil de recorrer.
+  */
+  async listarParaCompartir(excluirId: string): Promise<Autor[]> {
+    const filtro: Record<string, unknown> = { habilitado: { $ne: false } };
+    if (Types.ObjectId.isValid(excluirId)) {
+      filtro._id = { $ne: excluirId };
+    }
+
+    const usuarios = await this.usuarioModel
+      .find(filtro)
+      .select('nombreUsuario nombre apellido imagenPerfil')
+      .sort({ nombreUsuario: 1 })
+      .lean()
+      .exec();
+
+    return usuarios.map((u) => ({
+      id: u._id.toString(),
+      nombreUsuario: u.nombreUsuario,
+      nombre: u.nombre,
+      apellido: u.apellido,
+      imagenPerfil: u.imagenPerfil ?? null,
+    }));
+  }
 }
