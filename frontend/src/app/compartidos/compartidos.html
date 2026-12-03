@@ -1,0 +1,66 @@
+<!--
+  Sprint 6 - Template de la pantalla Compartidos. Cada item muestra QUIEN compartio la publicacion ("Compartido por")
+  y, debajo, la tarjeta de siempre. Usa lo declarado en compartidos.ts.
+  Ojo: en un template de Angular la arroba se escribe &#64; (sola empezaria un bloque de control).
+-->
+<section class="pagina">
+  <header class="encabezado">
+    <h1>Compartidos</h1>
+    <p class="texto-suave">Las publicaciones que otros usuarios compartieron con vos.</p>
+  </header>
+
+  @if (cargando() && items().length === 0) {
+    <div class="card vacio">
+      <p class="texto-suave">Cargando tus compartidos...</p>
+    </div>
+  } @else if (items().length === 0) {
+    <div class="card vacio">
+      <div class="icono" aria-hidden="true">📨</div>
+      <h2>Todavía nadie te compartió publicaciones</h2>
+      <p class="texto-suave">Cuando alguien te comparta una, la vas a ver acá junto con su nombre.</p>
+      <a class="btn btn-borde" routerLink="/publicaciones">Ir a las publicaciones</a>
+    </div>
+  } @else {
+    <div class="lista">
+      @for (item of items(); track item._id) {
+        <div class="item">
+          <!-- Quien la compartio: enlace a su perfil (si el usuario ya no existe, el backend manda null). -->
+          <p class="compartido-por">
+            Compartido por
+            @if (item.compartidoPor; as quien) {
+              <a [routerLink]="['/usuarios', quien.id]">&#64;{{ quien.nombreUsuario }}</a>
+            } @else {
+              <strong>un usuario que ya no existe</strong>
+            }
+            · {{ item.compartidoAt | fechaRelativa }}
+          </p>
+
+          <app-publicacion-card
+            [publicacion]="item.publicacion"
+            [yaLeDioLike]="yaLeDioLike(item.publicacion)"
+            [guardada]="yaGuardada(item.publicacion)"
+            (toggleLike)="toggleLike($event)"
+            (toggleGuardar)="toggleGuardar($event)"
+          />
+        </div>
+      }
+    </div>
+
+    <!-- Centinela del scroll infinito: solo se dibuja si quedan compartidos por traer. -->
+    @if (hayMas()) {
+      <div #centinela class="centinela" aria-hidden="true">
+        @if (cargandoMas()) {
+          <p class="texto-suave">Cargando más compartidos...</p>
+        }
+      </div>
+    }
+
+    @if (falloCarga()) {
+      <div class="acciones">
+        <button class="btn btn-borde" type="button" (click)="reintentar()">Reintentar</button>
+      </div>
+    } @else if (!hayMas()) {
+      <p class="texto-suave fin-lista">Llegaste al final: ya viste todo lo que te compartieron.</p>
+    }
+  }
+</section>

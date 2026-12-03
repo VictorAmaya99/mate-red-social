@@ -52,6 +52,12 @@ export const routes: Routes = [
         loadComponent: () => import('./guardados/guardados').then((m) => m.Guardados),
       },
       {
+        // Sprint 6: pantalla Compartidos (las publicaciones que otros usuarios le compartieron al usuario logueado).
+        path: 'compartidos',
+        canActivate: [authGuard],
+        loadComponent: () => import('./compartidos/compartidos').then((m) => m.Compartidos),
+      },
+      {
         path: 'perfil',
         canActivate: [authGuard],
         loadComponent: () => import('./perfil/mi-perfil').then((m) => m.MiPerfil),
