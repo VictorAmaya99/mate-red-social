@@ -50,7 +50,8 @@ export class Publicaciones implements OnInit {
 
   private offset = 0;
   private readonly limit = 10;
-  protected orden: 'fecha' | 'likes' = 'fecha';
+  // Sprint 6: se suman 'guardados' (mas guardadas) y 'compartidos' (mas compartidas) a los ordenes por fecha y me gusta.
+  protected orden: 'fecha' | 'likes' | 'guardados' | 'compartidos' = 'fecha';
 
   // ===== Scroll infinito =====
   // agotado: pasa a true cuando el servidor ya no trae publicaciones nuevas. Evita pedir para siempre.
