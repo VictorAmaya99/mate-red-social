@@ -1,10 +1,13 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Publicacion } from '../../core/publicacion';
 import { FechaRelativa } from '../../shared/pipes/fecha-relativa';
 import { ImagenRota } from '../../shared/directivas/imagen-rota';
 import { Comentarios } from '../comentarios/comentarios';
 import { PublicacionesApi } from '../publicaciones-api';
+import { ModalService } from '../../core/modal-service';
+import { SesionService } from '../../core/sesion-service';
 
 @Component({
   selector: 'app-publicacion-detalle',
@@ -14,6 +17,9 @@ import { PublicacionesApi } from '../publicaciones-api';
 })
 export class PublicacionDetalle {
   private readonly api = inject(PublicacionesApi);
+  // Sprint 6: el modal muestra los errores de guardar (sin alert) y la sesion dice quien es el usuario logueado.
+  private readonly modal = inject(ModalService);
+  private readonly sesion = inject(SesionService);
 
   // id = input.required<string>(): el :id de la ruta publicaciones/:id llega como input gracias a withComponentInputBinding(). Es un signal: se lee con this.id(). required obliga a que siempre exista.
   readonly id = input.required<string>();
@@ -21,6 +27,15 @@ export class PublicacionDetalle {
   protected readonly publicacion = signal<Publicacion | null>(null); // publicacion = signal<Publicacion | null>(null): la publicación cargada, o null si todavía no hay o falló.
   protected readonly cargando = signal(true); // cargando = signal(true): arranca en true para mostrar un estado de carga.
   protected readonly error = signal<string | null>(null); //error = signal<string | null>(null): mensaje si no se encuentra la publicación.
+
+  // Sprint 6: guardando evita el doble clic mientras se espera al backend (el segundo clic daria 409).
+  protected readonly guardando = signal(false);
+
+  // Sprint 6: true si el usuario logueado guardo esta publicacion (su id esta en publicacion.guardados).
+  protected readonly guardada = computed(() => {
+    const userId = this.sesion.usuarioId();
+    return !!userId && !!this.publicacion()?.guardados?.includes(userId);
+  });
 
   constructor() {
     // effect(() => { void this.cargar(this.id()) }): lee this.id() dentro del effect, así que se vuelve a ejecutar cada vez que cambia el id. Si navegás de una publicación a otra con el mismo componente, recarga sola. El void indica que no se espera la promesa.
@@ -46,6 +61,29 @@ export class PublicacionDetalle {
       this.error.set('No pudimos encontrar esta publicación. Puede que haya sido eliminada.');
     } finally {
       this.cargando.set(false);
+    }
+  }
+
+  // Sprint 6: Guardar o Quitar segun el estado actual. El backend devuelve la publicacion actualizada y se
+  // reemplaza la que se muestra. El 401 lo maneja el interceptor; el resto de los errores salen en un modal.
+  protected async toggleGuardar(): Promise<void> {
+    const id = this.publicacion()?._id;
+    if (!id || this.guardando()) return;
+
+    this.guardando.set(true);
+    try {
+      this.publicacion.set(
+        this.guardada() ? await this.api.quitarGuardado(id) : await this.api.guardar(id),
+      );
+    } catch (err) {
+      if (err instanceof HttpErrorResponse && err.status === 401) return;
+      const detalle = err instanceof HttpErrorResponse ? err.error?.message : null;
+      await this.modal.error(
+        'No pudimos actualizar tus guardados',
+        typeof detalle === 'string' ? detalle : 'Intentá de nuevo en unos segundos.',
+      );
+    } finally {
+      this.guardando.set(false);
     }
   }
 }

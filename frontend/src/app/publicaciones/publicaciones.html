@@ -79,8 +79,10 @@
           [esPropia]="esPropia(publicacion)"
           [etiquetaEliminar]="etiquetaEliminar(publicacion)"
           [yaLeDioLike]="yaLeDioLike(publicacion)"
+          [guardada]="yaGuardada(publicacion)"
           (eliminar)="eliminar($event)"
           (toggleLike)="toggleLike($event)"
+          (toggleGuardar)="toggleGuardar($event)"
         />
       }
     </div>

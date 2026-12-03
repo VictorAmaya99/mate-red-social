@@ -48,6 +48,12 @@
 
     <!-- {{ pub.likes?.length ?? 0 }} me gusta: cantidad de me gusta, o 0 si no hay array. -->
     <p class="likes">{{ pub.likes?.length ?? 0 }} me gusta</p>
+
+    <!-- Sprint 6: boton Guardar / Quitar. La etiqueta indica si esta guardada o no; el numero es la cantidad de usuarios que la guardaron. -->
+    <button type="button" class="btn btn-borde" [disabled]="guardando()" [attr.aria-pressed]="guardada()" (click)="toggleGuardar()">
+      {{ guardada() ? '★ Guardada (quitar)' : '☆ Guardar' }}
+      ({{ pub.guardados?.length ?? 0 }})
+    </button>
   </article>
 
   <!-- <app-comentarios [publicacionId]="id()" />: inserta el componente de comentarios y le pasa el id de la publicación. Es el vínculo entre el detalle y los comentarios. -->

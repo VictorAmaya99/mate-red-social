@@ -27,8 +27,13 @@ export class PublicacionCard {
   
   readonly yaLeDioLike = input(false);
 
+  // Sprint 6: true si el usuario logueado ya guardo esta publicacion (lo calcula el padre, igual que yaLeDioLike).
+  readonly guardada = input(false);
+
   readonly eliminar = output<Publicacion>(); //eliminar = output<Publicacion>() y toggleLike = output<Publicacion>(): eventos hacia el padre. La tarjeta no elimina ni da like por su cuenta: emite la publicación y publicaciones.ts decide qué hacer.
   readonly toggleLike = output<Publicacion>();
+  // Sprint 6: Guardar / Quitar de guardados. Igual que toggleLike: la tarjeta solo avisa, el padre llama al backend.
+  readonly toggleGuardar = output<Publicacion>();
 
   // Ruta al detalle: /publicaciones/:id
   protected readonly rutaDetalle = computed(() => ['/publicaciones', this.publicacion()._id]);

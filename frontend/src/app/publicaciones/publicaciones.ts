@@ -316,6 +316,31 @@ export class Publicaciones implements OnInit {
     }
   }
 
+  // Sprint 6: true si el usuario logueado guardo la publicacion (su id esta en publicacion.guardados).
+  protected yaGuardada(publicacion: Publicacion): boolean {
+    const userId = this.sesion.usuarioId();
+    return !!userId && !!publicacion.guardados?.includes(userId);
+  }
+
+  // Sprint 6: Guardar o Quitar segun el estado actual. Mismo patron que toggleLike: el backend devuelve la
+  // publicacion actualizada (con guardados) y se reemplaza en la lista. Los errores (409, 404...) salen en un modal.
+  protected async toggleGuardar(publicacion: Publicacion): Promise<void> {
+    const id = publicacion._id;
+    const userId = this.sesion.usuarioId();
+    if (!id || !userId) return;
+
+    try {
+      const actualizada = this.yaGuardada(publicacion)
+        ? await this.api.quitarGuardado(id)
+        : await this.api.guardar(id);
+      this.publicaciones.update((lista) =>
+        lista.map((item) => (item._id === id ? actualizada : item)),
+      );
+    } catch (err) {
+      await this.mostrarError(err, 'No pudimos actualizar tus guardados');
+    }
+  }
+
   // Puede eliminar: el creador si la publicación es propia o un administrador a traves del botón "Dar de baja" a cualquier publicación
   protected esPropia(publicacion: Publicacion): boolean {
     const u = this.usuario();
