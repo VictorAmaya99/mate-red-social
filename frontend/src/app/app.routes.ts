@@ -46,6 +46,12 @@ export const routes: Routes = [
           ),
       },
       {
+        // Sprint 6: pantalla Guardados (las publicaciones que guardo el usuario logueado).
+        path: 'guardados',
+        canActivate: [authGuard],
+        loadComponent: () => import('./guardados/guardados').then((m) => m.Guardados),
+      },
+      {
         path: 'perfil',
         canActivate: [authGuard],
         loadComponent: () => import('./perfil/mi-perfil').then((m) => m.MiPerfil),

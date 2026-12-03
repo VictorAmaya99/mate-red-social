@@ -1,0 +1,64 @@
+<!--
+  Sprint 6 - Template de la pantalla Guardados. Reusa la tarjeta de publicacion; el boton "Guardada (quitar)" de la
+  tarjeta saca la publicacion de la lista. Usa lo declarado en guardados.ts.
+-->
+<section class="pagina">
+  <header class="encabezado">
+    <h1>Guardados</h1>
+    <p class="texto-suave">Las publicaciones que guardaste, para volver a verlas cuando quieras.</p>
+  </header>
+
+  <div class="ordenamiento">
+    <label>
+      Ordenar por
+      <select [(ngModel)]="orden" (ngModelChange)="cambiarOrden()" name="orden">
+        <option value="fecha">Fecha</option>
+        <option value="likes">Me gusta</option>
+        <option value="guardados">Más guardadas</option>
+        <option value="compartidos">Más compartidas</option>
+      </select>
+    </label>
+  </div>
+
+  @if (cargando() && publicaciones().length === 0) {
+    <div class="card vacio">
+      <p class="texto-suave">Cargando tus guardados...</p>
+    </div>
+  } @else if (publicaciones().length === 0) {
+    <div class="card vacio">
+      <div class="icono" aria-hidden="true">🔖</div>
+      <h2>Todavía no guardaste publicaciones</h2>
+      <p class="texto-suave">Tocá “Guardar” en una publicación y la vas a encontrar acá.</p>
+      <a class="btn btn-borde" routerLink="/publicaciones">Ir a las publicaciones</a>
+    </div>
+  } @else {
+    <div class="lista">
+      @for (publicacion of publicaciones(); track publicacion._id || publicacion.titulo) {
+        <app-publicacion-card
+          [publicacion]="publicacion"
+          [yaLeDioLike]="yaLeDioLike(publicacion)"
+          [guardada]="yaGuardada(publicacion)"
+          (toggleLike)="toggleLike($event)"
+          (toggleGuardar)="toggleGuardar($event)"
+        />
+      }
+    </div>
+
+    <!-- Centinela del scroll infinito: solo se dibuja si quedan publicaciones por traer. -->
+    @if (hayMas()) {
+      <div #centinela class="centinela" aria-hidden="true">
+        @if (cargandoMas()) {
+          <p class="texto-suave">Cargando más guardados...</p>
+        }
+      </div>
+    }
+
+    @if (falloCarga()) {
+      <div class="acciones">
+        <button class="btn btn-borde" type="button" (click)="reintentar()">Reintentar</button>
+      </div>
+    } @else if (!hayMas()) {
+      <p class="texto-suave fin-lista">Llegaste al final: ya viste todos tus guardados.</p>
+    }
+  }
+</section>

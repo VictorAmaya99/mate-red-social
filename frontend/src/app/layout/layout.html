@@ -24,6 +24,14 @@
         </svg>
         <span>Mi Perfil</span>
       </a>
+      <!-- Sprint 6: acceso a la pantalla Guardados. -->
+      <a class="item" routerLink="/guardados" routerLinkActive="activo">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" />
+        </svg>
+        <span>Guardados</span>
+      </a>
       <a *appSoloAdmin class="item" routerLink="/dashboard/usuarios" routerLinkActive="activo">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -77,6 +85,7 @@
   <nav class="barra-inferior" aria-label="Navegación principal">
     <a routerLink="/publicaciones" routerLinkActive="activo">Inicio</a>
     <a routerLink="/perfil" routerLinkActive="activo">Mi Perfil</a>
+    <a routerLink="/guardados" routerLinkActive="activo">Guardados</a>
     <a *appSoloAdmin routerLink="/dashboard/usuarios" routerLinkActive="activo">Usuarios</a>
     <a *appSoloAdmin routerLink="/dashboard/estadisticas" routerLinkActive="activo">Estadísticas</a>
     @if (sesion.logueado()) {
