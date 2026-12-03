@@ -29,10 +29,11 @@ export class ListarPublicacionesDto {
 
   @IsOptional()
   // Sprint 6: se suma el orden "guardados" (mas guardadas primero).
-  @IsIn(['fecha', 'likes', 'guardados'], {
-    message: 'orden debe ser fecha, likes o guardados',
+  @IsIn(['fecha', 'likes', 'guardados', 'compartidos'], {
+    message: 'orden debe ser fecha, likes, guardados o compartidos',
   })
-  orden?: 'fecha' | 'likes' | 'guardados';
+  // Sprint 6: se suma el orden "compartidos" (mas veces compartidas primero).
+  orden?: 'fecha' | 'likes' | 'guardados' | 'compartidos';
 
   // Sprint 6: guardadas=true devuelve solo las publicaciones que guardó el usuario del token.
   // Por query string llega el TEXTO 'true' o 'false'; @Transform lo convierte a booleano de verdad

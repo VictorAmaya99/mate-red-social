@@ -60,7 +60,7 @@ export class PublicacionesService {
     usuarioId?: string;
     limit?: number;
     offset?: number;
-    orden?: 'fecha' | 'likes' | 'guardados';
+    orden?: 'fecha' | 'likes' | 'guardados' | 'compartidos';
     guardadasPor?: string; // Sprint 6: si viene, solo publicaciones guardadas por ese usuario
   }) {
     const filtro: Record<string, unknown> = { activo: true }; //filtra solo las publicaciones activas
@@ -73,7 +73,22 @@ export class PublicacionesService {
     const campoOrden = orden === 'guardados' ? 'cantidadGuardados' : 'cantidadLikes';
 
     const publicaciones =
-      orden === 'likes' || orden === 'guardados'
+      // Sprint 6 - orden "compartidos": se cuentan los documentos de la coleccion "compartidos" de cada publicacion.
+      // El nombre "compartidos" es fijo (lo define el schema Compartido), por eso se puede escribir a mano en el $lookup.
+      orden === 'compartidos'
+        ? await this.publicacionModel
+            .aggregate([
+              { $match: filtro },
+              { $lookup: { from: 'compartidos', localField: '_id', foreignField: 'publicacionId', as: '_compartidos' } },
+              { $addFields: { cantidadCompartidas: { $size: '$_compartidos' } } },
+              // Se quita el array auxiliar: traeria quien le compartio a quien y no debe salir en la respuesta.
+              { $project: { _compartidos: 0 } },
+              { $sort: { cantidadCompartidas: -1, createdAt: -1 } },
+              { $skip: Number(offset) },
+              { $limit: Number(limit) },
+            ])
+            .exec()
+        : orden === 'likes' || orden === 'guardados'
         ? await this.publicacionModel
             .aggregate([
               { $match: filtro },

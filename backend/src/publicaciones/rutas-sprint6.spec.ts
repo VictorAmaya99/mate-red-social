@@ -182,6 +182,18 @@ describe('Rutas del Sprint 6 (HTTP)', () => {
       expect(publicaciones.listar.mock.calls[0][0].orden).toBe('guardados');
       expect(mal.status).toBe(400);
     });
+
+    // Sprint 6: el orden "compartidos" tambien pasa la validacion y llega al service sin cambios.
+    it('acepta orden=compartidos y un orden desconocido sigue dando 400', async () => {
+      const ok = await request(app.getHttpServer()).get('/publicaciones?orden=compartidos');
+      const mal = await request(app.getHttpServer()).get('/publicaciones?orden=xx');
+
+      expect(ok.status).toBe(200);
+      expect(publicaciones.listar.mock.calls[0][0].orden).toBe('compartidos');
+      expect(mal.status).toBe(400);
+      // El 400 corta antes de llegar al service: solo se llamo una vez (la del orden valido).
+      expect(publicaciones.listar).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('perfiles', () => {
