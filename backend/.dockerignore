@@ -1,0 +1,11 @@
+# Dependencias locales: la imagen las instala por su cuenta.
+node_modules
+# Salida de compilacion local: la imagen compila de nuevo.
+dist
+# Secretos: nunca deben viajar a la imagen.
+.env
+.env.*
+# Residuos de pruebas, git y logs.
+coverage
+.git
+npm-debug.log*
