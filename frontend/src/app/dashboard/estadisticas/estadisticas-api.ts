@@ -24,14 +24,14 @@ export interface ComentariosPorPublicacion {
   cantidad: number;
 }
 
-// Sprint 5: forma de GET /estadisticas/ingresos-por-usuario. Cuántas veces ingresó (login) cada usuario.
+// forma de GET /estadisticas/ingresos-por-usuario. Cuántas veces ingresó (login) cada usuario.
 export interface IngresosPorUsuario {
   usuarioId: string;
   nombreUsuario: string;
   cantidad: number;
 }
 
-// Sprint 5: forma de GET /estadisticas/visitas-a-mi-perfil y /likes-por-dia. Una cantidad por cada día del lapso.
+// forma de GET /estadisticas/visitas-a-mi-perfil y /likes-por-dia. Una cantidad por cada día del lapso.
 export interface CantidadPorDia {
   fecha: string; // AAAA-MM-DD
   cantidad: number;
@@ -70,7 +70,7 @@ export class EstadisticasApi {
     return new HttpParams().set('desde', desde).set('hasta', hasta);
   }
 
-  // Sprint 5: GET /estadisticas/ingresos-por-usuario. Cantidad de ingresos (logins) por usuario en el lapso.
+  // GET /estadisticas/ingresos-por-usuario. Cantidad de ingresos (logins) por usuario en el lapso.
   ingresosPorUsuario(desde: string, hasta: string): Promise<IngresosPorUsuario[]> {
     return firstValueFrom(
       this.http.get<IngresosPorUsuario[]>(`${this.url}/ingresos-por-usuario`, {
@@ -79,8 +79,8 @@ export class EstadisticasApi {
     );
   }
 
-  // Sprint 5: GET /estadisticas/visitas-a-mi-perfil. Visitas por día al perfil del admin logueado (el backend
-  // toma el id del token, por eso acá no se manda ningún id).
+  // GET /estadisticas/visitas-a-mi-perfil. Visitas por día al perfil (el backend toma el id del token, por eso acá no se manda ningún id).
+  // El pedido del gráfico.
   visitasAMiPerfil(desde: string, hasta: string): Promise<CantidadPorDia[]> {
     return firstValueFrom(
       this.http.get<CantidadPorDia[]>(`${this.url}/visitas-a-mi-perfil`, {
@@ -89,7 +89,9 @@ export class EstadisticasApi {
     );
   }
 
-  // Sprint 5: GET /estadisticas/likes-por-dia. Cantidad de me gusta otorgados por día en el lapso.
+  // GET /estadisticas/likes-por-dia. Cantidad de me gusta otorgados por día en el lapso.
+  // Usa la interface cantidad por día.
+  // El pedido al gráfico
   likesPorDia(desde: string, hasta: string): Promise<CantidadPorDia[]> {
     return firstValueFrom(
       this.http.get<CantidadPorDia[]>(`${this.url}/likes-por-dia`, {

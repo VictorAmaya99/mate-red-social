@@ -1,0 +1,29 @@
+/* Sprint 6 - Estilos de la pantalla Guardados (mismas variables que el listado de publicaciones). */
+.pagina { max-width: 52rem; margin: 0 auto; padding: var(--esp-6) 0; }
+.encabezado { margin-bottom: var(--esp-5); }
+.ordenamiento { margin: var(--esp-4) 0; }
+h1 { font-size: var(--texto-xl); }
+label { display: grid; gap: var(--esp-2); font-weight: 700; }
+.lista { display: grid; gap: var(--esp-4); }
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-7) var(--esp-5);
+  text-align: center;
+}
+.icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--color-fondo-suave);
+  font-size: var(--texto-xl);
+}
+.acciones { display: flex; justify-content: center; margin-top: var(--esp-5); }
+/* centinela: zona invisible al final de la lista que vigila el IntersectionObserver. */
+.centinela { min-height: 1px; padding: var(--esp-4) 0; text-align: center; }
+.fin-lista { text-align: center; margin-top: var(--esp-5); }

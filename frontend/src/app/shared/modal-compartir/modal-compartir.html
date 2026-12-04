@@ -1,0 +1,66 @@
+<!--
+  Sprint 6 - Template del modal de Compartir. Se muestra solo si hay una publicacion para compartir
+  (CompartirService.publicacion() distinta de null). Usa lo declarado en modal-compartir.ts.
+-->
+@if (servicio.publicacion(); as pub) {
+  <!-- Fondo oscuro: tocar afuera cierra. La ventana frena el click para no cerrarse al tocar adentro. -->
+  <div class="fondo" (click)="cerrar()">
+    <div
+      class="ventana"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="compartir-titulo"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="compartir-titulo">Compartir publicación</h2>
+      <p class="mensaje">Elegí a quién le querés compartir “{{ pub.titulo }}”.</p>
+
+      <input
+        #caja
+        class="buscador"
+        type="search"
+        placeholder="Buscar usuario..."
+        aria-label="Buscar usuario"
+        (input)="busqueda.set(caja.value)"
+      />
+
+      @if (cargando()) {
+        <p class="texto-suave estado">Cargando usuarios...</p>
+      } @else if (errorCarga()) {
+        <div class="estado">
+          <p class="texto-suave">No pudimos cargar la lista de usuarios.</p>
+          <button type="button" class="btn btn-borde" (click)="cargarUsuarios()">Reintentar</button>
+        </div>
+      } @else if (filtrados().length === 0) {
+        <p class="texto-suave estado">
+          {{ usuarios().length === 0 ? 'No hay otros usuarios para compartir.' : 'Ningún usuario coincide con tu búsqueda.' }}
+        </p>
+      } @else {
+        <ul class="usuarios">
+          @for (u of filtrados(); track idDe(u)) {
+            <li>
+              <button type="button" class="usuario" [disabled]="enviando() !== null" (click)="elegir(u)">
+                @if (u.imagenPerfil) {
+                  <img class="foto" [src]="u.imagenPerfil" [alt]="'Foto de ' + u.nombreUsuario" />
+                } @else {
+                  <span class="circulo">{{ u.nombreUsuario.charAt(0).toUpperCase() }}</span>
+                }
+                <span class="nombres">
+                  <strong>{{ u.nombreUsuario }}</strong>
+                  <small>{{ u.nombre }} {{ u.apellido }}</small>
+                </span>
+                @if (enviando() === idDe(u)) {
+                  <small class="texto-suave">Compartiendo...</small>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="acciones">
+        <button type="button" class="btn btn-borde" (click)="cerrar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,8 +1,8 @@
 # Mate - Red Social
 
-Aplicación web de red social desarrollada para la asignatura Programación IV de la Universidad Tecnológica Nacional, Facultad Regional Avellaneda (UTN FRA), Tecnicatura Universitaria en Programación. Esta rama corresponde al **Sprint #5 (Recuperatorio)** del Trabajo Práctico #2 (incluye el contenido acumulativo de los Sprints #1, #2, #3 y #4).
+Aplicación web de red social desarrollada para la asignatura Programación IV de la Universidad Tecnológica Nacional, Facultad Regional Avellaneda (UTN FRA), Tecnicatura Universitaria en Programación. Esta rama corresponde al **Sprint #6** del Trabajo Práctico #2 (incluye el contenido acumulativo de los Sprints #1, #2, #3, #4 y #5).
 
-Mate es una red social donde los usuarios se registran, ingresan, gestionan su perfil, publican mensajes con imagen opcional, reaccionan con "Me gusta" y comentan publicaciones. Los administradores pueden dar de baja publicaciones, gestionar usuarios y ver estadísticas. El frontend está construido con Angular 22 (componentes standalone, Signals y Signal Forms) y el backend con NestJS y MongoDB.
+Mate es una red social donde los usuarios se registran, ingresan, gestionan su perfil, publican mensajes con imagen opcional, reaccionan con "Me gusta", comentan, guardan y comparten publicaciones. Los administradores pueden dar de baja publicaciones, gestionar usuarios y ver estadísticas. El frontend está construido con Angular 22 (componentes standalone, Signals y Signal Forms) y el backend con NestJS y MongoDB.
 
 - **Alumno:** Victor Amaya Gomez (GitHub: [VictorAmaya99](https://github.com/VictorAmaya99))
 - **URL de la aplicación:** https://mate-red-social.vercel.app
@@ -16,21 +16,23 @@ Mate es una red social donde los usuarios se registran, ingresan, gestionan su p
 1. [Acceso para la corrección](#acceso-para-la-corrección)
 2. [Accesos directos para la app](#accesos-directos-para-la-app)
 3. [Descripción de cada sprint](#descripción-de-cada-sprint)
-4. [Funcionalidades del Sprint #5](#funcionalidades-del-sprint-5)
-5. [Funcionalidades del Sprint #4](#funcionalidades-del-sprint-4)
-6. [Tecnologías](#tecnologías)
-7. [Arquitectura](#arquitectura)
-8. [Decisiones de arquitectura: sesión y token](#decisiones-de-arquitectura-sesión-y-token)
-9. [Requisitos](#requisitos)
-10. [Configuración](#configuración)
-11. [Instalación y ejecución](#instalación-y-ejecución)
-12. [Rutas de la aplicación](#rutas-de-la-aplicación)
-13. [API REST](#api-rest)
-14. [Modelo de datos](#modelo-de-datos)
-15. [Estructura del proyecto](#estructura-del-proyecto)
-16. [Notas del Sprint #5](#notas-del-sprint-5)
-17. [Notas del Sprint #4](#notas-del-sprint-4)
-18. [Autor y contexto académico](#autor-y-contexto-académico)
+4. [Funcionalidades del Sprint #6](#funcionalidades-del-sprint-6)
+5. [Funcionalidades del Sprint #5](#funcionalidades-del-sprint-5)
+6. [Funcionalidades del Sprint #4](#funcionalidades-del-sprint-4)
+7. [Tecnologías](#tecnologías)
+8. [Arquitectura](#arquitectura)
+9. [Decisiones de arquitectura: sesión y token](#decisiones-de-arquitectura-sesión-y-token)
+10. [Requisitos](#requisitos)
+11. [Configuración](#configuración)
+12. [Instalación y ejecución](#instalación-y-ejecución)
+13. [Rutas de la aplicación](#rutas-de-la-aplicación)
+14. [API REST](#api-rest)
+15. [Modelo de datos](#modelo-de-datos)
+16. [Estructura del proyecto](#estructura-del-proyecto)
+17. [Notas del Sprint #6](#notas-del-sprint-6)
+18. [Notas del Sprint #5](#notas-del-sprint-5)
+19. [Notas del Sprint #4](#notas-del-sprint-4)
+20. [Autor y contexto académico](#autor-y-contexto-académico)
 
 ## Acceso para la corrección
 
@@ -40,10 +42,12 @@ Para probar la aplicación:
 2. Entrar a `/login` con el correo o el nombre de usuario y la contraseña. Al ingresar se guarda el token y la aplicación lleva a Publicaciones.
 3. En Publicaciones se puede:
    - crear una publicación (título, mensaje y URL de imagen opcional);
-   - ordenar el listado por fecha o por cantidad de "Me gusta";
+   - ordenar el listado por fecha, por cantidad de "Me gusta", de veces guardada o de veces compartida;
    - dar y quitar "Me gusta";
    - eliminar las publicaciones propias;
    - seguir bajando: las publicaciones se cargan solas (scroll infinito) y las nuevas aparecen arriba automáticamente.
+   - guardar y quitar publicaciones de tus guardadas (el botón indica si ya está guardada) y verlas en **Guardados**;
+   - compartir una publicación con otro usuario (botón "Compartir") y ver en **Compartidos** las que te compartieron, con quién las compartió.
 4. Al tocar el título de una publicación (o "Ver comentarios") se abre el **detalle**, donde se puede:
    - leer la publicación y sus comentarios (los más recientes primero);
    - escribir un comentario;
@@ -106,6 +110,39 @@ Ingresar en `/login` con email y contraseña:
 - Scroll infinito en Publicaciones: reemplaza la paginación con botón. Las publicaciones nuevas aparecen solas arriba de la lista.
 - Dashboard / Estadísticas: tres gráficos nuevos (ingresos por usuario, visitas a mi perfil por día y "Me gusta" otorgados por día).
 - Backend: registro de ingresos (log in) y de visitas a perfiles, ruta `GET /perfiles/:id` y tres rutas nuevas de estadísticas.
+
+**Sprint #6 — Guardados y compartidos**
+
+- Guardar una publicación o quitarla de las guardadas, con un indicador que muestra si ya está guardada, en la tarjeta y en el detalle.
+- Pantalla **Guardados**: todas las publicaciones que guardó el usuario, con las mismas acciones que el listado.
+- Botón **Compartir**: abre un modal para elegir a qué usuario se le comparte la publicación.
+- Pantalla **Compartidos**: las publicaciones que otros usuarios compartieron con el usuario logueado, indicando quién realizó cada acción de compartir.
+- Dos ordenamientos nuevos: por cantidad de veces que se guardó la publicación y por cantidad de veces que se compartió.
+- Backend: rutas para guardar, quitar de guardados, compartir y listar las compartidas, nueva colección `compartidos` y la lógica de los nuevos ordenamientos.
+
+## Funcionalidades del Sprint #6
+
+**Pantallas y comportamiento (frontend)**
+
+- **Guardar y quitar (tarjeta y detalle):** la etiqueta del botón indica el estado: "☆ Guardar (n)" si la publicación no está guardada y "★ Guardada (quitar) (n)" si lo está, donde n es la cantidad de usuarios que la guardaron. El botón se bloquea mientras se espera al servidor para evitar el doble clic.
+- **Guardados (`/guardados`):** requiere sesión.
+  - Lista las publicaciones que guardó el usuario, con scroll infinito y el mismo selector de orden que Publicaciones.
+  - Al quitar una publicación de guardados, la tarjeta sale de la lista. Si no hay ninguna, se muestra un mensaje de lista vacía.
+- **Compartir:** botón en la tarjeta y en el detalle.
+  - Abre un modal con la lista de usuarios (sin incluir al propio), con foto o inicial y un buscador por texto.
+  - Al elegir un usuario se comparte la publicación y se muestra un modal de éxito. Si falla (por ejemplo, ya se la compartiste a esa persona), se muestra un modal de error y el de compartir queda abierto para elegir a otro.
+- **Compartidos (`/compartidos`):** requiere sesión.
+  - Muestra las publicaciones que otros usuarios compartieron con el usuario logueado. Arriba de cada tarjeta aparece "Compartido por @usuario" (con enlace a su perfil) y la fecha relativa.
+  - Si dos personas comparten la misma publicación, aparece dos veces. Desde esta pantalla se puede dar "Me gusta" y guardar.
+- **Ordenamientos:** el selector de Publicaciones (y el de Guardados) ofrece cuatro opciones: fecha, "Me gusta", más guardadas y más compartidas.
+
+**Backend**
+
+- **Guardados:** cada publicación tiene la lista `guardados` con los ids de los usuarios que la guardaron. `POST /publicaciones/:id/guardar` y `POST /publicaciones/:id/quitar-guardado` toman el usuario del token.
+- **Compartidos:** colección nueva `compartidos`, con un documento por cada vez que un usuario comparte una publicación con otro. Así se sabe quién compartió y se pueden contar las veces. `POST /publicaciones/:id/compartir` guarda la acción y `GET /publicaciones/compartidas` lista lo compartido con el usuario del token, junto con quién lo compartió.
+- **Listado:** `GET /publicaciones` acepta `guardadas=true` (solo las guardadas por el usuario del token) y los órdenes `guardados` y `compartidos`, resueltos con agregaciones de MongoDB.
+- **Perfiles:** `GET /perfiles` devuelve la lista de usuarios habilitados que usa el modal de compartir.
+- Pruebas unitarias de los servicios nuevos, de los listados con los órdenes nuevos y de las rutas HTTP nuevas.
 
 ## Funcionalidades del Sprint #5
 
@@ -294,6 +331,8 @@ npm run build
 | `/publicaciones/:id` | Detalle de una publicación con sus comentarios | Requiere sesión |
 | `/perfil` | Mi Perfil con las últimas 3 publicaciones | Requiere sesión |
 | `/usuarios/:id` | Perfil de otro usuario con sus datos y sus últimas 3 publicaciones (el administrador puede dar de baja publicaciones) | Requiere sesión |
+| `/guardados` | Publicaciones que guardó el usuario, con scroll infinito y selector de orden | Requiere sesión |
+| `/compartidos` | Publicaciones que otros usuarios compartieron con el usuario, indicando quién las compartió | Requiere sesión |
 | `/dashboard/usuarios` | Listado, alta y habilitación de usuarios | Solo administrador |
 | `/dashboard/estadisticas` | Gráficos de estadísticas por lapso | Solo administrador |
 
@@ -317,11 +356,15 @@ Salvo `register` y `login`, todas las rutas requieren el encabezado `Authorizati
 | Método | Ruta | Descripción | Respuestas |
 | --- | --- | --- | --- |
 | `POST` | `/publicaciones` | Crea una publicación (`titulo`, `mensaje` e `imagen` opcional). El autor sale del token | `201` creada, `400` datos inválidos, `401` |
-| `GET` | `/publicaciones` | Lista las publicaciones activas. Parámetros: `orden` (`fecha` por defecto o `likes`), `usuarioId` (filtra por usuario), `limit` (por defecto 10) y `offset` (por defecto 0) | `200` con `items`, `total`, `limit` y `offset`; `400` si `limit` u `offset` no son válidos; `401` |
+| `GET` | `/publicaciones` | Lista las publicaciones activas. Parámetros: `orden` (`fecha` por defecto, `likes`, `guardados` o `compartidos`), `guardadas` (`true` devuelve solo las que guardó el usuario del token), `usuarioId` (filtra por usuario), `limit` (por defecto 10, máximo 50) y `offset` (por defecto 0) | `200` con `items`, `total`, `limit` y `offset`; `400` si `limit`, `offset`, `orden` o `guardadas` no son válidos; `401` |
 | `GET` | `/publicaciones/:id` | Devuelve una publicación activa | `200`, `400` ID inválido, `401`, `404` no existe o está dada de baja |
 | `DELETE` | `/publicaciones/:id` | Baja lógica. Solo el creador o un administrador | `200`, `401`, `403` sin permiso, `404` no existe |
 | `POST` | `/publicaciones/:id/like` | Da "Me gusta". Un solo "Me gusta" por usuario | `201`, `401`, `404` no existe, `409` ya lo había dado |
 | `DELETE` | `/publicaciones/:id/like` | Quita el "Me gusta". Solo si lo había dado | `200`, `401`, `404` no existe la publicación o no había dado "Me gusta" |
+| `POST` | `/publicaciones/:id/guardar` | Guarda la publicación en los guardados del usuario del token. Devuelve la publicación actualizada | `201`, `400` ID inválido, `401`, `404` no existe o está dada de baja, `409` ya la tenía guardada |
+| `POST` | `/publicaciones/:id/quitar-guardado` | Quita la publicación de los guardados del usuario del token (es un `POST` porque así lo pide la consigna). Solo si la tenía guardada | `200`, `400` ID inválido, `401`, `404` no existe, está dada de baja o no la tenía guardada |
+| `POST` | `/publicaciones/:id/compartir` | Comparte la publicación con otro usuario (`destinatarioId` en el body). Quien comparte sale del token. Se puede compartir una publicación propia, pero no con uno mismo | `201` con el registro creado, `400` datos inválidos o destinatario igual a quien comparte, `401`, `404` la publicación o el destinatario no existen (o el destinatario está deshabilitado), `409` ya se la había compartido a esa persona |
+| `GET` | `/publicaciones/compartidas` | Lista las publicaciones que otros usuarios compartieron con el usuario del token, con quién las compartió (`compartidoPor`) y cuándo (`compartidoAt`). Parámetros: `limit` y `offset`. No incluye las publicaciones dadas de baja | `200` con `items`, `total`, `limit` y `offset`; `401` |
 
 **Comentarios**
 
@@ -335,6 +378,7 @@ Salvo `register` y `login`, todas las rutas requieren el encabezado `Authorizati
 
 | Método | Ruta | Descripción | Respuestas |
 | --- | --- | --- | --- |
+| `GET` | `/perfiles` | Lista los usuarios habilitados (sin quien consulta), en orden alfabético, con `{ id, nombreUsuario, nombre, apellido, imagenPerfil }`. Se usa para elegir a quién compartir una publicación | `200`, `401` |
 | `GET` | `/perfiles/:id` | Devuelve los datos públicos del usuario: nombre, apellido, nombre de usuario, descripción, fecha de nacimiento, imagen, perfil y fecha de alta (nunca la contraseña ni el correo). Registra una visita si quien consulta es otra persona | `200`, `401`, `404` el usuario no existe o el ID es inválido |
 
 **Usuarios (solo administrador)**
@@ -365,6 +409,8 @@ Ejemplos:
 
 ```
 GET /publicaciones?orden=likes&limit=10&offset=0
+GET /publicaciones?guardadas=true&orden=guardados&limit=10&offset=0
+GET /publicaciones/compartidas?limit=10&offset=0
 GET /publicaciones?usuarioId=<id>&limit=3&offset=0
 GET /publicaciones/<id>/comentarios?limit=10&offset=10
 GET /estadisticas/comentarios?desde=2026-11-01&hasta=2026-11-30
@@ -392,7 +438,7 @@ Colección `usuarios` en MongoDB (sin cambios de estructura desde el Sprint #1; 
 | `perfil` | `usuario` o `administrador` | Por defecto `usuario` |
 | `habilitado` | booleano | Por defecto `true`; pasa a `false` cuando el administrador deshabilita al usuario |
 
-Colección `publicaciones` en MongoDB (sin cambios respecto del Sprint #2):
+Colección `publicaciones` en MongoDB (en el Sprint #6 se agregó el campo `guardados`):
 
 | Campo | Tipo | Detalle |
 | --- | --- | --- |
@@ -403,6 +449,7 @@ Colección `publicaciones` en MongoDB (sin cambios respecto del Sprint #2):
 | `activo` | booleano | Por defecto `true`; pasa a `false` con la baja lógica |
 | `eliminadoAt` | fecha | Fecha de la baja lógica, o `null` |
 | `likes` | lista | Objetos `{ userId, createdAt }`, uno por usuario que dio "Me gusta" |
+| `guardados` | lista | Identificadores (texto) de los usuarios que guardaron la publicación. Por defecto vacía |
 | `createdAt`, `updatedAt` | fecha | Generadas automáticamente |
 
 Colección `comentarios` en MongoDB (sin cambios respecto del Sprint #3):
@@ -430,6 +477,17 @@ Colección `visitas` en MongoDB (Sprint #5): un documento por cada visita al per
 | `visitanteId` | texto | Identificador de quien visitó el perfil |
 | `createdAt` | fecha | Fecha de la visita, generada automáticamente (no tiene `updatedAt`) |
 
+Colección `compartidos` en MongoDB (Sprint #6): un documento por cada vez que un usuario comparte una publicación con otro.
+
+| Campo | Tipo | Detalle |
+| --- | --- | --- |
+| `publicacionId` | ObjectId | Publicación compartida |
+| `deUsuarioId` | texto | Identificador de quien comparte (sale del token) |
+| `aUsuarioId` | texto | Identificador del usuario que recibe la publicación (con índice) |
+| `createdAt` | fecha | Fecha en que se compartió, generada automáticamente |
+
+Un índice único sobre `publicacionId`, `deUsuarioId` y `aUsuarioId` impide compartir dos veces la misma publicación con la misma persona.
+
 Los comentarios de una publicación dada de baja dejan de estar accesibles porque se consultan a través de la publicación. Las imágenes no se guardan en la base: solo su URL.
 
 ## Estructura del proyecto
@@ -450,20 +508,29 @@ backend/src/
 ├── publicaciones/
 │   ├── dto/
 │   │   ├── comentario.dto.ts
+│   │   ├── compartir-publicacion.dto.ts
 │   │   ├── crear-publicacion.dto.ts
+│   │   ├── listar-compartidas.dto.ts
 │   │   └── listar-publicaciones.dto.ts
 │   ├── comentario.schema.ts
 │   ├── comentarios.controller.ts
 │   ├── comentarios.service.ts
+│   ├── compartido.schema.ts
+│   ├── compartidos.service.spec.ts
+│   ├── compartidos.service.ts
 │   ├── con-autor.ts
 │   ├── estadisticas.controller.ts
 │   ├── estadisticas.service.spec.ts
 │   ├── estadisticas.service.ts
 │   ├── publicacion.schema.ts
 │   ├── publicaciones.controller.ts
+│   ├── publicaciones.guardados.spec.ts
+│   ├── publicaciones.listar-compartidos.spec.ts
+│   ├── publicaciones.listar-guardados.spec.ts
 │   ├── publicaciones.module.ts
 │   ├── publicaciones.service.ts
-│   └── rango-fechas.ts
+│   ├── rango-fechas.ts
+│   └── rutas-sprint6.spec.ts
 ├── storage/
 │   ├── storage.module.ts
 │   └── storage.service.ts
@@ -472,6 +539,7 @@ backend/src/
 │   ├── perfiles.controller.ts
 │   ├── usuario.schema.ts
 │   ├── usuarios.controller.ts
+│   ├── usuarios.listar-para-compartir.spec.ts
 │   ├── usuarios.module.ts
 │   ├── usuarios.service.spec.ts
 │   ├── usuarios.service.ts
@@ -495,10 +563,16 @@ frontend/src/app/
 │   │   └── registro.ts
 │   ├── auth-api.ts
 │   └── validaciones.ts
+├── compartidos/
+│   ├── compartidos.css
+│   ├── compartidos.html
+│   └── compartidos.ts
 ├── core/
 │   ├── auth-interceptor.ts
 │   ├── autor.ts
 │   ├── comentario.ts
+│   ├── compartida.ts
+│   ├── compartir-service.ts
 │   ├── contador-sesion.ts
 │   ├── guards.ts
 │   ├── modal-service.ts
@@ -520,6 +594,10 @@ frontend/src/app/
 │   │   ├── usuario-alta.html
 │   │   ├── usuario-alta.ts
 │   │   └── usuario-api.ts
+├── guardados/
+│   ├── guardados.css
+│   ├── guardados.html
+│   └── guardados.ts
 ├── layout/
 │   ├── layout.css
 │   ├── layout.html
@@ -559,6 +637,10 @@ frontend/src/app/
 │   │   ├── modal.css
 │   │   ├── modal.html
 │   │   └── modal.ts
+│   ├── modal-compartir/
+│   │   ├── modal-compartir.css
+│   │   ├── modal-compartir.html
+│   │   └── modal-compartir.ts
 │   └── pipes/
 │   │   ├── etiqueta-perfil.ts
 │   │   ├── fecha-relativa.ts
@@ -571,6 +653,19 @@ frontend/src/app/
 ```
 
 (Cada componente tiene además sus archivos `.html` y `.css`.)
+
+## Notas del Sprint #6
+
+- **Guardados:** se guardan como una lista de ids dentro de cada publicación, igual que los "Me gusta". Las publicaciones anteriores al sprint no necesitaron migración: sin el campo se leen como lista vacía.
+- **Compartidos:** se guardan en una colección propia, con un documento por acción, y no como un contador. Así se sabe quién compartió cada publicación y se cuentan las veces para el ordenamiento.
+- **Reglas al compartir:** el usuario que comparte siempre sale del token. Se puede compartir una publicación propia, pero no con uno mismo (`400`). Si el destinatario no existe o está deshabilitado responde `404`, y compartir lo mismo con la misma persona dos veces responde `409`.
+- **Publicaciones dadas de baja:** no aparecen en Compartidos, y guardar o compartir una publicación dada de baja responde `404`.
+- **Quitar de guardados es un `POST`**, porque así lo pide la consigna.
+- **Ordenamientos:** "más compartidas" se calcula contando los documentos de `compartidos` de cada publicación. La tarjeta muestra la cantidad de guardados, pero no la de compartidos.
+- **Comportamiento en pantalla:** quitar de guardados desde Guardados saca la tarjeta de la lista, pero desde Compartidos no, porque esa lista es de lo que otros compartieron con el usuario.
+- **Orden de rutas:** `GET /publicaciones/compartidas` se declara antes de `GET /publicaciones/:id`, para que "compartidas" no se interprete como un id.
+- **Publicaciones nuevas automáticas (corrección):** el chequeo cada 25 segundos solo agrega arriba las publicaciones más recientes que la más reciente que ya se muestra. Antes, al eliminar una publicación, una más vieja que estaba fuera de la primera página podía aparecer arriba de todo.
+- Todos los avisos y confirmaciones siguen usando modales; no se utiliza `alert()`.
 
 ## Notas del Sprint #5
 

@@ -2,10 +2,11 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { SesionService } from '../core/sesion-service';
 import { SoloAdmin } from '../shared/directivas/solo-admin';
+import { ModalCompartir } from '../shared/modal-compartir/modal-compartir';
 
 @Component({
   selector: 'app-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, SoloAdmin],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, SoloAdmin, ModalCompartir],
   templateUrl: './layout.html',
   styleUrl: './layout.css',
 })

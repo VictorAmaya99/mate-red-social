@@ -46,14 +46,29 @@ export const routes: Routes = [
           ),
       },
       {
+        // Sprint 6: pantalla Guardados (las publicaciones que guardo el usuario logueado).
+        path: 'guardados',
+        canActivate: [authGuard],
+        loadComponent: () => import('./guardados/guardados').then((m) => m.Guardados),
+      },
+      {
+        // Sprint 6: pantalla Compartidos (las publicaciones que otros usuarios le compartieron al usuario logueado).
+        path: 'compartidos',
+        canActivate: [authGuard],
+        loadComponent: () => import('./compartidos/compartidos').then((m) => m.Compartidos),
+      },
+      {
         path: 'perfil',
         canActivate: [authGuard],
         loadComponent: () => import('./perfil/mi-perfil').then((m) => m.MiPerfil),
       },
       {
-        // usuarios/:id muestra el perfil de OTRO usuario (datos + ultimas 3 publicaciones).
-        // Solo pide estar logueado (authGuard): no hace falta ser admin para ver perfiles ajenos.
-        // El componente lee el :id de la URL y, si es el propio, redirige a /perfil.
+        /* 
+          Para ver el perfil de otro usuario:
+          - usuarios/:id muestra el perfil de OTRO usuario (datos + ultimas 3 publicaciones).
+          - Solo pide estar logueado (authGuard): no hace falta ser admin para ver perfiles ajenos.
+          - El componente lee el :id de la URL y, si es el propio, redirige a /perfil.
+        */
         path: 'usuarios/:id',
         canActivate: [authGuard],
         loadComponent: () =>

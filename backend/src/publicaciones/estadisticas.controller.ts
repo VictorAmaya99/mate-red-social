@@ -44,8 +44,8 @@ export class EstadisticasController {
     );
   }
 
-  // GET /estadisticas/ingresos-por-usuario?desde=...&hasta=...  (Sprint 5)
-  // Cantidad de ingresos (logins) de cada usuario dentro del lapso.
+  // GET /estadisticas/ingresos-por-usuario?desde=...&hasta=...
+  // Cantidad de ingresos (logins) de cada usuario dentro del lapso. Entrega los datos al frontend
   @Get('ingresos-por-usuario')
   ingresosPorUsuario(
     @Query('desde') desde?: string,
@@ -54,9 +54,11 @@ export class EstadisticasController {
     return this.estadisticas.ingresosPorUsuario(armarRango(desde, hasta));
   }
 
-  // GET /estadisticas/visitas-a-mi-perfil?desde=...&hasta=...  (Sprint 5)
-  // Visitas por día al perfil del administrador logueado, sin contar las propias.
-  // El id sale del token (req.user.id) y no de un parámetro: así nadie puede consultar las visitas de otro.
+  /* 
+    GET /estadisticas/visitas-a-mi-perfil?desde=...&hasta=...
+    - Visitas por día al perfil del administrador logueado, sin contar las propias.
+    - El id sale del token (req.user.id) y no de un parámetro: así nadie puede consultar las visitas de otro.
+  */
   @Get('visitas-a-mi-perfil')
   visitasAMiPerfil(
     @Req() req: RequestAutenticado,
@@ -66,8 +68,8 @@ export class EstadisticasController {
     return this.estadisticas.visitasAMiPerfil(armarRango(desde, hasta), req.user.id);
   }
 
-  // GET /estadisticas/likes-por-dia?desde=...&hasta=...  (Sprint 5)
-  // Cantidad de me gusta otorgados por día dentro del lapso.
+  // GET /estadisticas/likes-por-dia?desde=...&hasta=..., Cantidad de me gusta otorgados por día dentro del lapso.
+  // Entrega la serie al frontend.
   @Get('likes-por-dia')
   likesPorDia(@Query('desde') desde?: string, @Query('hasta') hasta?: string) {
     return this.estadisticas.likesPorDia(armarRango(desde, hasta));

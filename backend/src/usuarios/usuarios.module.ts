@@ -10,8 +10,7 @@ import { UsuariosService } from './usuarios.service';
 
 @Module({
   imports: [
-    // forFeature registra los modelos de este módulo. Sin registrar Ingreso y Visita acá, Nest no podría
-    // inyectarlos con @InjectModel en UsuariosService.
+    // forFeature registra los modelos de este módulo. Sin registrar Ingreso y Visita acá, Nest no podría inyectarlos con @InjectModel en UsuariosService.
     MongooseModule.forFeature([
       { name: Usuario.name, schema: UsuarioSchema },
       { name: Ingreso.name, schema: IngresoSchema }, // nuevo: un documento por login exitoso
@@ -19,8 +18,9 @@ import { UsuariosService } from './usuarios.service';
     ]),
     StorageModule,
   ],
-  // PerfilesController va aparte de UsuariosController porque ese es solo para administradores y el perfil
-  // de otro usuario lo puede ver cualquier usuario logueado.
+  /*
+      PerfilesController va aparte de UsuariosController porque ese es solo para administradores y el perfil de otro usuario lo puede ver cualquier usuario logueado.
+   */
   controllers: [UsuariosController, PerfilesController],
   providers: [UsuariosService],
   exports: [UsuariosService],

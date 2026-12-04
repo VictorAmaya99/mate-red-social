@@ -55,26 +55,51 @@ export class PublicacionesService {
     limit = 10,
     offset = 0,
     orden = 'fecha',
+    guardadasPor,
   }: {
     usuarioId?: string;
     limit?: number;
     offset?: number;
-    orden?: 'fecha' | 'likes';
+    orden?: 'fecha' | 'likes' | 'guardados' | 'compartidos';
+    guardadasPor?: string; // Sprint 6: si viene, solo publicaciones guardadas por ese usuario
   }) {
-    const filtro: Record<string, unknown> = { activo: true };
+    const filtro: Record<string, unknown> = { activo: true }; //filtra solo las publicaciones activas
     if (usuarioId) filtro.usuarioId = usuarioId;
+    // Sprint 6: en Mongo { guardados: 'u1' } sobre un array significa "el array contiene u1".
+    if (guardadasPor) filtro.guardados = guardadasPor;
+
+    // Sprint 6: con aggregate se ordena por un contador calculado. Segun el orden pedido es la cantidad de
+    // likes o la de guardados (el desempate sigue siendo la fecha, mas nueva primero).
+    const campoOrden = orden === 'guardados' ? 'cantidadGuardados' : 'cantidadLikes';
 
     const publicaciones =
-      orden === 'likes'
+      // Sprint 6 - orden "compartidos": se cuentan los documentos de la coleccion "compartidos" de cada publicacion.
+      // El nombre "compartidos" es fijo (lo define el schema Compartido), por eso se puede escribir a mano en el $lookup.
+      orden === 'compartidos'
+        ? await this.publicacionModel
+            .aggregate([
+              { $match: filtro },
+              { $lookup: { from: 'compartidos', localField: '_id', foreignField: 'publicacionId', as: '_compartidos' } },
+              { $addFields: { cantidadCompartidas: { $size: '$_compartidos' } } },
+              // Se quita el array auxiliar: traeria quien le compartio a quien y no debe salir en la respuesta.
+              { $project: { _compartidos: 0 } },
+              { $sort: { cantidadCompartidas: -1, createdAt: -1 } },
+              { $skip: Number(offset) },
+              { $limit: Number(limit) },
+            ])
+            .exec()
+        : orden === 'likes' || orden === 'guardados'
         ? await this.publicacionModel
             .aggregate([
               { $match: filtro },
               {
                 $addFields: {
                   cantidadLikes: { $size: { $ifNull: ['$likes', []] } },
+                  // $ifNull: las publicaciones viejas no tienen el campo guardados; cuentan como 0.
+                  cantidadGuardados: { $size: { $ifNull: ['$guardados', []] } },
                 },
               },
-              { $sort: { cantidadLikes: -1, createdAt: -1 } },
+              { $sort: { [campoOrden]: -1, createdAt: -1 } },
               { $skip: Number(offset) },
               { $limit: Number(limit) },
             ])
@@ -174,6 +199,49 @@ export class PublicacionesService {
     }
 
     publicacion.likes = likesActualizados;
+    await publicacion.save();
+    return conAutorUno(this.usuariosService, publicacion);
+  }
+
+  /*
+    Sprint 6 - guardar(publicacionId, userId): agrega el id del usuario (sale del token) al array guardados.
+    - 400 si falta el usuario, 400 si el id no es valido, 404 si no existe o esta dada de baja (lo resuelve buscarPorId).
+    - 409 si ya la habia guardado (misma regla que los me gusta).
+    Devuelve la publicacion con su autor, asi la tarjeta se actualiza sin pedir nada mas.
+  */
+  async guardar(publicacionId: string, userId: string) {
+    if (!userId) {
+      throw new BadRequestException('Falta usuarioId');
+    }
+
+    const publicacion = await this.buscarPorId(publicacionId);
+    if (publicacion.guardados.includes(userId)) {
+      throw new ConflictException('Ya guardaste esta publicación');
+    }
+
+    publicacion.guardados.push(userId);
+    await publicacion.save();
+    return conAutorUno(this.usuariosService, publicacion);
+  }
+
+  /*
+    Sprint 6 - quitarGuardado(publicacionId, userId): saca el id del usuario del array guardados.
+    - 404 si el usuario no la tenia guardada (no hay nada que quitar), igual que quitarLike.
+    Solo quita el id de ESE usuario: los guardados de los demas no se tocan.
+  */
+  async quitarGuardado(publicacionId: string, userId: string) {
+    if (!userId) {
+      throw new BadRequestException('Falta usuarioId');
+    }
+
+    const publicacion = await this.buscarPorId(publicacionId);
+    const restantes = publicacion.guardados.filter((id) => id !== userId);
+
+    if (restantes.length === publicacion.guardados.length) {
+      throw new NotFoundException('No tenías guardada esta publicación');
+    }
+
+    publicacion.guardados = restantes;
     await publicacion.save();
     return conAutorUno(this.usuariosService, publicacion);
   }

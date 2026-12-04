@@ -23,7 +23,7 @@ const MAX_MENSAJE = 500;
 
 @Component({
   selector: 'app-comentarios',
-  imports: [FormField, FormRoot, FechaRelativa, RouterLink],
+  imports: [FormField, FormRoot, FechaRelativa, RouterLink], //clickear nombre/foto de otro usuario para ver su perfil, se tiene que agregar RouterLink en imports para usarlo en el html.
   templateUrl: './comentarios.html',
   styleUrl: './comentarios.css',
 })

@@ -1,5 +1,13 @@
-import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+} from 'class-validator';
 
 export class ListarPublicacionesDto {
   @IsOptional()
@@ -20,6 +28,21 @@ export class ListarPublicacionesDto {
   offset?: number;
 
   @IsOptional()
-  @IsIn(['fecha', 'likes'], { message: 'orden debe ser fecha o likes' })
-  orden?: 'fecha' | 'likes';
+  // Sprint 6: se suma el orden "guardados" (mas guardadas primero).
+  @IsIn(['fecha', 'likes', 'guardados', 'compartidos'], {
+    message: 'orden debe ser fecha, likes, guardados o compartidos',
+  })
+  // Sprint 6: se suma el orden "compartidos" (mas veces compartidas primero).
+  orden?: 'fecha' | 'likes' | 'guardados' | 'compartidos';
+
+  // Sprint 6: guardadas=true devuelve solo las publicaciones que guardó el usuario del token.
+  // Por query string llega el TEXTO 'true' o 'false'; @Transform lo convierte a booleano de verdad
+  // (@Type(() => Boolean) no sirve: convertiria 'false' en true). Si llega otra cosa, se deja tal cual
+  // y @IsBoolean responde 400.
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsBoolean({ message: 'guardadas debe ser true o false' })
+  guardadas?: boolean;
 }

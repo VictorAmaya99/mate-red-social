@@ -109,18 +109,14 @@ export class EstadisticasService {
   }
 
   /*
-    ingresosPorUsuario: cantidad de ingresos (logins exitosos) de cada usuario dentro del lapso.
-    - $match: solo ingresos con fecha dentro del lapso.
-    - $group: agrupa por usuario y cuenta.
-    - $sort: de más a menos.
-    Después busca el nombre de usuario de cada id para que el gráfico muestre nombres y no ids.
-    Devuelve [{ usuarioId, nombreUsuario, cantidad }].
+    Método ingresosPorUsuario: filtra por lapso, agrupa por usuario, ordena de más a menos y resuelve el nombre de usuario.
+    Cuenta los ingresos por usuario y busca los nombres
   */
   async ingresosPorUsuario({ desde, hasta }: RangoFechas) {
     const grupos = await this.ingresoModel.aggregate<GrupoCantidad>([
-      { $match: { createdAt: { $gte: desde, $lt: hasta } } },
-      { $group: { _id: '$usuarioId', cantidad: { $sum: 1 } } },
-      { $sort: { cantidad: -1 } },
+      { $match: { createdAt: { $gte: desde, $lt: hasta } } }, // solo ingresos con fecha dentro del lapso.
+      { $group: { _id: '$usuarioId', cantidad: { $sum: 1 } } }, // agrupa por usuario y cuenta.
+      { $sort: { cantidad: -1 } }, // de más a menos.
     ]);
 
     const usuarios = await this.usuarioModel
@@ -140,24 +136,21 @@ export class EstadisticasService {
   }
 
   /*
-    visitasAMiPerfil: cantidad de visitas por día que recibió el perfil de perfilId dentro del lapso.
-    perfilId es el del administrador logueado (lo manda el controller desde el token).
-    - $match: visitas a ese perfil, dentro del lapso, y que NO las haya hecho el mismo dueño.
-      (Las visitas propias ya no se guardan; el filtro $ne es una segunda seguridad.)
-    - $group: agrupa por día (AAAA-MM-DD en horario de Argentina) y cuenta.
-    - $sort: por fecha, de la más vieja a la más nueva.
-    Devuelve [{ fecha, cantidad }].
+    visitasAMiPerfil: filtra por perfilId, descarta visitanteId
+    Devuelve la serie fecha y cantidad que dibuja el gráfico de líneas
   */
   async visitasAMiPerfil({ desde, hasta }: RangoFechas, perfilId: string) {
     const grupos = await this.visitaModel.aggregate<GrupoCantidad>([
       {
-        $match: {
+        // $match: visitas a ese perfil, dentro del lapso, y que NO las haya hecho el mismo dueño. (Las visitas propias ya no se guardan; el filtro $ne es una segunda seguridad.)
+        $match: { 
           perfilId,
           visitanteId: { $ne: perfilId },
           createdAt: { $gte: desde, $lt: hasta },
         },
       },
       {
+        // $group: agrupa por día (AAAA-MM-DD en horario de Argentina) y cuenta.
         $group: {
           _id: {
             $dateToString: {
@@ -169,7 +162,7 @@ export class EstadisticasService {
           cantidad: { $sum: 1 },
         },
       },
-      { $sort: { _id: 1 } },
+      { $sort: { _id: 1 } }, // $sort: por fecha, de la más vieja a la más nueva.
     ]);
 
     return grupos.map((g) => ({ fecha: g._id, cantidad: g.cantidad }));
@@ -177,22 +170,17 @@ export class EstadisticasService {
 
   /*
     likesPorDia: cantidad de me gusta otorgados por día dentro del lapso.
-    Los likes no tienen colección propia: viven dentro de cada publicación, en el array likes, y cada uno
-    guarda su createdAt. Por eso:
-    - $match activo: solo publicaciones activas (las dadas de baja no cuentan, igual que los comentarios).
-    - $unwind '$likes': desarma el array, así cada like pasa a ser una fila con la publicación.
-    - $match de fechas: se filtra por la fecha del like, no la de la publicación.
-    - $group: agrupa por día (horario de Argentina) y cuenta.
-    Ojo: al quitar un me gusta el like se borra del array, así que se cuentan los me gusta vigentes.
-    Devuelve [{ fecha, cantidad }].
+    - Filtra publicaciones activas.
+    - Filtra por la fecha del like no de la publicación    
+      Devuelve [{ fecha, cantidad }].
   */
   async likesPorDia({ desde, hasta }: RangoFechas) {
     const grupos = await this.publicacionModel.aggregate<GrupoCantidad>([
-      { $match: { activo: true } },
-      { $unwind: '$likes' },
-      { $match: { 'likes.createdAt': { $gte: desde, $lt: hasta } } },
+      { $match: { activo: true } }, //$match activo: solo publicaciones activas (las dadas de baja no cuentan, igual que los comentarios).
+      { $unwind: '$likes' }, // "desarma" la lista de me gusta para poder filtrar y agrupar cada like por su propia fecha, no por la de la publicación.
+      { $match: { 'likes.createdAt': { $gte: desde, $lt: hasta } } }, //$match de fechas: se filtra por la fecha del like, no la de la publicación.
       {
-        $group: {
+        $group: { //$group: agrupa por día (horario de Argentina) y cuenta.
           _id: {
             $dateToString: {
               format: '%Y-%m-%d',

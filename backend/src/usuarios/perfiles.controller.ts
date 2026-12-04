@@ -1,15 +1,9 @@
 /*
   Controller de perfiles públicos. Atiende GET /perfiles/:id: los datos que se muestran al entrar al perfil de
-  otro usuario (Sprint 5). No hace la lógica: se la pasa a UsuariosService.perfilPublico.
+  otro usuario. 
 
-  Por qué es un controller aparte y no una ruta más de UsuariosController: UsuariosController tiene
-  @Roles('administrador') a nivel de clase, o sea que solo deja pasar a administradores. Acá tiene que poder
-  entrar cualquier usuario logueado, así que se usa solo AuthGuard('jwt') y no se pone @Roles.
-
-  Dónde se usa:
-  - Lo registra usuarios.module.ts en controllers.
-  - Llama a usuarios.service.ts (perfilPublico).
-  - El front lo va a consumir desde la pantalla de perfil de otro usuario.
+  Con este controller cualquier usuario logueado puede entrar a ver los perfiles por eso no se usa @Roles sino solo AuthGuard('jwt').
+  
 */
 
 import { Controller, Get, Param, Req, UseGuards } from '@nestjs/common';
@@ -32,5 +26,16 @@ export class PerfilesController {
   @Get(':id')
   perfil(@Param('id') id: string, @Req() req: RequestAutenticado) {
     return this.usuarios.perfilPublico(id, req.user.id);
+  }
+
+  /*
+    Sprint 6 - GET /perfiles: lista de usuarios habilitados (sin quien pide) para elegir a quien compartirle una
+    publicacion. Va en este controller y no en UsuariosController porque ese es solo para administradores y esto lo
+    necesita cualquier usuario logueado. Devuelve solo datos publicos (sin correo ni password).
+    No choca con GET /perfiles/:id: son rutas distintas (la otra exige un segmento mas).
+  */
+  @Get()
+  listar(@Req() req: RequestAutenticado) {
+    return this.usuarios.listarParaCompartir(req.user.id);
   }
 }

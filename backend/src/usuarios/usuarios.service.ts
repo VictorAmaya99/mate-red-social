@@ -143,20 +143,17 @@ export class UsuariosService {
   }
 
   /*
-    registrarIngreso(usuarioId): guarda un documento en la colección ingresos con el id del usuario y la fecha
-    (la pone Mongoose). Lo llama AutenticacionService.login solo cuando el login fue exitoso.
-    Alimenta la estadística "cantidad de ingresos por usuario".
+    - registrarIngreso(usuarioId): guarda un documento en la colección ingresos con el id del usuario y la fecha. 
+    - Lo llama AutenticacionService.login solo cuando el login fue exitoso.
+    - Alimenta la estadística "cantidad de ingresos por usuario".
   */
   async registrarIngreso(usuarioId: string): Promise<void> {
     await this.ingresoModel.create({ usuarioId });
   }
 
   /*
-    perfilPublico(id, visitanteId): devuelve los datos públicos del usuario con ese id, para la pantalla de
-    perfil de otro usuario. Nunca devuelve password ni correo.
-    - Si el id no es un ObjectId válido o no existe el usuario, lanza 404.
-    - Si quien mira (visitanteId) es otra persona, guarda una visita. Las visitas al propio perfil no se cuentan.
-    - La visita se guarda recién después de confirmar que el usuario existe, para no registrar visitas a perfiles inexistentes.
+    perfilPublico(id, visitanteId): 
+    sirve para pedir datos públicos de otro usuario y contar la visita.
   */
   async perfilPublico(id: string, visitanteId: string) {
     // isValidObjectId evita que Mongoose lance un error de cast con ids mal formados.
@@ -165,7 +162,7 @@ export class UsuariosService {
     }
     const usuario = await this.usuarioModel
       .findById(id)
-      // select: solo los campos públicos. Al listarlos explícitamente, password y correo nunca salen de la base.
+      // select: permite que solo los campos públicos aparezcan al listarlos explícitamente, password y correo nunca salen de la base.
       .select('nombre apellido nombreUsuario descripcion fechaNacimiento imagenPerfil perfil createdAt')
       .lean() // objeto simple en vez de documento de Mongoose
       .exec();
@@ -204,5 +201,37 @@ export class UsuariosService {
         },
       ]),
     );
+  }
+
+  /*
+    Sprint 6 - listarParaCompartir(excluirId): la lista de usuarios entre los que se puede elegir a quien compartirle
+    una publicacion. Cualquier usuario logueado la puede pedir (GET /perfiles), por eso devuelve SOLO datos publicos
+    (id, nombreUsuario, nombre, apellido, imagenPerfil): nunca correo ni password.
+    - Solo habilitados. Se usa { $ne: false } y no { habilitado: true } para no dejar afuera a usuarios viejos que
+      todavia no tienen el campo.
+    - Se excluye a quien pide (no tiene sentido compartirse algo a uno mismo). El id se valida antes: un id mal
+      formado en un filtro _id haria fallar la consulta.
+    - Orden alfabetico por nombre de usuario, para que el selector sea facil de recorrer.
+  */
+  async listarParaCompartir(excluirId: string): Promise<Autor[]> {
+    const filtro: Record<string, unknown> = { habilitado: { $ne: false } };
+    if (Types.ObjectId.isValid(excluirId)) {
+      filtro._id = { $ne: excluirId };
+    }
+
+    const usuarios = await this.usuarioModel
+      .find(filtro)
+      .select('nombreUsuario nombre apellido imagenPerfil')
+      .sort({ nombreUsuario: 1 })
+      .lean()
+      .exec();
+
+    return usuarios.map((u) => ({
+      id: u._id.toString(),
+      nombreUsuario: u.nombreUsuario,
+      nombre: u.nombre,
+      apellido: u.apellido,
+      imagenPerfil: u.imagenPerfil ?? null,
+    }));
   }
 }

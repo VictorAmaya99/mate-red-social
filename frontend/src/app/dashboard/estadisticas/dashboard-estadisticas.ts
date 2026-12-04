@@ -68,7 +68,7 @@ export class DashboardEstadisticas {
   private graficoTorta?: Chart;
   private graficoLineas?: Chart;
   private graficoBarras?: Chart;
-  // Sprint 5: canvas de los tres graficos nuevos (uno por cada <canvas #...> del HTML).
+  // canvas de los tres graficos nuevos (uno por cada <canvas #...> del HTML).
   private readonly canvasIngresos = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasIngresos');
   private readonly canvasVisitas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasVisitas');
   private readonly canvasLikes = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasLikes');
@@ -84,7 +84,7 @@ export class DashboardEstadisticas {
   protected readonly porUsuario = signal<PublicacionesPorUsuario[]>([]);
   protected readonly porDia = signal<ComentariosPorDia[]>([]);
   protected readonly porPublicacion = signal<ComentariosPorPublicacion[]>([]);
-  // Sprint 5: datos de los graficos nuevos. El HTML los usa para mostrar el mensaje de "sin datos".
+  // datos de los graficos nuevos. El HTML los usa para mostrar el mensaje de "sin datos".
   protected readonly ingresos = signal<IngresosPorUsuario[]>([]);
   protected readonly visitas = signal<CantidadPorDia[]>([]);
   protected readonly likes = signal<CantidadPorDia[]>([]);
@@ -111,7 +111,7 @@ export class DashboardEstadisticas {
       this.graficoTorta?.destroy();
       this.graficoLineas?.destroy();
       this.graficoBarras?.destroy();
-      // Sprint 5: tambien se destruyen los tres graficos nuevos.
+      // tambien se destruyen los tres graficos nuevos.
       this.graficoIngresos?.destroy();
       this.graficoVisitas?.destroy();
       this.graficoLikes?.destroy();
@@ -237,10 +237,10 @@ export class DashboardEstadisticas {
     });
   }
 
-  // Sprint 5 - Barras verticales (type: 'bar'): cantidad de ingresos (log in) por usuario.
+  // Barras verticales (type: 'bar'): cantidad de ingresos (log in) por usuario.
   // Etiquetas = nombres de usuario; valores = cantidad de ingresos en el lapso.
   private dibujarIngresos(datos: IngresosPorUsuario[]): void {
-    this.graficoIngresos?.destroy(); // evita que se apile sobre el grafico anterior
+    this.graficoIngresos?.destroy(); // destruye el gráfico antes de redibujar, evita que se apile sobre el grafico anterior. 
     this.graficoIngresos = new Chart(this.canvasIngresos().nativeElement, {
       type: 'bar',
       data: {
@@ -263,7 +263,7 @@ export class DashboardEstadisticas {
     });
   }
 
-  // Sprint 5 - Lineas (type: 'line') de cantidad por dia. Lo usan "visitas a mi perfil" y "me gusta por dia",
+  // Lineas (type: 'line') de cantidad por dia. Lo usan "visitas a mi perfil" y "me gusta por dia",
   // que tienen la misma forma de datos (fecha + cantidad). Destruye el grafico anterior (si hay),
   // dibuja el nuevo y lo devuelve para que quien llama lo guarde y pueda destruirlo la proxima vez.
   private dibujarLineaPorDia(

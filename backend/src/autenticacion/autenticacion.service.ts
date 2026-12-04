@@ -96,10 +96,9 @@ export class AutenticacionService {
       );
     }
 
-    // Sprint 5: llegado acá el login es exitoso (credenciales correctas y usuario habilitado).
-    // Se guarda un documento en la colección ingresos (usuarioId + fecha). Así un login fallido, o de un
-    // usuario deshabilitado, nunca suma. Es el dato de la estadística "cantidad de ingresos por usuario".
-    // usuario._id.toString(): el id de Mongo es un ObjectId y el schema de Ingreso guarda el id como texto.
+    /* 
+      Llegado acá el login es exitoso (credenciales correctas y usuario habilitado).Se guarda un documento en la colección ingresos (usuarioId + fecha). Así un login fallido, o de un usuario deshabilitado, nunca suma. Es el dato de la estadística "cantidad de ingresos por usuario".      
+    */
     await this.usuarios.registrarIngreso(usuario._id.toString());
 
     const access_token = await this.firmarToken(usuario);
