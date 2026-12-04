@@ -61,7 +61,7 @@ Para probar la aplicación:
    - **Estadísticas** (`/dashboard/estadisticas`): se elige un lapso de fechas y se muestran seis gráficos (tres del Sprint #4 y tres del Sprint #5).
 8. Un usuario deshabilitado no puede ingresar: al intentar el login se le avisa con un modal.
 
-Para crear un usuario administrador, elegir el perfil "administrador" en el formulario de registro o darlo de alta desde Dashboard / Usuarios.
+El registro público (`/registro`) siempre crea usuarios comunes. Para crear un usuario administrador hay que darlo de alta desde Dashboard / Usuarios, con una cuenta de administrador.
 
 ## Accesos directos para la app
 

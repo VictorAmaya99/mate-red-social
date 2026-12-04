@@ -60,7 +60,10 @@ export class AutenticacionService {
       fechaNacimiento: new Date(dto.fechaNacimiento),
       descripcion: dto.descripcion,
       imagenPerfil,
-      perfil: dto.perfil ?? 'usuario',
+      // Seguridad: El registro publico SIEMPRE crea usuarios comunes. El rol NO se toma del cliente
+      // (esta ruta es publica). Los administradores se dan de alta solo por
+      // POST /usuarios, que exige ser administrador.
+      perfil: 'usuario',
     });
 
     // Igual que el login: el registro devuelve el token y los datos del usuario.

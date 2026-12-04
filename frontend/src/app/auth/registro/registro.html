@@ -155,13 +155,7 @@
             }
           </div>
 
-          <div class="campo">
-            <label for="perfil">Perfil</label>
-            <select id="perfil" [formField]="f.perfil">
-              <option value="usuario">Usuario</option>
-              <option value="administrador">Administrador</option>
-            </select>
-          </div>
+          <!-- Sin selector de Perfil: el rol no se elige en el registro publico. El modelo del formulario envia perfil "usuario" y el backend ignora cualquier otro valor. Los administradores se crean desde Dashboard / Usuarios. -->
 
           <button class="btn btn-primario btn-bloque" type="submit" [disabled]="enviando()">
             {{ enviando() ? 'Creando cuenta...' : 'Registrarme' }}
