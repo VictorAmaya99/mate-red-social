@@ -200,7 +200,17 @@ export class Publicaciones implements OnInit {
 
       // Nuevas = las que vinieron y todavia no estan en la lista (se compara por _id).
       const existentes = new Set(this.publicaciones().map((p) => p._id));
-      const nuevas = respuesta.items.filter((p) => p._id && !existentes.has(p._id));
+      // Sprint 6 (correccion): "nueva" = no esta en la lista Y es mas reciente que la mas reciente que ya se muestra.
+      // Antes bastaba con "no esta en la lista": al eliminar una publicacion, una vieja que estaba fuera de la
+      // primera pagina entraba en la respuesta del servidor, se la tomaba por nueva y se subia arriba de todo.
+      // Si la lista esta vacia (o sin fechas), fechaMasReciente vale 0 y todo lo que traiga fecha cuenta como nuevo.
+      const fechaMasReciente = this.publicaciones().reduce(
+        (max, p) => Math.max(max, p.createdAt ? Date.parse(p.createdAt) : 0),
+        0,
+      );
+      const nuevas = respuesta.items.filter(
+        (p) => p._id && !existentes.has(p._id) && (!p.createdAt || Date.parse(p.createdAt) > fechaMasReciente),
+      );
       this.total.set(respuesta.total);
       if (nuevas.length === 0) return;
 
