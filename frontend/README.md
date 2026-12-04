@@ -1,59 +1,29 @@
-# Frontend
+# Frontend - Mate
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.5.
+Aplicación web de **Mate**, la red social del TP #2 de Programación IV (UTN Avellaneda). Está hecha con Angular 22 (componentes standalone, Signal Forms, Chart.js y PWA). La descripción general del proyecto y de cada sprint está en el [README de la raíz](../README.md).
 
-## Development server
+## Despliegue
 
-To start a local development server, run:
+- Producción: https://mate-red-social.vercel.app (Vercel, con Root Directory `frontend` y salida en `dist/frontend/browser`).
+- Se comunica con el backend en https://mate-api-7qvy.onrender.com. Está en el plan gratuito de Render: si estuvo inactivo, la primera petición puede tardar entre 30 y 50 segundos.
+- `vercel.json` redirige todas las rutas a `index.html`, para que las rutas de Angular (por ejemplo Guardados o Compartidos) funcionen al recargar la página.
 
-```bash
-ng serve
-```
+## Entornos
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- `src/environments/environment.ts`: producción. `apiUrl` apunta al backend de Render.
+- `src/environments/environment.development.ts`: desarrollo. `apiUrl` apunta a `http://localhost:3000`.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Comandos
 
 ```bash
-ng generate --help
+npm install
+
+# Servidor de desarrollo en http://localhost:4200 (necesita el backend corriendo en el puerto 3000)
+npx ng serve --configuration development
+
+# Tests (Vitest)
+npm test -- --watch=false
+
+# Build de producción
+npx ng build
 ```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

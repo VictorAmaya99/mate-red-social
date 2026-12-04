@@ -7,7 +7,7 @@ Mate es una red social donde los usuarios se registran, ingresan, gestionan su p
 - **Alumno:** Victor Amaya Gomez (GitHub: [VictorAmaya99](https://github.com/VictorAmaya99))
 - **URL de la aplicación:** https://mate-red-social.vercel.app
 - **URL de la API:** https://mate-api-7qvy.onrender.com
-- **Repositorio:** https://github.com/VictorAmaya99/VICTOR-AMAYA-TP2-PROG4-2026-C2
+- **Repositorio:** https://github.com/VictorAmaya99/mate-red-social
 
 > **Aviso:** la API está en el plan gratuito de Render y se duerme tras 15 minutos sin tráfico. La primera petición después de ese tiempo puede tardar hasta 30 segundos en responder. No es un error: el servidor está despertando.
 
