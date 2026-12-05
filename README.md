@@ -56,7 +56,7 @@ Para probar la aplicación:
 5. Desde "Mi Perfil" se ven todos los datos del usuario, su foto y sus últimas 3 publicaciones con sus comentarios.
    - Al tocar el nombre o la foto de otro usuario (en el listado, el detalle o los comentarios) se abre su perfil, con sus datos y sus últimas 3 publicaciones.
 6. La sesión dura 15 minutos. Cuando faltan 5 minutos para que venza, aparece un modal que permite extenderla.
-7. **Administrador** (por ejemplo `admin200`): además de lo anterior, ve en el menú los enlaces **Usuarios** y **Estadísticas**, y en Publicaciones aparece el botón "Dar de baja" en las publicaciones ajenas.
+7. **Administrador**: además de lo anterior, ve en el menú los enlaces **Usuarios** y **Estadísticas**, y en Publicaciones aparece el botón "Dar de baja" en las publicaciones ajenas.
    - **Usuarios** (`/dashboard/usuarios`): listado, alta de usuarios con perfil "usuario" o "administrador", y deshabilitar o rehabilitar cuentas.
    - **Estadísticas** (`/dashboard/estadisticas`): se elige un lapso de fechas y se muestran seis gráficos (tres del Sprint #4 y tres del Sprint #5).
 8. Un usuario deshabilitado no puede ingresar: al intentar el login se le avisa con un modal.
@@ -69,7 +69,6 @@ Ingresar en `/login` con email y contraseña:
 
 | Rol | Email | Nombre Usuario | Contraseña |
 | --- | --- | --- | --- |
-| Administrador | `admin@gmail.com` | `admin200` | `Admin200` |
 | Usuario | `mariameche@gmail.com` | `mechita` | `Mechita22` |
 | Usuario | `matrix@gmail.com` | `neo2000` | `Matrix99` |
 | Usuario | `juan_n@gmail.com` | `incognito20` | `Nadie100` |
